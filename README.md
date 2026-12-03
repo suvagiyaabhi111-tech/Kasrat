@@ -6,7 +6,7 @@ Open **https://suvagiyaabhi111-tech.github.io/Kasrat/** in Safari on the iPhone,
 
 - Works offline once it has been opened, so it works in a gym with no signal.
 - Sessions are saved on the phone only. Use You › Download a full backup now and then.
-- To bring your plan and history over from the Claude version: download a backup there, then You › Import a backup here.
+- To bring your plan and history over from the Claude version: first add Kasrat to the Home Screen and open it from the icon (a Safari tab keeps a separate log). Then download a backup in the Claude version (You › Download a full backup) and import it in the home-screen app (You › Import a backup).
 
 ## Changing it
 

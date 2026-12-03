@@ -1196,7 +1196,7 @@ function viewYou() {
 function phoneSection() {
   if (HOSTED) {
     return html`<h2 class="sec-h"><span>On your iPhone</span></h2><div class="group">
-      <a class="row" href="${PAGES_URL}" target="_blank" rel="noopener">${icon('phone')}<span class="grow"><span class="title">Open the iPhone version</span><span class="meta">In Safari, tap Share, then Add to Home Screen. It keeps its own log on the phone: download a backup here and import it there to bring your plan and sessions over.</span></span>${icon('right')}</a></div>`;
+      <a class="row" href="${PAGES_URL}" target="_blank" rel="noopener">${icon('phone')}<span class="grow"><span class="title">Open the iPhone version</span><span class="meta">Open it in Safari, tap Share, then Add to Home Screen, and open Kasrat from the new icon. To bring your plan and sessions over, download a backup here and import it inside that app.</span></span>${icon('right')}</a></div>`;
   }
   if (STANDALONE) return '';
   return html`<h2 class="sec-h"><span>Add it to your Home Screen</span></h2><div class="group pad small">In Safari, tap the Share button, then Add to Home Screen. Kasrat then opens full screen and works offline at the gym.</div>`;
