@@ -70,8 +70,9 @@ const DEMO = (() => {
       [elbR, handR] = ik(shoR, f.h, UA, FA, eh);
       [elbL, handL] = ik(shoL, mir(f.h), UA, FA, [-eh[0], eh[1]]);
     } else {
-      elbR = at(shoR, f.ua, UA); handR = at(elbR, f.fa, FA);
-      elbL = at(shoL, -f.ua, UA); handL = at(elbL, -f.fa, FA);
+      const ul = f.uaL ?? UA;
+      elbR = at(shoR, f.ua, ul); handR = at(elbR, f.fa, FA);
+      elbL = at(shoL, -f.ua, ul); handL = at(elbL, -f.fa, FA);
     }
     const tl = f.thL || TH;
     const kneeR = at(hipR, f.th || 3, tl);
@@ -286,6 +287,7 @@ const DEMO = (() => {
     },
     chair: () => rc(88, 52, 8, 64, 3, PAD) + rc(100, 88, 36, 6, 3, PAD) + pl([[92, 116], [92, G]], 3.5, STEEL) + pl([[132, 94], [132, G]], 3.5, STEEL) + pl([[92, 160], [132, 160]], 3, STEEL),
     footplate: (J, o) => ln(o.a, o.b, 5, STEEL),
+    armPads: (J) => ln(J.elbR, J.handR, 13, PAD) + ln(J.elbL, J.handL, 13, PAD),
   };
   function roller(J, o) {
     // a pad on the shin: o.at along the shin, o.side +1 behind the leg, -1 in front
@@ -499,6 +501,12 @@ const DEMO = (() => {
       props: [['db', {}]], mus: ['delts'],
       kit: 'Light dumbbells (or a cable on the low pulley)', setup: 'Stand tall, dumbbells at your sides, a slight bend in your elbows.',
       cues: ['Raise the dumbbells out to the sides, up to shoulder height', 'Lead with your elbows', 'Lower slowly over about 2 seconds'], feel: 'Side of your shoulders' },
+    { id: 'pecdeck', name: 'Pec deck', g: 'Push', re: /pec deck|machine fly|butterfly/i, view: 'front',
+      frames: [{ hip: [120, 140], t: 180, thL: 12, th: 10, sn: 2, ua: 90, uaL: 27, fa: 180 }, { hip: [120, 140], t: 180, thL: 12, th: 10, sn: 2, ua: 90, uaL: 2, fa: 180 }],
+      beats: [['Squeeze the pads together', 1], ['Open slowly to a chest stretch', 2]],
+      props: [['padline', { a: [120, 66], b: [120, 140], w: 40 }, 'b'], ['seat', { x1: 98, x2: 142, y: 146 }, 'b'], ['armPads', {}, 'b']], mus: ['chest'],
+      kit: 'Pec deck (fly machine)', setup: 'Set the seat so your elbows are level with your chest when your forearms rest on the pads. Back flat against the pad.',
+      cues: ['Squeeze the pads together in front of your chest', 'Keep your elbows level with your chest', 'Open slowly until you feel a stretch across your chest'], feel: 'Chest' },
     { id: 'fly', name: 'Cable fly', g: 'Push', re: /cable fly|pec deck|chest fly|crossover/i, view: 'front',
       frames: [{ hip: [120, 110], t: 180, h: [180, 74], eh: [0.4, 1], th: 6, sn: 3, ld: 0 }, { hip: [120, 110], t: 180, h: [127, 98], eh: [1, 0.4], th: 6, sn: 3, ld: 1 }],
       beats: [['Hug your hands together', 1], ['Open slowly to a chest stretch', 2]],

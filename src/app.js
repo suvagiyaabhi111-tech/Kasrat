@@ -8,7 +8,7 @@ const KIND_LABEL = { gym: 'Gym', walk: 'Walk', cardio: 'Cardio', mobility: 'Mobi
 const PAGES_URL = 'https://suvagiyaabhi111-tech.github.io/Kasrat/';
 
 /* ================= icons (inline SVG, stroke = currentColor) ================= */
-const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
   today: I('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   train: I('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),
@@ -1097,7 +1097,7 @@ const GOAL_TESTS = [
   ['bench5RmKg', 'Bench press, 5 reps', /^(barbell )?bench press|close-grip bench/i, 'kg5'],
   ['deadlift5RmKg', 'Deadlift, 5 reps', /deadlift(?!.*romanian)/i, 'kg5'],
   ['pushUps', 'Push-ups in a row', /^push-?ups?( in a row)?$/i, 'reps'],
-  ['strictPullUps', 'Strict pull-ups', /strict pull/i, 'reps'],
+  ['strictPullUps', 'Strict pull-ups', /strict pull|^pull-?ups?$/i, 'reps'],
   ['run5kNonStop', '5 km run without stopping', null, 'run'],
 ];
 function goalBest(re, mode) {
@@ -1420,7 +1420,7 @@ function openDemo(el) {
   if (!m) { toast("There's no demo for this one yet"); return; }
   const i = el.dataset.i != null ? +el.dataset.i : (U.sheet && U.sheet.kind === 'demo' ? U.sheet.i : null);
   const title = name && !/^(cardio|outdoor walk)$/i.test(name) ? name : m.name;
-  openSheet({ kind: 'demo', id: m.id, name, i, title, sub: m.kit });
+  openSheet({ kind: 'demo', id: m.id, name, i, title });
   const body = document.querySelector('.sheet-body');
   if (body) body.scrollTop = 0;
 }

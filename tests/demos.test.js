@@ -11,7 +11,7 @@ for (const m of DEMO._all()) for (let t = 0; t < 6; t += 0.25) {
 const cases = {
   'Goblet squat to a box': 'goblet-box', 'Hack squat or front squat': 'hack', 'Lat pulldown': 'pulldown',
   'Seated cable row': 'cablerow', 'Assisted pull-up machine': 'assisted', 'Strict pull-ups': 'pullup',
-  'Incline push-up, hands on a bench': 'inclinepush', 'Dumbbell Romanian deadlift': 'rdl', 'Plank, 45 s': 'plank',
+  'Incline push-up, hands on a bench': 'inclinepush', 'Pec deck': 'pecdeck', 'Dumbbell Romanian deadlift': 'rdl', 'Plank, 45 s': 'plank',
 };
 for (const [name, id] of Object.entries(cases)) assert.strictEqual((DEMO.find(name) || {}).id, id, name);
 assert.strictEqual(DEMO.forCardio('swim'), null);
