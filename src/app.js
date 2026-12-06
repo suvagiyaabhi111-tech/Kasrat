@@ -290,6 +290,8 @@ function startLocal() {
   S.mode = 'local';
   const d = LS.get(KEY_LOCAL, null);
   if (d) applyAll(d);
+  // The phone build ships with the current plan: it fills an empty app and replaces an older plan. Logged sessions stay.
+  if (typeof DEFAULT_PLAN !== 'undefined' && (!S.plan || String(S.plan.generated || '') < DEFAULT_PLAN.generated)) { S.plan = clone(DEFAULT_PLAN); saveLocalSoon(); }
   S.ready = true;
   render();
 }

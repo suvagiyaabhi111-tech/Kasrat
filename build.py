@@ -6,6 +6,7 @@ import sys, pathlib
 root = pathlib.Path(__file__).resolve().parent
 css = (root / 'src/style.css').read_text()
 js = (root / 'src/moves.js').read_text() + '\n' + (root / 'src/app.js').read_text()
+plan_js = 'const DEFAULT_PLAN = ' + (root / 'src/plan.json').read_text() + ';\n'  # phone build only; the Claude app keeps its plan in its own storage
 body = '<div id="app" class="app" aria-live="off"><p class="empty">Loading Kasrat…</p></div>\n'
 
 if '--artifact' in sys.argv:
@@ -34,7 +35,7 @@ head = '''<!doctype html>
 <link rel="preload" href="fonts/teko-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>:root{padding-top:env(safe-area-inset-top,0px)}</style>
 '''
-html = (head + f'<style>\n{css}</style>\n</head>\n<body>\n{body}<script>\n{js}</script>\n'
+html = (head + f'<style>\n{css}</style>\n</head>\n<body>\n{body}<script>\n{plan_js}{js}</script>\n'
         "<script>if ('serviceWorker' in navigator && !window.claude) navigator.serviceWorker.register('sw.js').catch(function () {});</script>\n"
         '</body>\n</html>\n')
 (root / 'index.html').write_text(html)

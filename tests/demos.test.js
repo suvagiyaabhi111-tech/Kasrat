@@ -15,4 +15,9 @@ const cases = {
 };
 for (const [name, id] of Object.entries(cases)) assert.strictEqual((DEMO.find(name) || {}).id, id, name);
 assert.strictEqual(DEMO.forCardio('swim'), null);
+// The built-in plan is public: no body measurements or diet targets, and every exercise and swap has a demo.
+const plan = require('../src/plan.json');
+for (const k of ['startWeightKg', 'weightKg', 'heightCm', 'age']) assert(!(k in plan.goal), 'personal field in public plan: ' + k);
+assert(!plan.targets, 'diet targets stay out of the public plan');
+for (const ph of plan.phases) for (const d of Object.values(ph.week)) for (const e of d.exercises || []) for (const n of [e.name, e.alt]) if (n) assert(DEMO.find(n), 'no demo for ' + n);
 console.log('ok:', DEMO._all().length, 'demos');

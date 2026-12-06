@@ -1,6 +1,6 @@
 /* Offline support: keeps the app and its fonts on the phone so it works in a gym with no signal.
    Bump CACHE whenever a file changes. */
-const CACHE = 'kasrat-v3';
+const CACHE = 'kasrat-v4';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/apple-touch-icon.png', 'icons/favicon-48.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',

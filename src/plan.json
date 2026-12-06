@@ -1,0 +1,1212 @@
+{
+ "title": "Fit by August 2027",
+ "generated": "2026-12-06",
+ "updatedAt": "2026-12-06T00:00:00Z",
+ "notes": "Start every machine light enough that the top of the rep range leaves 2-3 reps in the tank. When every set reaches the top of the range, go up one pin (or 1-2 kg per dumbbell) next time; the app shows \"Try ...\" when you have earned it. Rest 60-90 s, 2 min on the bench press. Chest and arms are trained twice a week, on both upper days.",
+ "phases": [
+  {
+   "name": "Phase 1 Learn the machines",
+   "start": "2026-12-06",
+   "end": "2027-01-03",
+   "week": {
+    "sun": {
+     "title": "Upper A",
+     "kind": "gym",
+     "durationMin": 60,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Machine chest press",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Dumbbell bench press",
+       "notes": "Handles level with the middle of your chest"
+      },
+      {
+       "name": "Lat pulldown",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Assisted pull-up machine"
+      },
+      {
+       "name": "Pec deck",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Cable fly"
+      },
+      {
+       "name": "Machine shoulder press",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Seated dumbbell shoulder press"
+      },
+      {
+       "name": "Cable curl",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Dumbbell curl"
+      },
+      {
+       "name": "Triceps pushdown",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Overhead triceps extension"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 10,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "mon": {
+     "title": "Lower A",
+     "kind": "gym",
+     "durationMin": 55,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Leg press",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Hack squat"
+      },
+      {
+       "name": "Lying leg curl",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Seated leg curl"
+      },
+      {
+       "name": "Leg extension",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Goblet squat"
+      },
+      {
+       "name": "Hip thrust machine",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Glute bridge"
+      },
+      {
+       "name": "Standing calf raise",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Seated calf raise"
+      },
+      {
+       "name": "Plank",
+       "sets": 2,
+       "reps": "20-40",
+       "restSec": 60,
+       "unit": "sec",
+       "alt": "Dead bug"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 15,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "tue": {
+     "title": "Walk",
+     "kind": "walk",
+     "durationMin": 40,
+     "cardio": {
+      "kind": "walk",
+      "minutes": 40,
+      "notes": "30-45 min at a pace where you can talk, but would rather not sing"
+     }
+    },
+    "wed": {
+     "title": "Upper B",
+     "kind": "gym",
+     "durationMin": 60,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Incline dumbbell press",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Machine chest press"
+      },
+      {
+       "name": "Seated cable row",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Chest-supported row"
+      },
+      {
+       "name": "Assisted dip",
+       "sets": 2,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Incline push-up"
+      },
+      {
+       "name": "Lateral raise",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Cable lateral raise"
+      },
+      {
+       "name": "Hammer curl",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Dumbbell curl"
+      },
+      {
+       "name": "Overhead triceps extension",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Triceps pushdown"
+      },
+      {
+       "name": "Face pull",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Rear-delt fly"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 10,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "thu": {
+     "title": "Lower B",
+     "kind": "gym",
+     "durationMin": 55,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Goblet squat to a box",
+       "sets": 2,
+       "reps": "10-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Leg press"
+      },
+      {
+       "name": "Dumbbell Romanian deadlift",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Cable pull-through"
+      },
+      {
+       "name": "Seated leg curl",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Lying leg curl"
+      },
+      {
+       "name": "Cable crunch",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Plank"
+      },
+      {
+       "name": "Dead bug",
+       "sets": 2,
+       "reps": "8 each side",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Bird dog"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 15,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "fri": {
+     "title": "Walk",
+     "kind": "walk",
+     "durationMin": 40,
+     "cardio": {
+      "kind": "walk",
+      "minutes": 40,
+      "notes": "30-45 min at a pace where you can talk, but would rather not sing"
+     }
+    },
+    "sat": {
+     "title": "Rest",
+     "kind": "rest",
+     "notes": "Rest and recover. An easy walk is a bonus."
+    }
+   },
+   "focus": "Learn each machine with light weights and good form: 2 sets of 10-15, stopping with 3 reps left.",
+   "notes": "Week 4 (28 Dec - 3 Jan) is an easy holiday week with half the sets.",
+   "checklist": [
+    "Ask a staff member to show you each machine in this plan",
+    "Write your seat and pad settings in each session’s notes",
+    "Book a GP check before you train hard"
+   ]
+  },
+  {
+   "name": "Phase 2 Build muscle",
+   "start": "2027-01-04",
+   "end": "2027-03-28",
+   "week": {
+    "sun": {
+     "title": "Upper A",
+     "kind": "gym",
+     "durationMin": 60,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Machine chest press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Dumbbell bench press",
+       "notes": "Handles level with the middle of your chest"
+      },
+      {
+       "name": "Lat pulldown",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Assisted pull-up machine"
+      },
+      {
+       "name": "Pec deck",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Cable fly"
+      },
+      {
+       "name": "Machine shoulder press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Seated dumbbell shoulder press"
+      },
+      {
+       "name": "Cable curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Dumbbell curl"
+      },
+      {
+       "name": "Triceps pushdown",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Overhead triceps extension"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 10,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "mon": {
+     "title": "Lower A",
+     "kind": "gym",
+     "durationMin": 55,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Leg press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Hack squat"
+      },
+      {
+       "name": "Lying leg curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Seated leg curl"
+      },
+      {
+       "name": "Leg extension",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Goblet squat"
+      },
+      {
+       "name": "Hip thrust machine",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Glute bridge"
+      },
+      {
+       "name": "Standing calf raise",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Seated calf raise"
+      },
+      {
+       "name": "Plank",
+       "sets": 3,
+       "reps": "30-45",
+       "restSec": 60,
+       "unit": "sec",
+       "alt": "Dead bug"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 15,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "tue": {
+     "title": "Walk",
+     "kind": "walk",
+     "durationMin": 40,
+     "cardio": {
+      "kind": "walk",
+      "minutes": 40,
+      "notes": "30-45 min at a pace where you can talk, but would rather not sing"
+     }
+    },
+    "wed": {
+     "title": "Upper B",
+     "kind": "gym",
+     "durationMin": 60,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Incline dumbbell press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Machine chest press"
+      },
+      {
+       "name": "Seated cable row",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Chest-supported row"
+      },
+      {
+       "name": "Assisted dip",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Incline push-up"
+      },
+      {
+       "name": "Lateral raise",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Cable lateral raise"
+      },
+      {
+       "name": "Hammer curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Dumbbell curl"
+      },
+      {
+       "name": "Overhead triceps extension",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Triceps pushdown"
+      },
+      {
+       "name": "Face pull",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Rear-delt fly"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 10,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "thu": {
+     "title": "Lower B",
+     "kind": "gym",
+     "durationMin": 55,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Hack squat",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Goblet squat to a box"
+      },
+      {
+       "name": "Dumbbell Romanian deadlift",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Cable pull-through"
+      },
+      {
+       "name": "Seated leg curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Lying leg curl"
+      },
+      {
+       "name": "Cable crunch",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Plank"
+      },
+      {
+       "name": "Dead bug",
+       "sets": 2,
+       "reps": "8 each side",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Bird dog"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 15,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "fri": {
+     "title": "Walk",
+     "kind": "walk",
+     "durationMin": 40,
+     "cardio": {
+      "kind": "walk",
+      "minutes": 40,
+      "notes": "30-45 min at a pace where you can talk, but would rather not sing"
+     }
+    },
+    "sat": {
+     "title": "Rest",
+     "kind": "rest",
+     "notes": "Rest and recover. An easy walk is a bonus."
+    }
+   },
+   "focus": "3 sets. Take the last set of each chest and arm exercise close to failure (1-2 reps left).",
+   "notes": "Week 12 (22-28 Feb) is a lighter week. The hack squat replaces the goblet squat."
+  },
+  {
+   "name": "Phase 3 Bench and build",
+   "start": "2027-03-29",
+   "end": "2027-06-20",
+   "week": {
+    "sun": {
+     "title": "Upper A",
+     "kind": "gym",
+     "durationMin": 60,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Barbell bench press",
+       "sets": 3,
+       "reps": "6-10",
+       "restSec": 120,
+       "unit": "reps",
+       "alt": "Machine chest press",
+       "notes": "Ask staff to spot you the first few times"
+      },
+      {
+       "name": "Lat pulldown",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Assisted pull-up machine"
+      },
+      {
+       "name": "Pec deck",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Cable fly"
+      },
+      {
+       "name": "Machine shoulder press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Seated dumbbell shoulder press"
+      },
+      {
+       "name": "Cable curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Dumbbell curl"
+      },
+      {
+       "name": "Triceps pushdown",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Overhead triceps extension"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 10,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "mon": {
+     "title": "Lower A",
+     "kind": "gym",
+     "durationMin": 55,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Leg press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Hack squat"
+      },
+      {
+       "name": "Lying leg curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Seated leg curl"
+      },
+      {
+       "name": "Leg extension",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Goblet squat"
+      },
+      {
+       "name": "Hip thrust machine",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Glute bridge"
+      },
+      {
+       "name": "Standing calf raise",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Seated calf raise"
+      },
+      {
+       "name": "Plank",
+       "sets": 3,
+       "reps": "30-45",
+       "restSec": 60,
+       "unit": "sec",
+       "alt": "Dead bug"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 15,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "tue": {
+     "title": "Walk-jog",
+     "kind": "cardio",
+     "durationMin": 30,
+     "cardio": {
+      "kind": "run",
+      "minutes": 30,
+      "notes": "Alternate 1 min easy jog and 2 min walk. Add about 30 s of jogging each week."
+     }
+    },
+    "wed": {
+     "title": "Upper B",
+     "kind": "gym",
+     "durationMin": 60,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Incline dumbbell press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Machine chest press"
+      },
+      {
+       "name": "Seated cable row",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Chest-supported row"
+      },
+      {
+       "name": "Assisted dip",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Incline push-up"
+      },
+      {
+       "name": "Lateral raise",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Cable lateral raise"
+      },
+      {
+       "name": "Hammer curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Dumbbell curl"
+      },
+      {
+       "name": "Overhead triceps extension",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Triceps pushdown"
+      },
+      {
+       "name": "Face pull",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Rear-delt fly"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 10,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "thu": {
+     "title": "Lower B",
+     "kind": "gym",
+     "durationMin": 55,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Hack squat",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Goblet squat to a box"
+      },
+      {
+       "name": "Dumbbell Romanian deadlift",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Cable pull-through"
+      },
+      {
+       "name": "Seated leg curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Lying leg curl"
+      },
+      {
+       "name": "Incline push-up, hands on a bench",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Push-ups"
+      },
+      {
+       "name": "Assisted pull-up machine",
+       "sets": 3,
+       "reps": "6-10",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Lat pulldown"
+      },
+      {
+       "name": "Cable crunch",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Plank"
+      },
+      {
+       "name": "Dead bug",
+       "sets": 2,
+       "reps": "8 each side",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Bird dog"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 15,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "fri": {
+     "title": "Walk",
+     "kind": "walk",
+     "durationMin": 40,
+     "cardio": {
+      "kind": "walk",
+      "minutes": 40,
+      "notes": "30-45 min at a pace where you can talk, but would rather not sing"
+     }
+    },
+    "sat": {
+     "title": "Rest",
+     "kind": "rest",
+     "notes": "Rest and recover. An easy walk is a bonus."
+    }
+   },
+   "focus": "Learn the barbell bench press, start walk-jogging, keep adding weight to every machine.",
+   "notes": "Weeks 20 (19-25 Apr) and 28 (14-20 Jun) are lighter weeks."
+  },
+  {
+   "name": "Phase 4 Peak and test",
+   "start": "2027-06-21",
+   "end": "2027-08-29",
+   "week": {
+    "sun": {
+     "title": "Upper A",
+     "kind": "gym",
+     "durationMin": 60,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Barbell bench press",
+       "sets": 4,
+       "reps": "5-8",
+       "restSec": 150,
+       "unit": "reps",
+       "alt": "Machine chest press"
+      },
+      {
+       "name": "Lat pulldown",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Assisted pull-up machine"
+      },
+      {
+       "name": "Pec deck",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Cable fly"
+      },
+      {
+       "name": "Machine shoulder press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Seated dumbbell shoulder press"
+      },
+      {
+       "name": "Cable curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Dumbbell curl"
+      },
+      {
+       "name": "Triceps pushdown",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Overhead triceps extension"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 10,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "mon": {
+     "title": "Lower A",
+     "kind": "gym",
+     "durationMin": 55,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Leg press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Hack squat"
+      },
+      {
+       "name": "Lying leg curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Seated leg curl"
+      },
+      {
+       "name": "Leg extension",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Goblet squat"
+      },
+      {
+       "name": "Hip thrust machine",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Glute bridge"
+      },
+      {
+       "name": "Standing calf raise",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Seated calf raise"
+      },
+      {
+       "name": "Plank",
+       "sets": 3,
+       "reps": "30-45",
+       "restSec": 60,
+       "unit": "sec",
+       "alt": "Dead bug"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 15,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "tue": {
+     "title": "Walk-jog",
+     "kind": "cardio",
+     "durationMin": 30,
+     "cardio": {
+      "kind": "run",
+      "minutes": 30,
+      "notes": "Alternate 1 min easy jog and 2 min walk. Add about 30 s of jogging each week."
+     }
+    },
+    "wed": {
+     "title": "Upper B",
+     "kind": "gym",
+     "durationMin": 60,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Incline dumbbell press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Machine chest press"
+      },
+      {
+       "name": "Seated cable row",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Chest-supported row"
+      },
+      {
+       "name": "Assisted dip",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Incline push-up"
+      },
+      {
+       "name": "Lateral raise",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Cable lateral raise"
+      },
+      {
+       "name": "Hammer curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Dumbbell curl"
+      },
+      {
+       "name": "Overhead triceps extension",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Triceps pushdown"
+      },
+      {
+       "name": "Face pull",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Rear-delt fly"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 10,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "thu": {
+     "title": "Lower B",
+     "kind": "gym",
+     "durationMin": 55,
+     "warmup": "5 min bike or incline walk, then one light set of the first exercise (about half the weight, 12 reps).",
+     "exercises": [
+      {
+       "name": "Hack squat",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Goblet squat to a box"
+      },
+      {
+       "name": "Dumbbell Romanian deadlift",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Cable pull-through"
+      },
+      {
+       "name": "Seated leg curl",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Lying leg curl"
+      },
+      {
+       "name": "Push-ups",
+       "sets": 3,
+       "reps": "max",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Incline push-up",
+       "notes": "Stop 1-2 reps before you have to"
+      },
+      {
+       "name": "Assisted pull-up machine",
+       "sets": 3,
+       "reps": "4-8",
+       "restSec": 90,
+       "unit": "reps",
+       "alt": "Lat pulldown"
+      },
+      {
+       "name": "Cable crunch",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Plank"
+      },
+      {
+       "name": "Dead bug",
+       "sets": 2,
+       "reps": "8 each side",
+       "restSec": 60,
+       "unit": "reps",
+       "alt": "Bird dog"
+      }
+     ],
+     "cardio": {
+      "kind": "incline",
+      "minutes": 15,
+      "notes": "5-8% incline, at a pace you can still talk at"
+     }
+    },
+    "fri": {
+     "title": "Walk",
+     "kind": "walk",
+     "durationMin": 40,
+     "cardio": {
+      "kind": "walk",
+      "minutes": 40,
+      "notes": "30-45 min at a pace where you can talk, but would rather not sing"
+     }
+    },
+    "sat": {
+     "title": "Rest",
+     "kind": "rest",
+     "notes": "Rest and recover. An easy walk is a bonus."
+    }
+   },
+   "focus": "Push your best weights, ease off in week 37, then test in week 38.",
+   "testWeek": {
+    "start": "2027-08-23",
+    "end": "2027-08-29",
+    "days": {
+     "mon": "Push-ups: as many as you can in a row",
+     "wed": "Bench press: work up to your heaviest 5 reps",
+     "thu": "Pull-ups: as many strict reps as you can",
+     "sat": "5 km run without stopping"
+    }
+   }
+  }
+ ],
+ "deloads": [
+  {
+   "kind": "deload",
+   "week": 4,
+   "start": "2026-12-28",
+   "end": "2027-01-03"
+  },
+  {
+   "kind": "deload",
+   "week": 12,
+   "start": "2027-02-22",
+   "end": "2027-02-28"
+  },
+  {
+   "kind": "deload",
+   "week": 20,
+   "start": "2027-04-19",
+   "end": "2027-04-25"
+  },
+  {
+   "kind": "deload",
+   "week": 28,
+   "start": "2027-06-14",
+   "end": "2027-06-20"
+  },
+  {
+   "kind": "taper",
+   "week": 37,
+   "start": "2027-08-16",
+   "end": "2027-08-22"
+  }
+ ],
+ "goal": {
+  "startDate": "2026-12-07",
+  "date": "2027-08-29",
+  "fitness": {
+   "bench5RmKg": 75,
+   "pushUps": 25,
+   "strictPullUps": "3-5",
+   "run5kNonStop": true
+  }
+ }
+}
