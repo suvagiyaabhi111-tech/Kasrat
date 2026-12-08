@@ -163,6 +163,23 @@ const GUIDE = (() => {
     ['Pain', 'Muscle burn and tiredness are normal. Sharp or joint pain is not: stop, lower the weight or skip that exercise, and ask staff. See a doctor if it continues.'],
   ];
 
+  // "Make it yours": extra exercises for the areas you want to grow (machines first), and gentler swaps for sore spots.
+  // A swap takes the first option that is not already in that session. Not medical advice: the app says so where you set it.
+  const BONUS = {
+    Chest: ['pecdeck', 'chestpress', 'incline', 'inclinepush'],
+    Arms: ['cablecurl', 'pushdown', 'hammer', 'ohext', 'curl'],
+    Shoulders: ['lateral', 'facepull', 'reardelt', 'machinepress'],
+    Back: ['cablerow', 'pulldown', 'csrow', 'facepull'],
+    Legs: ['legpress', 'seatedcurl', 'calf', 'hipthrust', 'legext'],
+    Core: ['cablecrunch', 'plank', 'deadbug', 'pallof'],
+  };
+  const EASY = {
+    knee: { legext: ['seatedcurl', 'bridge'], hack: ['legpress'], goblet: ['legpress'], 'goblet-box': ['legpress'], squat: ['legpress'], bulgarian: ['hipthrust', 'bridge'], split: ['bridge', 'hipthrust'], lunge: ['bridge', 'hipthrust'], revlunge: ['bridge', 'hipthrust'], stepup: ['bridge', 'hipthrust'] },
+    back: { rdl: ['bridge', 'seatedcurl'], rdlbb: ['bridge', 'legpress'], deadlift: ['legpress', 'bridge'], trapbar: ['legpress', 'bridge'], pullthrough: ['bridge', 'legpress'], bbrow: ['csrow', 'cablerow'], onearm: ['csrow', 'cablerow'], cablecrunch: ['plank', 'deadbug'], abwheel: ['plank'], carry: ['plank'], ohp: ['machinepress'] },
+    shoulder: { machinepress: ['facepull', 'reardelt'], dbpress: ['facepull', 'reardelt'], ohp: ['facepull', 'reardelt'], dip: ['pushdown', 'ohext'], bench: ['chestpress'], incline: ['chestpress'], fly: ['pecdeck'], pecdeck: ['chestpress'] },
+  };
+  const EASY_KINDS = [['knee', 'Knees'], ['back', 'Lower back'], ['shoulder', 'Shoulders']];
+
   const search = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
   const cache = new Map();
   function of(m) {
@@ -189,7 +206,8 @@ const GUIDE = (() => {
   const rank = (m) => (ASK_STAFF.has(m.id) ? 2 : TYPE[m.id] === 'dumbbell' ? 1 : 0);
   return {
     of, rank, search, presets: PRESETS, basics: BASICS, areas: Object.keys(AREA),
+    bonus: (a) => BONUS[a] || [], avoid: (kinds) => new Set(kinds.flatMap((k) => Object.keys(EASY[k] || {}))), easy: (kind, id) => (EASY[kind] && EASY[kind][id]) || null, easyKinds: EASY_KINDS,
     area: (m) => AREA_OF[m.id] || m.g,
-    _data: { AREA_OF, TYPE, MISTAKES, YT, PRESETS },
+    _data: { AREA_OF, TYPE, MISTAKES, YT, PRESETS, BONUS, EASY },
   };
 })();

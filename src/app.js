@@ -441,8 +441,77 @@ function abSwap(ph, date, key) {
 const CYCLE_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 function gymCycle(ph) {
   if (!ph) return [];
-  return CYCLE_KEYS.map((k) => ph.week[k]).filter((d) => d && d.kind === 'gym' && (d.exercises || []).length).map((d) => Object.assign({}, d, { phase: ph }));
+  return CYCLE_KEYS.map((k) => ph.week[k]).filter((d) => d && d.kind === 'gym' && (d.exercises || []).length).map((d) => fitDay(Object.assign({}, d, { phase: ph })));
 }
+/* ---------- make it yours: the plan, fitted to the person ----------
+   The choices live in the profile (on this device, and in the synced log), never in the plan file itself. */
+const PREF_DEFAULT = { minutes: 60, focus: ['Chest', 'Arms'], easy: [], cardio: 'jog' };
+const prefs = () => Object.assign({}, PREF_DEFAULT, S.profile && S.profile.prefs);
+// Suggested start for a new lifter who wants to lose fat and build muscle: joint-friendly cardio, nothing skipped, chest, arms and back first.
+const SUGGESTED = { minutes: 60, focus: ['Chest', 'Arms', 'Back'], easy: [], cardio: 'low' };
+const isSuggested = () => { const pf = prefs(); return pf.minutes === SUGGESTED.minutes && pf.cardio === SUGGESTED.cardio && pf.easy.length === 0 && pf.focus.slice().sort().join() === SUGGESTED.focus.slice().sort().join(); };
+const isFitted = () => { const pf = prefs(); return pf.minutes !== 60 || pf.easy.length > 0 || pf.cardio !== 'jog' || pf.focus.slice().sort().join() !== 'Arms,Chest'; };
+function fitCardio(c) {
+  if (!c) return c;
+  const pf = prefs();
+  const o = Object.assign({}, c);
+  if ((pf.cardio !== 'jog' || pf.easy.includes('knee')) && o.kind === 'run') Object.assign(o, { kind: 'elliptical', notes: 'Cross trainer or bike at a steady pace you can talk at' });
+  if (pf.cardio === 'more' && num(o.minutes)) o.minutes = num(o.minutes) + 10;
+  return o;
+}
+function fitOther(d) {
+  if (!d || !d.cardio) return d;
+  const c = fitCardio(d.cardio);
+  return Object.assign({}, d, { cardio: c, title: c.kind !== d.cardio.kind ? 'Cross trainer or bike' : d.title, durationMin: num(c.minutes) || d.durationMin });
+}
+function fitDay(d) {
+  const pf = prefs();
+  const idOf = (e) => { const m = moveOf(e.name); return m ? m.id : ''; };
+  const areaOf = (e) => { const m = moveOf(e.name); return m ? GUIDE.area(m) : ''; };
+  let exs = (d.exercises || []).map((e) => Object.assign({}, e));
+  // gentler swaps for the sore spots you chose
+  for (const kind of pf.easy) {
+    for (let i = 0; i < exs.length; i++) {
+      const opts = GUIDE.easy(kind, idOf(exs[i]));
+      if (!opts) continue;
+      const have = new Set(exs.map(idOf));
+      const pick = opts.find((id) => !have.has(id));
+      if (!pick) { exs.splice(i--, 1); continue; }
+      const m = DEMO.byId(pick);
+      const timed = TIMED.test(m.name);
+      exs[i] = Object.assign({}, exs[i], { name: m.name, alt: '', notes: '', unit: timed ? 'sec' : 'reps', reps: timed ? '20-40' : exs[i].reps });
+    }
+  }
+  // a short session keeps the opening lift and the areas you chose; a long one adds more of those areas
+  const cap = { 45: 5, 60: 7, 90: 9 }[pf.minutes] || 7;
+  if (exs.length > cap) {
+    const score = (e, i) => (i === 0 ? -1 : pf.focus.includes(areaOf(e)) ? 0 : 1);
+    const keep = new Set(exs.map((e, i) => [e, i]).sort((a, b) => score(a[0], a[1]) - score(b[0], b[1]) || a[1] - b[1]).slice(0, cap).map((x) => x[0]));
+    exs = exs.filter((e) => keep.has(e));
+  } else if (pf.minutes === 90) {
+    const fits = /upper/i.test(d.title) ? ['Chest', 'Arms', 'Shoulders', 'Back'] : /lower/i.test(d.title) ? ['Legs', 'Core'] : GUIDE.areas.filter((a) => a !== 'Cardio');
+    const sets = Math.min(...exs.map((e) => +e.sets || 3), 3);
+    const avoid = GUIDE.avoid(pf.easy);
+    for (const a of pf.focus.filter((x) => fits.includes(x)).concat(fits)) {
+      if (exs.length >= cap) break;
+      const id = GUIDE.bonus(a).find((x) => !avoid.has(x) && !exs.some((e) => idOf(e) === x));
+      if (!id) continue;
+      const m = DEMO.byId(id);
+      const timed = TIMED.test(m.name);
+      exs.push({ name: m.name, sets, reps: timed ? '20-40' : '12-15', restSec: 60, unit: timed ? 'sec' : 'reps' });
+    }
+  }
+  const cardio = fitCardio(d.cardio);
+  const out = Object.assign({}, d, { exercises: exs, cardio });
+  if (exs.length !== (d.exercises || []).length || (cardio && d.cardio && cardio.minutes !== d.cardio.minutes)) out.durationMin = Math.round((8 + exs.length * 7 + (num(cardio && cardio.minutes) || 0)) / 5) * 5;
+  return out;
+}
+function prefSummary() {
+  const pf = prefs();
+  const easy = GUIDE.easyKinds.filter(([k]) => pf.easy.includes(k)).map(([, l]) => l.toLowerCase());
+  return [`${pf.minutes} min`, pf.focus.length ? pf.focus.join(', ') : 'no focus area', easy.length ? `easy on ${easy.join(' and ')}` : '', pf.cardio === 'low' ? 'low-impact cardio' : pf.cardio === 'more' ? 'more cardio' : ''].filter(Boolean).join(' · ');
+}
+const setPrefs = (patch) => saveProfile({ prefs: Object.assign({}, S.profile && S.profile.prefs, patch) });
 function lastGym(date, titles) {
   for (const d of Object.keys(S.days).filter((x) => x <= date).sort().reverse()) {
     const w = S.days[d].workout;
@@ -605,12 +674,11 @@ function planExercises() {
 function phaseExercises(ph) {
   const out = [];
   const seen = new Set();
-  for (const k of DOW_ORDER) {
-    const d = ph && ph.week[k];
-    for (const ex of (d && d.exercises) || []) {
+  for (const d of ph ? gymCycle(ph) : []) {
+    for (const ex of d.exercises || []) {
       if (!ex || !ex.name || seen.has(normName(ex.name))) continue;
       seen.add(normName(ex.name));
-      out.push(Object.assign({ day: d.title || DOW_SHORT[k] }, ex));
+      out.push(Object.assign({ day: d.title }, ex));
     }
   }
   return out;
@@ -743,6 +811,7 @@ function viewToday() {
   ${topbar('Today', fmtLong(t) + (wk ? ` · Week ${wk}` : ''))}
   ${banners()}
   ${sessionCard(t, suggestedDay(t), day.workout)}
+  ${phases().length && !(S.profile && S.profile.prefs && S.profile.prefs.seen) ? html`<div class="note mt12">${icon('info')}<div class="grow stack"><span><b>Make the plan fit you.</b> Suggested for a new lifter who wants to lose fat and build muscle: 60 minute sessions, chest, arms and back first, and low-impact cardio.</span><div class="row-flex"><button type="button" class="btn sm primary" data-act="useSuggested">Use this</button><button type="button" class="btn sm" data-act="openSetup">Change it</button><button type="button" class="btn sm" data-act="dismissSetup">Not now</button></div></div></div>` : ''}
   ${setupChecklist(ph)}
   <h2 class="sec-h"><span>This week</span><span class="meta-r">${plural(weekGymDays(t), 'gym day')}</span></h2>
   ${weekStrip(t)}
@@ -809,7 +878,7 @@ function sessionCard(date, pd, w) {
   }
   const kicker = [KIND_LABEL[kind] || 'Session', pd && pd.phase && pd.phase.name ? pd.phase.name : ''].filter(Boolean).join(' · ');
   return html`<div class="session">
-    <div class="session-kicker"><span>${kicker}</span>${w && w.finished ? html`<span class="ok-line">${icon('check')}Done</span>` : ''}${deload ? html`<span class="tag warn">${deload.kind === 'taper' ? 'Taper week' : 'Deload week'}</span>` : ''}${test ? html`<span class="tag warn">Test week</span>` : ''}</div>
+    <div class="session-kicker"><span>${kicker}</span>${w && w.finished ? html`<span class="ok-line">${icon('check')}Done</span>` : ''}${deload ? html`<span class="tag warn">${deload.kind === 'taper' ? 'Taper week' : 'Deload week'}</span>` : ''}${test ? html`<span class="tag warn">Test week</span>` : ''}${isFitted() && !w ? html`<span class="tag">Fitted to you</span>` : ''}</div>
     <h2>${title}</h2>
     ${status ? html`<p class="meta">${status}</p>` : ''}
     ${nextTime ? html`<p class="meta">${nextTime}</p>` : ''}
@@ -932,10 +1001,11 @@ function trainPlan() {
   const sel = U.planPhase != null && ph[U.planPhase] ? ph[U.planPhase] : cur;
   const dl = S.plan && Array.isArray(S.plan.deloads) ? S.plan.deloads : [];
   const cyc = gymCycle(sel);
-  const others = CYCLE_KEYS.map((k) => sel.week[k]).filter((d) => d && d.kind !== 'gym' && d.kind !== 'rest' && d.cardio);
+  const others = CYCLE_KEYS.map((k) => sel.week[k]).filter((d) => d && d.kind !== 'gym' && d.kind !== 'rest' && d.cardio).map(fitOther);
   const rests = CYCLE_KEYS.filter((k) => sel.week[k] && sel.week[k].kind === 'rest').length;
   return html`
-  <div class="chips mt12">${ph.map((p, i) => html`<button type="button" class="chip" data-act="planPhase" data-i="${i}" aria-pressed="${p === sel ? 'true' : 'false'}">${p.name}${p === cur ? ' · now' : ''}</button>`)}</div>
+  <div class="group mt12"><button type="button" class="row" data-act="openSetup">${icon('you')}<span class="grow"><span class="title">Make it yours</span><span class="meta">${prefSummary()}</span></span>${icon('right')}</button></div>
+  <div class="chips mt8">${ph.map((p, i) => html`<button type="button" class="chip" data-act="planPhase" data-i="${i}" aria-pressed="${p === sel ? 'true' : 'false'}">${p.name}${p === cur ? ' · now' : ''}</button>`)}</div>
   <div class="group pad stack mt8">
     <div><div class="ex-name">${sel.name}</div><div class="small muted">${isYmd(sel.start) ? fmtShort(sel.start) : ''}${isYmd(sel.end) ? ' to ' + fmtDate(sel.end, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</div></div>
     ${sel.focus ? html`<p class="small">${sel.focus}</p>` : ''}
@@ -1235,7 +1305,8 @@ function planLink() {
   const src = typeof S.plan.source === 'string' ? S.plan.source : '';
   const m = src.match(/https:\/\/claude\.ai\/[A-Za-z0-9/_-]+/);
   return html`<h2 class="sec-h"><span>Your plan</span></h2><div class="group">
-    <div class="row">${icon('doc')}<span class="grow"><span class="title">${S.plan.title || 'Training plan'}</span><span class="meta">${plural(phases().length, 'phase')}${S.plan.generated ? `, written ${fmtShort(S.plan.generated)}` : ''}</span></span>${m ? html`<a class="btn sm" href="${m[0]}" target="_blank" rel="noopener">Open</a>` : ''}</div></div>`;
+    <div class="row">${icon('doc')}<span class="grow"><span class="title">${S.plan.title || 'Training plan'}</span><span class="meta">${plural(phases().length, 'phase')}${S.plan.generated ? `, written ${fmtShort(S.plan.generated)}` : ''}</span></span>${m ? html`<a class="btn sm" href="${m[0]}" target="_blank" rel="noopener">Open</a>` : ''}</div>
+    <button type="button" class="row" data-act="openSetup">${icon('you')}<span class="grow"><span class="title">Make it yours</span><span class="meta">${prefSummary()}</span></span>${icon('right')}</button></div>`;
 }
 
 /* ---------- toast, rest timer ---------- */
@@ -1257,6 +1328,7 @@ function sheetView() {
     pick: ['Today’s workout', pickSheet],
     build: ['Build a workout', buildSheet, buildFoot],
     basics: ['Gym basics', basicsSheet],
+    setup: ['Make it yours', setupSheet, setupFoot],
     exPick: [sh.mode === 'swap' ? 'Swap exercise' : 'Add exercise', exPickSheet],
     walk: ['Log a walk or cardio', walkSheet],
     exMenu: ['Exercise options', exMenuSheet],
@@ -1343,6 +1415,26 @@ function buildFoot() {
   const n = buildState().names.length;
   return html`<button type="button" class="btn primary block" data-act="buildStart"${attr(!n, 'disabled')}>${n ? `Start workout · ${plural(n, 'exercise')}` : 'Pick at least one exercise'}</button>`;
 }
+function setupSheet() {
+  const pf = prefs();
+  const chip = (act, v, label, on) => html`<button type="button" class="chip" data-act="${act}" data-v="${v}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
+  const cardio = [['low', 'Low impact'], ['jog', 'Walk, then jog'], ['more', 'More cardio']];
+  const note = { low: 'Walking, bike and cross trainer only. No running.', jog: 'The plan as written: walks now, walk-jog intervals from spring.', more: 'Low impact, with 10 extra minutes on every cardio block. Good for fat loss.' }[pf.cardio];
+  return html`<p class="small muted">The plan changes as you choose. Your answers stay on your device${S.mode === 'cloud' ? ' and in your synced log' : ''}.</p>
+  <div class="note">${icon('info')}<div class="grow stack"><span><b>Suggested start.</b> 60 min, chest, arms and back first, low-impact cardio. Made for a new lifter who wants to lose fat and build muscle.</span>${isSuggested() ? html`<span class="ok-line">${icon('check')}You are using it</span>` : html`<div class="row-flex"><button type="button" class="btn sm primary" data-act="useSuggested">Use this</button></div>`}</div></div>
+  <h4 class="sub-h">How long is a gym session?</h4>
+  <div class="seg" role="group" aria-label="Session length">${[45, 60, 90].map((n) => html`<button type="button" data-act="prefMinutes" data-v="${n}" aria-pressed="${pf.minutes === n ? 'true' : 'false'}">${n} min</button>`)}</div>
+  <h4 class="sub-h">What do you want to grow most?</h4>
+  <div class="chips wrap">${GUIDE.areas.filter((a) => a !== 'Cardio').map((a) => chip('prefFocus', a, a, pf.focus.includes(a)))}</div>
+  <p class="tiny faint px4">These come first, so a short session never skips them. On 90 minutes you get more of them.</p>
+  <h4 class="sub-h">Go easy on</h4>
+  <div class="chips wrap">${GUIDE.easyKinds.map(([k, l]) => chip('prefEasy', k, l, pf.easy.includes(k)))}</div>
+  <p class="tiny faint px4">Swaps in gentler exercises. If something hurts, stop and ask a doctor or physio.</p>
+  <h4 class="sub-h">Cardio</h4>
+  <div class="seg" role="group" aria-label="Cardio">${cardio.map(([k, l]) => html`<button type="button" data-act="prefCardio" data-v="${k}" aria-pressed="${pf.cardio === k ? 'true' : 'false'}">${l}</button>`)}</div>
+  <p class="tiny faint px4">${note}</p>`;
+}
+function setupFoot() { return html`<button type="button" class="btn primary block" data-act="closeSheet">Done</button>`; }
 function basicsSheet() {
   return html`<p class="small muted">The 2-minute version of what a first-timer needs to know.</p>
   <div class="group"><ol class="basics">${GUIDE.basics.map(([h, t]) => html`<li><b>${h}</b><span>${t}</span></li>`)}</ol></div>
@@ -1590,6 +1682,13 @@ const ACT = {
     startOwn(sh.date || U.date, names, preset ? preset.name : 'My workout');
   },
   demoSpeed: (el) => DEMO.speed(el.closest('.stage')),
+  openSetup: () => { if (!(S.profile && S.profile.prefs && S.profile.prefs.seen)) setPrefs({ seen: true }); openSheet({ kind: 'setup' }); },
+  dismissSetup: () => setPrefs({ seen: true }),
+  useSuggested: () => { setPrefs(Object.assign({}, SUGGESTED, { seen: true })); toast('Plan fitted to you'); },
+  prefMinutes: (el) => setPrefs({ minutes: +el.dataset.v }),
+  prefCardio: (el) => setPrefs({ cardio: el.dataset.v }),
+  prefFocus: (el) => { const v = el.dataset.v; const cur = prefs().focus; setPrefs({ focus: cur.includes(v) ? cur.filter((x) => x !== v) : cur.concat([v]) }); },
+  prefEasy: (el) => { const v = el.dataset.v; const cur = prefs().easy; setPrefs({ easy: cur.includes(v) ? cur.filter((x) => x !== v) : cur.concat([v]) }); },
   openDemo: (el) => openDemo(el),
   demoToggle: (el) => DEMO.toggle(el.closest('.stage')),
   movesG: (el) => { U.movesG = el.dataset.v; render(); },

@@ -247,6 +247,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 4px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; }
 .group .chip, .pad .chip { background: var(--surface-2); }
 .group .chip[aria-pressed="true"], .pad .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .tag {
