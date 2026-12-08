@@ -5,6 +5,7 @@ global.performance = { now: () => 0 };
 const fs = require('fs');
 const assert = require('assert');
 eval(fs.readFileSync(__dirname + '/../src/moves.js', 'utf8') + ';global.DEMO = DEMO;');
+eval(fs.readFileSync(__dirname + '/../src/guide.js', 'utf8') + ';global.GUIDE = GUIDE;');
 for (const m of DEMO._all()) for (let t = 0; t < 6; t += 0.25) {
   assert(!/NaN|undefined/.test(DEMO._scene(m, DEMO._stateAt(m, t).f, {})), `${m.id} at ${t}s`);
 }
@@ -20,4 +21,14 @@ const plan = require('../src/plan.json');
 for (const k of ['startWeightKg', 'weightKg', 'heightCm', 'age']) assert(!(k in plan.goal), 'personal field in public plan: ' + k);
 assert(!plan.targets, 'diet targets stay out of the public plan');
 for (const ph of plan.phases) for (const d of Object.values(ph.week)) for (const e of d.exercises || []) for (const n of [e.name, e.alt]) if (n) assert(DEMO.find(n), 'no demo for ' + n);
-console.log('ok:', DEMO._all().length, 'demos');
+// Every demo has form help, an area, and a name that finds itself again.
+const { YT, MISTAKES, AREA_OF } = GUIDE._data;
+for (const m of DEMO._all()) {
+  assert(MISTAKES[m.id] && MISTAKES[m.id].length >= 2, 'mistakes for ' + m.id);
+  assert(AREA_OF[m.id], 'area for ' + m.id);
+  assert(GUIDE.of(m).search.startsWith('https://www.youtube.com/results?search_query='), 'search for ' + m.id);
+}
+for (const m of DEMO.list()) assert.strictEqual(DEMO.find(m.name).id, m.id, 'name round trip: ' + m.name);
+for (const id of Object.keys(YT)) { assert(DEMO.byId(id), 'video for unknown move ' + id); assert(/^[A-Za-z0-9_-]{11}$/.test(YT[id][0]), 'video id shape: ' + id); }
+for (const p of GUIDE.presets) for (const id of p.ids) assert(DEMO.byId(id), 'preset move ' + id);
+console.log('ok:', DEMO._all().length, 'demos,', Object.keys(YT).length, 'with a video');

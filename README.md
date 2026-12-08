@@ -1,6 +1,6 @@
 # Kasrat
 
-A workout log for the phone: today's session from your training plan, every set and rep, rest timer, strength trend, and an animated demo for each exercise showing how to do it and on which machine.
+A workout log for the phone. There are no fixed gym days: Today shows the next session in your plan, and you can switch to another or build your own by muscle area. Every exercise has an animated demo (the person on the right machine, in slow motion if you like), form tips, common mistakes and a YouTube video.
 
 Open **https://suvagiyaabhi111-tech.github.io/Kasrat/** in Safari on the iPhone, then Share › Add to Home Screen.
 
@@ -13,7 +13,8 @@ Open **https://suvagiyaabhi111-tech.github.io/Kasrat/** in Safari on the iPhone,
 
 Edit the files in `src/`, then run `python3 build.py` to rebuild `index.html`, bump `CACHE` in `sw.js`, and run `node tests/demos.test.js`.
 
-- `src/moves.js`: the exercise demos (figure, machines, how-to text).
+- `src/moves.js`: the exercise demos (the animated person, machines, how-to text).
+- `src/guide.js`: form help for each exercise: common mistakes, YouTube videos, ready-made workouts and the gym basics.
 - `src/app.js`: the app.
 - `src/style.css`: the look.
 

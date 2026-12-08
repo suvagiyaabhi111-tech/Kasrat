@@ -102,74 +102,142 @@ const DEMO = (() => {
   const pl = (pts, w, c) => `<polyline points="${pts.map((p) => f1(p[0]) + ',' + f1(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const FIG = 'var(--fig)', FAR = 'var(--fig-far)', MUS = 'var(--muscle)', STEEL = 'var(--steel)', PAD = 'var(--pad)', LOAD = 'var(--load)', CAB = 'var(--cable)', PLATE = 'var(--plate)', STAGE = 'var(--stage)';
 
-  // Muscle patches: [segment, from, to, side (+1 back of limb / front of torso), width]
+  // Muscle patches: [segment, from, to, side (+1 back of limb / front of torso)]. The work is drawn as a red belly on the body.
   const MUSCLE = {
-    quads: ['th', 0.18, 0.85, -1, 5], glutes: ['th', -0.06, 0.3, 1, 6.5], hams: ['th', 0.3, 0.88, 1, 5],
-    calves: ['sn', 0.12, 0.55, 1, 5], hipflex: ['th', 0.02, 0.38, -1, 5],
-    chest: ['tor', 0.62, 0.93, 1, 6.5], abs: ['tor', 0.1, 0.58, 1, 5.5], obliques: ['tor', 0.12, 0.55, 0, 6],
-    lats: ['tor', 0.42, 0.86, -1, 6.5], upperback: ['tor', 0.72, 1, -1, 6.5], lowback: ['tor', 0.04, 0.42, -1, 5.5],
-    delts: ['ua', -0.04, 0.34, 0, 8], reardelt: ['ua', -0.04, 0.32, 1, 6.5],
-    biceps: ['ua', 0.28, 0.86, -1, 4.5], triceps: ['ua', 0.2, 0.86, 1, 4.5],
+    quads: ['th', 0.18, 0.85, -1], glutes: ['th', -0.06, 0.3, 1], hams: ['th', 0.3, 0.88, 1],
+    calves: ['sn', 0.12, 0.55, 1], hipflex: ['th', 0.02, 0.38, -1],
+    chest: ['tor', 0.62, 0.93, 1], abs: ['tor', 0.1, 0.58, 1], obliques: ['tor', 0.12, 0.55, 0],
+    lats: ['tor', 0.42, 0.86, -1], upperback: ['tor', 0.72, 1, -1], lowback: ['tor', 0.04, 0.42, -1],
+    delts: ['ua', -0.04, 0.34, 0], reardelt: ['ua', -0.04, 0.32, 1],
+    biceps: ['ua', 0.28, 0.86, -1], triceps: ['ua', 0.2, 0.86, 1],
   };
-  const SEG_W = { th: 11, sn: 8.5, tor: 15, ua: 8, fa: 7 };
-  function patch(J, name) {
-    const d = MUSCLE[name];
-    if (!d) return '';
-    const [seg, a0, a1, sideK, w] = d;
-    const ends = { th: [J.hip, J.knee], sn: [J.knee, J.ank], tor: [J.hip, J.sho], ua: [J.sho, J.elb], fa: [J.elb, J.hand] }[seg];
-    const [a, b] = ends;
-    const vx = b[0] - a[0];
-    const vy = b[1] - a[1];
-    const L = Math.hypot(vx, vy) || 1;
-    const nx = -vy / L;
-    const ny = vx / L;
-    const off = sideK * SEG_W[seg] * 0.24;
-    const p0 = [a[0] + vx * a0 + nx * off, a[1] + vy * a0 + ny * off];
-    const p1 = [a[0] + vx * a1 + nx * off, a[1] + vy * a1 + ny * off];
-    return ln(p0, p1, w, MUS);
+  const SEGR = { th: [7, 5], sn: [5, 3.2], tor: [8, 7], ua: [5, 4], fa: [4, 3] };
+
+  // ----- the figure: tapered limbs, a shaped torso, skin, clothes, shoes and hair -----
+  const COLOR = { skin: 'var(--skin)', skinF: 'var(--skin-far)', shirt: 'var(--shirt)', shorts: 'var(--shorts)', shortsF: 'var(--shorts-far)', shoe: 'var(--shoe)', shoeF: 'var(--shoe-far)', sole: 'var(--sole)', hair: 'var(--hair)' };
+  const MONO = { skin: 'var(--fig-thumb)', skinF: 'var(--fig-thumb-far)', shirt: 'var(--fig-thumb)', shorts: 'var(--fig-thumb)', shortsF: 'var(--fig-thumb-far)', shoe: 'var(--fig-thumb)', shoeF: 'var(--fig-thumb-far)', sole: 'var(--fig-thumb)', hair: 'var(--fig-thumb)', mono: true };
+  const pt = (p) => f1(p[0]) + ',' + f1(p[1]);
+  const mid = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  const away = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k];
+  // A tapered limb from a to b: radius r0 at a, r1 at b. fr and bk swell the front and back edge in the middle (a muscle belly).
+  function shape(a, b, r0, r1, col, fr = 0, bk = 0) {
+    const [ux, uy] = unit(a, b);
+    const nx = uy, ny = -ux; // the front of a right-facing body
+    const m = mid(a, b, 0.5);
+    const rm = (r0 + r1) / 2;
+    const c1 = [m[0] + nx * (rm + 2 * fr), m[1] + ny * (rm + 2 * fr)];
+    const c2 = [m[0] - nx * (rm + 2 * bk), m[1] - ny * (rm + 2 * bk)];
+    return `<path d="M${pt([a[0] + nx * r0, a[1] + ny * r0])}Q${pt(c1)} ${pt([b[0] + nx * r1, b[1] + ny * r1])}L${pt([b[0] - nx * r1, b[1] - ny * r1])}Q${pt(c2)} ${pt([a[0] - nx * r0, a[1] - ny * r0])}Z" fill="${col}"/>` + ci(a, r0, col) + ci(b, r1, col);
   }
-  function torso(a, b, w0, w1, col) {
-    const vx = b[0] - a[0];
-    const vy = b[1] - a[1];
-    const L = Math.hypot(vx, vy) || 1;
-    const nx = -vy / L;
-    const ny = vx / L;
-    const pts = [[a[0] + nx * w0, a[1] + ny * w0], [b[0] + nx * w1, b[1] + ny * w1], [b[0] - nx * w1, b[1] - ny * w1], [a[0] - nx * w0, a[1] - ny * w0]];
-    return `<path d="M${pts.map((p) => f1(p[0]) + ',' + f1(p[1])).join('L')}Z" fill="${col}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>`;
+  const smooth = (p) => { let d = ''; for (let i = 1; i < p.length - 1; i++) d += `Q${pt(p[i])} ${pt(mid(p[i], p[i + 1], 0.5))}`; return d + `L${pt(p[p.length - 1])}`; };
+  const tableAt = (T, t, i) => { for (let k = 1; k < T.length; k++) if (t <= T[k][0]) { const a = T[k - 1]; const b = T[k]; return a[i] + (b[i] - a[i]) * ((t - a[0]) / (b[0] - a[0] || 1)); } return T[T.length - 1][i]; };
+  const closedPath = (A, B, col) => `<path d="M${pt(A[0])}${smooth(A)}L${pt(B[B.length - 1])}${smooth(B.slice().reverse())}Z" fill="${col}"/>`;
+  // Side torso from the shoulder (0) to the hip (1): [t, front half-width, back half-width]
+  const TORSO = [[0, 5.4, 6], [0.16, 8.8, 6.6], [0.4, 7.8, 6.2], [0.68, 6.9, 6], [1, 7.3, 8]];
+  function torsoShape(J, t0, t1, grow, col) {
+    const [ux, uy] = unit(J.sho, J.hip);
+    const nx = uy, ny = -ux;
+    const A = []; const B = [];
+    for (let k = 0; k <= 8; k++) {
+      const t = t0 + (t1 - t0) * (k / 8);
+      const c = mid(J.sho, J.hip, t);
+      const wf = tableAt(TORSO, t, 1) + grow; const wb = tableAt(TORSO, t, 2) + grow;
+      A.push([c[0] + nx * wf, c[1] + ny * wf]); B.push([c[0] - nx * wb, c[1] - ny * wb]);
+    }
+    return closedPath(A, B, col);
+  }
+  function headSide(J, C) {
+    const hu = unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const f = [d[1], -d[0]];
+    const c = J.head;
+    let s = shape(J.sho, c, 3.9, 3.3, C.skin);
+    if (C.mono) return s + ci(c, HR, C.skin);
+    s += ci(away(away(c, f, -0.8), hu, 0.5), HR + 0.7, C.hair); // hair: a crescent behind and above the face
+    s += ci(away(away(c, f, 1.1), d, 0.7), HR - 0.6, C.skin); // face
+    s += ci(away(away(c, f, 2.2), hu, HR - 2), 3.1, C.hair); // fringe
+    s += ci(away(away(c, f, HR + 0.1), d, 0.4), 1.6, C.skin); // nose
+    s += ci(away(away(c, f, -1), d, 1), 1.7, C.skinF); // ear
+    s += ci(away(away(c, f, 5), hu, 1), 0.9, C.hair); // eye
+    return s;
+  }
+  function legSide(hip, knee, ank, toe, C, far) {
+    const sk = far ? C.skinF : C.skin; const sh = far ? C.shortsF : C.shorts; const shoe = far ? C.shoeF : C.shoe;
+    let s = shape(hip, knee, 7, 5, sk, 1.3, 0.5) + shape(knee, ank, 5, 3.1, sk, 0.2, 1.6) + shape(hip, mid(hip, knee, 0.56), 7.9, 6.7, sh, 0.5, 0.5);
+    s += shape(ank, toe, 4.3, 3.1, shoe);
+    if (!C.mono && !far) {
+      const [ux, uy] = unit(ank, toe); const nx = uy; const ny = -ux;
+      s += ln([ank[0] - ux * 2.5 - nx * 3.7, ank[1] - uy * 2.5 - ny * 3.7], [toe[0] + ux * 1.2 - nx * 2.7, toe[1] + uy * 1.2 - ny * 2.7], 1.9, C.sole);
+    }
+    return s;
+  }
+  // The muscle that is working, as a soft red belly over the limb or torso.
+  function patch(J, name) {
+    const [seg, a0, a1, side] = MUSCLE[name];
+    const [a, b] = { th: [J.hip, J.knee], sn: [J.knee, J.ank], tor: [J.hip, J.sho], ua: [J.sho, J.elb], fa: [J.elb, J.hand] }[seg];
+    const [ux, uy] = unit(a, b); const nx = -uy; const ny = ux; const [r0, r1] = SEGR[seg];
+    const at2 = (t) => { const r = r0 + (r1 - r0) * t; const o = side * r * 0.36; return [[a[0] + (b[0] - a[0]) * t + nx * o, a[1] + (b[1] - a[1]) * t + ny * o], r * 0.52]; };
+    const [p, rp] = at2(a0); const [q, rq] = at2(a1);
+    return `<g opacity="0.82">${shape(p, q, rp, rq, MUS, 1, 1)}</g>`;
   }
   function figSide(J, mus, mono) {
-    const ink = mono ? 'var(--fig-thumb)' : FIG;
-    const far = mono ? 'var(--fig-thumb-far)' : FAR;
+    const C = mono ? MONO : COLOR;
     const m = mono ? [] : mus || [];
-    const has = (s) => m.filter((x) => MUSCLE[x] && MUSCLE[x][0] === s);
+    const on = (seg) => m.filter((x) => MUSCLE[x] && MUSCLE[x][0] === seg && x !== 'delts' && x !== 'reardelt').map((x) => patch(J, x)).join('');
     let s = '';
-    s += ln(J.hipF, J.kneeF, 10.5, far) + ln(J.kneeF, J.ankF, 8, far) + ln(J.ankF, J.toeF, 5, far);
-    s += ln(J.shoF, J.elbF, 7.5, far) + ln(J.elbF, J.handF, 6.5, far);
-    s += torso(J.hip, J.sho, 5.5, 6.5, ink);
-    s += has('tor').map((x) => patch(J, x)).join('');
-    s += ln(J.sho, J.neck, 6, ink) + ci(J.head, HR, ink);
-    s += ln(J.hip, J.knee, 11, ink) + ln(J.knee, J.ank, 8.5, ink) + ln(J.ank, J.toe, 5, ink);
-    s += has('th').concat(has('sn')).map((x) => patch(J, x)).join('');
-    s += ln(J.sho, J.elb, 8, ink) + ln(J.elb, J.hand, 7, ink);
-    s += has('ua').map((x) => patch(J, x)).join('');
+    // the far side sits behind the body
+    s += legSide(J.hipF, J.kneeF, J.ankF, J.toeF, C, true);
+    s += shape(J.shoF, J.elbF, 4.5, 3.6, C.skinF, 0.6, 0.3) + shape(J.elbF, J.handF, 3.6, 2.7, C.skinF, 0.3, 0.4) + ci(J.handF, 3.1, C.skinF) + ci(J.shoF, 5, C.skinF);
+    s += torsoShape(J, 0, 0.78, 0, C.shirt) + torsoShape(J, 0.7, 1, 0.9, C.shorts) + on('tor');
+    s += headSide(J, C);
+    s += legSide(J.hip, J.knee, J.ank, J.toe, C, false) + on('th') + on('sn');
+    s += ci(J.sho, 5.4, C.skin) + shape(J.sho, J.elb, 5, 4, C.skin, 1, 0.5) + shape(J.elb, J.hand, 4, 3, C.skin, 0.5, 0.6) + ci(J.hand, 3.4, C.skin) + on('ua');
+    if (m.includes('delts') || m.includes('reardelt')) s += `<g opacity="0.8">${ci(J.sho, 5, MUS)}</g>`;
     return s;
   }
-  function figFront(J, mus, mono) {
-    const ink = mono ? 'var(--fig-thumb)' : FIG;
+  // Front torso from the neck (0) to the hips (1): [t, half-width]
+  const FRONT = [[0, 15.5], [0.2, 13.8], [0.5, 10.2], [0.78, 8.6], [1, 9.8]];
+  function frontTorso(J, t0, t1, grow, col) {
+    const [ux, uy] = unit(J.neck, J.c); const px = uy; const py = -ux;
+    const R = []; const L = [];
+    for (let k = 0; k <= 8; k++) {
+      const t = t0 + (t1 - t0) * (k / 8);
+      const c = mid(J.neck, J.c, t); const w = tableAt(FRONT, t, 1) + grow;
+      R.push([c[0] + px * w, c[1] + py * w]); L.push([c[0] - px * w, c[1] - py * w]);
+    }
+    return closedPath(R, L, col);
+  }
+  function figFront(J, mus, mono, backToCamera) {
+    const C = mono ? MONO : COLOR;
     const m = mono ? [] : mus || [];
     let s = '';
-    for (const [hp, kn, an, dx] of [[J.hipR, J.kneeR, J.ankR, 6], [J.hipL, J.kneeL, J.ankL, -6]]) {
-      s += ln(hp, kn, 11, ink) + ln(kn, an, 8.5, ink) + ln(an, [an[0] + dx, an[1] + 1], 5, ink);
+    for (const [hip, knee, ank, dx] of [[J.hipR, J.kneeR, J.ankR, 1], [J.hipL, J.kneeL, J.ankL, -1]]) {
+      s += shape(hip, knee, 7, 5.2, C.skin, 0.8, 0.8) + shape(knee, ank, 5, 3.3, C.skin, 0.7, 0.9) + shape(hip, mid(hip, knee, 0.56), 7.9, 6.8, C.shorts, 0.4, 0.4);
+      s += `<ellipse cx="${f1(ank[0] + dx * 2.4)}" cy="${f1(ank[1] + 2.2)}" rx="5.8" ry="3.6" fill="${C.shoe}"/>`;
     }
-    const sh = [J.shoL, J.shoR];
-    s += `<path d="M${f1(J.hipL[0])},${f1(J.hipL[1])}L${f1(J.hipR[0])},${f1(J.hipR[1])}L${f1(sh[1][0])},${f1(sh[1][1])}L${f1(sh[0][0])},${f1(sh[0][1])}Z" fill="${ink}" stroke="${ink}" stroke-width="7" stroke-linejoin="round"/>`;
-    s += ln(J.neck, at(J.neck, 180, 6), 6.5, ink) + ci(J.head, HR, ink);
-    if (m.includes('chest')) s += `<ellipse cx="${f1(J.neck[0] - 7.5)}" cy="${f1(J.neck[1] + 12)}" rx="7" ry="4.5" fill="${MUS}"/><ellipse cx="${f1(J.neck[0] + 7.5)}" cy="${f1(J.neck[1] + 12)}" rx="7" ry="4.5" fill="${MUS}"/>`;
+    s += frontTorso(J, 0.03, 0.78, 0, C.shirt) + frontTorso(J, 0.7, 1, 0.8, C.shorts);
+    if (m.includes('chest')) s += `<g opacity="0.82"><ellipse cx="${f1(J.neck[0] - 7.2)}" cy="${f1(J.neck[1] + 12)}" rx="6.6" ry="4.4" fill="${MUS}"/><ellipse cx="${f1(J.neck[0] + 7.2)}" cy="${f1(J.neck[1] + 12)}" rx="6.6" ry="4.4" fill="${MUS}"/></g>`;
+    s += shape(J.neck, J.head, 4.2, 3.8, C.skin);
+    const hu = unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const h = J.head;
+    if (C.mono) s += ci(h, HR, C.skin);
+    else {
+      s += ci([h[0] - HR - 0.3, h[1] + 0.8], 1.9, C.skinF) + ci([h[0] + HR + 0.3, h[1] + 0.8], 1.9, C.skinF); // ears
+      s += ci(away(h, hu, 0.9), HR + 0.5, C.hair);
+      if (!backToCamera) {
+        s += ci(away(h, d, 0.8), HR - 0.2, C.skin);
+        s += `<ellipse cx="${f1(h[0])}" cy="${f1(h[1] - 6)}" rx="7.6" ry="3.2" fill="${C.hair}"/>`;
+        s += ci([h[0] - 3.2, h[1] + 0.2], 0.9, C.hair) + ci([h[0] + 3.2, h[1] + 0.2], 0.9, C.hair);
+      }
+    }
     for (const [so, el, ha] of [[J.shoR, J.elbR, J.handR], [J.shoL, J.elbL, J.handL]]) {
-      s += ln(so, el, 8, ink) + ln(el, ha, 7, ink);
-      if (m.includes('delts') || m.includes('reardelt')) s += ln(so, [so[0] + (el[0] - so[0]) * 0.3, so[1] + (el[1] - so[1]) * 0.3], 8.5, MUS);
+      s += ci(so, 5.4, C.skin) + shape(so, el, 5, 4, C.skin, 0.6, 0.6) + shape(el, ha, 4, 3, C.skin, 0.4, 0.4) + ci(ha, 3.4, C.skin);
+      if (m.includes('delts') || m.includes('reardelt')) s += `<g opacity="0.8">${ci(so, 5.2, MUS)}</g>`;
     }
     return s;
+  }
+  // A soft shadow on the floor under whatever the figure stands, sits or lies on.
+  function groundShadow(J) {
+    const xs = (J.view === 'front' ? [J.ankR, J.ankL] : [J.ank, J.ankF, J.hip]).map((p) => p[0]);
+    const a = Math.min(...xs); const b = Math.max(...xs);
+    return `<ellipse cx="${f1((a + b) / 2)}" cy="${G + 2}" rx="${f1((b - a) / 2 + 22)}" ry="3.4" fill="var(--ground-shadow)"/>`;
   }
 
   /* ---------- equipment ---------- */
@@ -459,7 +527,7 @@ const DEMO = (() => {
       props: [['bench', { x1: 30, x2: 142, y: 141 }, 'b'], ['db', {}]], mus: ['chest', 'triceps'],
       kit: 'Flat bench and dumbbells', setup: 'Sit with the dumbbells on your thighs, lie back and bring them to your chest. Feet flat on the floor.',
       cues: ['Press the dumbbells up over your shoulders', 'Lower to the sides of your chest, elbows at about 45°', 'Press up and slightly together'], feel: 'Chest, front shoulders and triceps' },
-    { id: 'incline', name: 'Incline dumbbell press', g: 'Push', re: /incline/i,
+    { id: 'incline', name: 'Incline dumbbell press', g: 'Push', re: /incline.*(press|dumbbell|\bdb\b)/i,
       frames: [{ hip: [118, 140], t: -120, f: [146, 183], kh: [1, -0.6], h: [82, 66], eh: [0, 1] }, { hip: [118, 140], t: -120, f: [146, 183], kh: [1, -0.6], h: [90, 106], eh: [-0.3, 1] }],
       beats: [['Lower to your upper chest', 2], ['Press up', 1]],
       props: [['seat', { x1: 106, x2: 136, y: 147 }, 'b'], ['padTor', { off: -9, e0: 2, e1: 16, post: 96 }, 'b'], ['db', {}]], mus: ['chest', 'delts', 'triceps'],
@@ -581,7 +649,7 @@ const DEMO = (() => {
       props: [['stack', { x: 200, top: 30 }, 'b'], ['cable', { pts: [[194, 58]] }], ['rope', {}]], mus: ['reardelt', 'upperback'],
       kit: 'Cable station, rope on a pulley at face height', setup: 'Set the pulley at face height and step back until the stack lifts.',
       cues: ['Pull the rope toward your eyes, hands splitting apart', 'Keep your elbows high and wide', 'Return slowly'], feel: 'Rear shoulders and upper back' },
-    { id: 'reardelt', name: 'Rear-delt fly', g: 'Pull', re: /rear[- ]delt|reverse fly|reverse pec/i, view: 'front',
+    { id: 'reardelt', name: 'Rear-delt fly', g: 'Pull', re: /rear[- ]delt|reverse fly|reverse pec/i, view: 'front', away: true,
       frames: [{ hip: [120, 140], t: 180, thL: 12, th: 10, sn: 2, h: [128, 98], eh: [1, 0.2] }, { hip: [120, 140], t: 180, thL: 12, th: 10, sn: 2, h: [182, 100], eh: [0.2, 1] }],
       beats: [['Open your arms wide', 1], ['Return slowly', 2]],
       props: [['seat', { x1: 100, x2: 140, y: 146 }, 'b'], ['handle', { both: true }]], mus: ['reardelt'],
@@ -817,12 +885,12 @@ const DEMO = (() => {
   function scene(m, fr, opts) {
     const o = opts || {};
     const J = solve(m, fr);
-    const body = m.view === 'front' ? figFront(J, m.mus, o.mono) : figSide(J, m.mus, o.mono);
+    const body = m.view === 'front' ? figFront(J, m.mus, o.mono, m.away) : figSide(J, m.mus, o.mono);
     let s = '';
-    if (!o.mono) s += `<rect x="-40" y="${G}" width="320" height="40" fill="var(--floor)"/>` + ln([-40, G], [280, G], 1.5, 'var(--floor-line)');
+    if (!o.mono) s += `<rect x="-40" y="${G}" width="320" height="40" fill="var(--floor)"/>` + ln([-40, G], [280, G], 1.5, 'var(--floor-line)') + groundShadow(J);
     if (o.ghost) {
       const Jg = solve(m, o.ghost);
-      s += `<g opacity="0.28">${m.view === 'front' ? figFront(Jg, [], true) : figSide(Jg, [], true)}</g>`;
+      s += `<g opacity="0.28">${m.view === 'front' ? figFront(Jg, [], true, m.away) : figSide(Jg, [], true)}</g>`;
     }
     s += drawProps(m, J, 'b') + body + drawProps(m, J, 'f');
     return s;
@@ -834,8 +902,10 @@ const DEMO = (() => {
     for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     return [x0 - 14, y0 - 14, x1 + 14, y1 + 12];
   }
+  const THUMBS = new Map();
   function thumb(m) {
     if (!m) return '';
+    if (THUMBS.has(m.id)) return THUMBS.get(m.id);
     const fr = m.frames[Math.min(m.thumb, m.frames.length - 1)];
     const [x0, y0, x1, y1] = bounds(m, fr);
     const w = x1 - x0;
@@ -843,7 +913,9 @@ const DEMO = (() => {
     const s = Math.max(w, h);
     const vx = x0 - (s - w) / 2;
     const vy = y0 - (s - h) / 2;
-    return `<svg viewBox="${f1(vx)} ${f1(vy)} ${f1(s)} ${f1(s)}" aria-hidden="true">${scene(m, fr, { mono: true })}</svg>`;
+    const svg = `<svg viewBox="${f1(vx)} ${f1(vy)} ${f1(s)} ${f1(s)}" aria-hidden="true">${scene(m, fr, { mono: true })}</svg>`;
+    THUMBS.set(m.id, svg);
+    return svg;
   }
 
   /* ---------- live stages ---------- */
@@ -881,8 +953,9 @@ const DEMO = (() => {
       if (!m) return;
       el.innerHTML = `<svg class="stage-svg" viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
         <button type="button" class="stage-btn" data-act="demoToggle"></button>
+        <button type="button" class="stage-speed" data-act="demoSpeed" aria-label="Playing at normal speed. Switch to slow motion">1×</button>
         <div class="stage-foot"><span class="stage-cap"></span><span class="stage-bar"><i></i></span></div>`;
-      const st = { el, m, sec: 0, last: performance.now(), paused: reduce, still: reduce, speed: 1, svg: el.querySelector('svg'), cap: el.querySelector('.stage-cap'), bar: el.querySelector('.stage-bar i'), btn: el.querySelector('.stage-btn') };
+      const st = { el, m, sec: 0, last: performance.now(), paused: reduce, still: reduce, speed: 1, svg: el.querySelector('svg'), cap: el.querySelector('.stage-cap'), bar: el.querySelector('.stage-bar i'), btn: el.querySelector('.stage-btn'), speedBtn: el.querySelector('.stage-speed') };
       el._demo = st;
       live.add(st);
       paint(st);
@@ -898,12 +971,19 @@ const DEMO = (() => {
     paint(st);
     if (!raf && live.size) raf = requestAnimationFrame(tick);
   }
+  function speed(el) {
+    const st = el && el._demo;
+    if (!st) return;
+    st.speed = st.speed === 1 ? 0.5 : 1;
+    st.speedBtn.textContent = st.speed === 1 ? '1×' : '0.5×';
+    st.speedBtn.setAttribute('aria-label', st.speed === 1 ? 'Playing at normal speed. Switch to slow motion' : 'Playing in slow motion. Switch to normal speed');
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') for (const st of live) st.last = performance.now();
   });
 
   return {
-    find, forCardio, thumb, mount, toggle, byId: (id) => BY_ID[id] || null,
+    find, forCardio, thumb, mount, toggle, speed, byId: (id) => BY_ID[id] || null,
     list: () => MOVES.concat([BOX_GOBLET]).filter((m) => m.id !== 'goblet-box'),
     groups: ['Legs', 'Push', 'Pull', 'Core', 'Cardio'],
     _scene: scene, _stateAt: stateAt, _all: () => MOVES.concat([BOX_GOBLET]),

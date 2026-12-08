@@ -5,7 +5,7 @@
 import sys, pathlib
 root = pathlib.Path(__file__).resolve().parent
 css = (root / 'src/style.css').read_text()
-js = (root / 'src/moves.js').read_text() + '\n' + (root / 'src/app.js').read_text()
+js = '\n'.join((root / 'src' / f).read_text() for f in ('moves.js', 'guide.js', 'app.js'))
 plan_js = 'const DEFAULT_PLAN = ' + (root / 'src/plan.json').read_text() + ';\n'  # phone build only; the Claude app keeps its plan in its own storage
 body = '<div id="app" class="app" aria-live="off"><p class="empty">Loading Kasrat…</p></div>\n'
 
