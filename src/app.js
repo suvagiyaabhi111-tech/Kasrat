@@ -119,7 +119,7 @@ function patchNode(a, b) {
   const isDetails = a.nodeName === 'DETAILS';
   for (let i = a.attributes.length - 1; i >= 0; i--) {
     const n = a.attributes[i].name;
-    if (isDetails && n === 'open') continue;
+    if (n === 'inert' || (isDetails && n === 'open')) continue; // inert is owned by syncSheetFocus
     if (!b.hasAttribute(n)) a.removeAttribute(n);
   }
   for (const { name, value } of Array.from(b.attributes)) {
@@ -1336,7 +1336,7 @@ function sheetView() {
   };
   const d = defs[sh.kind];
   if (!d) return '';
-  return html`<div class="scrim" data-act="scrim" data-key="sheet-${sh.kind}"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  return html`<div class="scrim" data-act="scrim" data-key="sheet-${sh.kind}"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
     <div class="sheet-head"><div class="tb-title"><h3 id="sheet-title">${d[0]}</h3>${sh.sub ? html`<p class="small muted">${sh.sub}</p>` : ''}</div><button type="button" class="icon-btn" data-act="closeSheet" aria-label="Close">${icon('close')}</button></div>
     <div class="sheet-body">${d[1](sh)}</div>${d[2] ? html`<div class="sheet-foot">${d[2](sh)}</div>` : ''}</div></div>`;
 }
@@ -1351,7 +1351,7 @@ function demoSheet(sh) {
   const inSession = sh.i != null && w && w.exercises && w.exercises[sh.i] && normName(w.exercises[sh.i].name) === normName(sh.name);
   const alt = (inSession && w.exercises[sh.i].alt) || (plan && plan.alt) || '';
   const altMove = alt ? moveOf(alt) : null;
-  return html`<div class="stage" data-own data-move="${m.id}" data-act="demoToggle" data-key="stage-${m.id}" role="img" aria-label="${m.name}, animated demo"></div>
+  return html`<div class="stage" data-own data-move="${m.id}" data-act="demoToggle" data-key="stage-${m.id}" role="group" aria-label="${m.name}, animated demo"></div>
   <div class="legend"><span><i class="key muscle"></i>Working muscles</span>${m.load ? html`<span><i class="key load"></i>The weight</span>` : ''}</div>
   <div class="group pad stack">
     <dl class="kv">
@@ -1517,6 +1517,28 @@ function openSheet(sh, focusSel) {
   U.sheet = sh;
   U.focus = focusSel || null;
   renderNow();
+}
+/* A sheet is a dialog: focus moves into it, the page behind it can't be reached (no Tab stops, hidden from
+   screen readers), and when it closes focus goes back to the control that opened it. */
+let lastActed = null; // the last [data-act] control that was activated
+let sheetFrom = null; // the control that opened the sheet on screen
+let sheetShown = ''; // which sheet is on screen, so each new sheet takes focus once
+function syncSheetFocus(root) {
+  const sh = U.sheet;
+  for (const el of root.children) el.inert = !!sh && !el.classList.contains('scrim') && !el.classList.contains('toast');
+  const key = sh ? `${sh.kind}:${sh.id || ''}:${sh.i == null ? '' : sh.i}` : '';
+  if (key === sheetShown) return;
+  const was = sheetShown;
+  sheetShown = key;
+  if (sh) {
+    if (!was) sheetFrom = lastActed && lastActed.isConnected ? lastActed : null;
+    const box = root.querySelector('.sheet');
+    if (box) { try { box.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } }
+  } else if (sheetFrom) {
+    const back = sheetFrom;
+    sheetFrom = null;
+    if (back.isConnected) { try { back.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
+  }
 }
 // A demo opened from the picker returns to the picker when it is closed.
 function closeSheet() { const back = U.sheet && U.sheet.from; U.sheet = back || null; U.exQ = ''; render(); }
@@ -1935,6 +1957,7 @@ function renderNow() {
   morphChildren(root, tpl.content);
   DEMO.mount(root);
   document.body.style.overflow = U.sheet ? 'hidden' : '';
+  syncSheetFocus(root);
   if (U.focus) {
     const el = document.querySelector(U.focus);
     U.focus = null;
@@ -2004,7 +2027,7 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const fn = ACT[el.dataset.act];
-  if (fn) fn(el, e);
+  if (fn) { lastActed = el; fn(el, e); }
 });
 document.addEventListener('change', (e) => {
   const el = e.target;

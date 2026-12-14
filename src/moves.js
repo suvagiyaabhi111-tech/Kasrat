@@ -939,19 +939,20 @@ const DEMO = (() => {
   }
   function tick(now) {
     raf = 0;
+    let running = false;
     for (const st of live) {
       if (!st.el.isConnected) { live.delete(st); continue; }
-      if (!st.paused) { st.sec += Math.min(0.1, (now - st.last) / 1000) * st.speed; paint(st); }
+      if (!st.paused) { st.sec += Math.min(0.1, (now - st.last) / 1000) * st.speed; paint(st); running = true; }
       st.last = now;
     }
-    if (live.size) raf = requestAnimationFrame(tick);
+    if (running) raf = requestAnimationFrame(tick); // a paused demo costs nothing; toggle() starts the loop again
   }
   function mount(root) {
     (root || document).querySelectorAll('.stage[data-move]').forEach((el) => {
       if (el._demo) return;
       const m = BY_ID[el.dataset.move];
       if (!m) return;
-      el.innerHTML = `<svg class="stage-svg" viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      el.innerHTML = `<svg class="stage-svg" viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation of ${String(m.name).replace(/"/g, '&quot;')}"></svg>
         <button type="button" class="stage-btn" data-act="demoToggle"></button>
         <button type="button" class="stage-speed" data-act="demoSpeed" aria-label="Playing at normal speed. Switch to slow motion">1×</button>
         <div class="stage-foot"><span class="stage-cap"></span><span class="stage-bar"><i></i></span></div>`;

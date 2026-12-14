@@ -21,7 +21,6 @@
    Grouped surfaces for lists. The one rich moment is the exercise demo stage:
    figure in ink, working muscles in madder, the weight that moves in haldi, padding in an indigo tint.
    Palette: ajrakh indigo (Kutch block print) for action, madder red for muscles, haldi for load. */
-@font-face { font-family: "Teko"; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/teko-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family: "Teko"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/teko-latin-600-normal.woff2) format("woff2"); }
 :root {
   --bg: #F3F4F8;
@@ -29,7 +28,7 @@
   --surface-2: #E9EBF3;
   --ink: #161A30;
   --ink-2: #4F5674;
-  --ink-3: #6E7591;
+  --ink-3: #5F6683;
   --line: rgba(22, 26, 48, 0.09);
   --accent: #2D3E9A;
   --accent-ink: #FFFFFF;
@@ -37,7 +36,7 @@
   --haldi: #C78A00;
   --haldi-wash: #F8EBC8;
   --madder: #B4412E;
-  --good: #1D7F4E;
+  --good: #1A7348;
   --good-wash: #DDF1E5;
   --warn: #8F5500;
   --warn-wash: #FBE9CC;
@@ -59,6 +58,11 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --r: 16px;
   --tab-h: 60px;
+  --hit: 44px; /* the smallest tap target on a phone */
+  /* what sits on a green or red fill, and the raised segment of a segmented control */
+  --on-good: #FFFFFF; --on-bad: #FFFFFF; --seg-on: var(--surface);
+  color-scheme: light;
+  accent-color: var(--accent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -68,6 +72,7 @@
     --haldi: #E3A623; --haldi-wash: #3A2F12; --madder: #E57A63;
     --good: #45BE80; --good-wash: #143021; --warn: #E3A33A; --warn-wash: #3A2A10; --bad: #F2726A; --bad-wash: #3B1A19;
     --grid: #22273C; --axis: #353B57; --scrim: rgba(0, 0, 0, 0.6);
+    --on-good: #0D0F1C; --on-bad: #0D0F1C; --seg-on: #3A4268;
     --shadow: none;
     --stage: #161A2C; --floor: #1C2135; --floor-line: #2A3049; --ground-shadow: rgba(0, 0, 0, 0.4);
     --skin: #D9A07B; --skin-far: #A97A58; --hair: #3B3D4C; --shirt: #6E80E8; --shorts: #4C5580; --shorts-far: #3A4266;
@@ -85,6 +90,7 @@
   --haldi: #E3A623; --haldi-wash: #3A2F12; --madder: #E57A63;
   --good: #45BE80; --good-wash: #143021; --warn: #E3A33A; --warn-wash: #3A2A10; --bad: #F2726A; --bad-wash: #3B1A19;
   --grid: #22273C; --axis: #353B57; --scrim: rgba(0, 0, 0, 0.6);
+  --on-good: #0D0F1C; --on-bad: #0D0F1C; --seg-on: #3A4268;
   --shadow: none;
   --stage: #161A2C; --floor: #1C2135; --floor-line: #2A3049; --ground-shadow: rgba(0, 0, 0, 0.4);
   --skin: #D9A07B; --skin-far: #A97A58; --hair: #3B3D4C; --shirt: #6E80E8; --shorts: #4C5580; --shorts-far: #3A4266;
@@ -96,6 +102,13 @@
 }
 
 html, body { background: var(--bg); color: var(--ink); }
+/* Keyboard and screen-reader focus scrolls items into view; keep them clear of the sticky title and the tab bar. */
+html {
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 88px);
+  scroll-padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 24px);
+}
+::selection { background: var(--accent-wash); color: var(--ink); }
+input, textarea { caret-color: var(--accent); }
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -232,19 +245,30 @@ a.row { color: inherit; text-decoration: none; }
 .btn.danger { background: var(--bad-wash); color: var(--bad); }
 .btn.block { width: 100%; }
 .btn.sm { min-height: 36px; padding: 8px 12px; font-size: 14px; border-radius: 10px; }
-.btn[disabled] { opacity: 0.45; cursor: default; }
+/* Disabled keeps its words readable (they often say what to do next); it just stops looking like an action. */
+.btn[disabled] { background: var(--surface-2); color: var(--ink-3); cursor: default; }
 .btn svg { width: 18px; height: 18px; }
 .btn-link { border: 0; background: none; color: var(--accent); font-weight: 500; padding: 8px 4px; min-height: 36px; text-decoration: none; }
 .danger-link { color: var(--bad); }
 .icon-btn {
-  border: 0; background: var(--surface-2); color: var(--ink); width: 40px; height: 40px; border-radius: 12px;
+  border: 0; background: var(--surface-2); color: var(--ink); width: var(--hit); height: var(--hit); border-radius: 12px;
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .icon-btn svg { width: 18px; height: 18px; }
 .icon-btn[disabled] { opacity: 0.4; }
-:is(.btn, .btn-link, .icon-btn, .tab, .chip, .seg button, .check, .sync, summary, .row, .thumb-btn, .stage-btn):focus-visible,
-:is(input, textarea, select):focus-visible,
-.chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* One focus ring for everything you can reach with a keyboard or a switch. */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Rows sit flush inside clipped cards, so their ring is drawn inside the edge. */
+:is(.row, .plain.pick-main, details.plan-day summary):focus-visible { outline-offset: -3px; }
+.sheet:focus { outline: 0; }
+/* Compact controls keep their look; the tap area is never smaller than 44px. */
+:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn) { position: relative; }
+:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn)::after {
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100%, var(--hit)); height: max(100%, var(--hit));
+}
+/* No double-tap zoom on quick repeat taps (+30 s, set ticks, steppers). */
+:is(a, button, summary, label, input, select, textarea, [data-act]) { touch-action: manipulation; }
 input[type="text"], input[type="number"], input[type="search"], input[type="date"], textarea, select {
   font: inherit; font-size: 16px; color: var(--ink); background: var(--surface-2);
   border: 1px solid transparent; border-radius: 10px; padding: 8px 12px; min-height: 44px; width: 100%;
@@ -264,7 +288,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
   transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 4px; scrollbar-width: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px; margin-inline: -2px; scrollbar-width: none; } /* 4px room so a focus ring is not clipped */
 .chips::-webkit-scrollbar { display: none; }
 .chips.wrap { flex-wrap: wrap; overflow: visible; }
 .group .chip, .pad .chip { background: var(--surface-2); }
@@ -281,7 +305,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
   background: var(--surface-2); border-radius: 12px; padding: 4px; gap: 4px;
 }
 .seg button { border: 0; background: transparent; padding: 8px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); min-height: 36px; transition: background-color 0.16s var(--ease), color 0.16s var(--ease); }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
 .ok-line { display: inline-flex; align-items: center; gap: 4px; color: var(--good); font-weight: 500; }
 .ok-line svg { width: 16px; height: 16px; }
 
@@ -325,11 +349,11 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 .stage { position: relative; overflow: hidden; background: var(--stage); border-radius: var(--r); display: flex; flex-direction: column; cursor: pointer; }
 .stage-svg { display: block; width: 100%; aspect-ratio: 6 / 5; position: relative; z-index: 1; }
 .stage-speed {
-  position: absolute; z-index: 2; top: 12px; left: 60px; height: 40px; min-width: 56px; padding: 0 12px; border-radius: 20px;
+  position: absolute; z-index: 2; top: 12px; left: 64px; height: var(--hit); min-width: 56px; padding: 0 12px; border-radius: 22px;
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums;
 }
 .stage-btn {
-  position: absolute; z-index: 2; top: 12px; left: 12px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+  position: absolute; z-index: 2; top: 12px; left: 12px; width: var(--hit); height: var(--hit); border-radius: 50%; border: 1px solid var(--line);
   background: var(--surface); color: var(--ink); display: flex; align-items: center; justify-content: center;
 }
 .stage-btn svg { width: 18px; height: 18px; }
@@ -353,7 +377,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 .ex-tip { font-size: 13px; color: var(--ink-2); }
 .sheet-foot { padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--line); background: var(--bg); }
 .plain { border: 0; background: none; padding: 0; margin: 0; text-align: left; color: inherit; font: inherit; }
-.plain.pick-main { display: flex; flex-direction: row; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.plain.pick-main { display: flex; flex-direction: row; align-items: center; gap: 12px; flex: 1; min-width: 0; align-self: stretch; margin-block: -12px; padding-block: 12px; } /* fills the whole row, so the tap area is the row */
 .plain.pick-main .grow { flex: 1; min-width: 0; }
 .plain.pick-main .title { display: block; font-weight: 500; }
 .plain.pick-main .meta { display: block; font-size: 13px; color: var(--ink-2); }
@@ -401,7 +425,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 }
 .check:active { transform: scale(0.96); }
 .check svg { width: 22px; height: 22px; }
-.check[aria-pressed="true"] { background: var(--good); color: #fff; }
+.check[aria-pressed="true"] { background: var(--good); color: var(--on-good); }
 .set.done input { background: var(--good-wash); }
 .ex-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .rest {
@@ -419,7 +443,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 .wday .k svg { width: 16px; height: 16px; }
 .wday[data-kind="walk"] .k { background: var(--haldi-wash); color: var(--warn); }
 .wday[data-today="1"] { border-color: var(--accent); }
-.wday[data-done="1"] .k { background: var(--good); color: #fff; }
+.wday[data-done="1"] .k { background: var(--good); color: var(--on-good); }
 details.plan-day { background: var(--surface); border-radius: var(--r); }
 details.plan-day summary { list-style: none; padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; min-height: 52px; }
 details.plan-day summary::-webkit-details-marker { display: none; }
@@ -457,7 +481,7 @@ details.plan-day[data-kind="gym"] .day-tag { color: var(--accent); }
   box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center;
   display: flex; align-items: center; justify-content: center; gap: 16px;
 }
-.toast.bad { background: var(--bad); color: #fff; }
+.toast.bad { background: var(--bad); color: var(--on-bad); }
 .toast-btn { border: 0; background: none; color: inherit; font-weight: 500; text-decoration: underline; padding: 4px 2px; min-height: 32px; }
 .rest + .toast { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 76px); }
 
@@ -500,7 +524,7 @@ details.plan-day[data-kind="gym"] .day-tag { color: var(--accent); }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--axis); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: transparent; }
 .tick svg { width: 14px; height: 14px; }
-.tick.on { background: var(--good); border-color: var(--good); color: #fff; }
+.tick.on { background: var(--good); border-color: var(--good); color: var(--on-good); }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 12px; }
 .pager-mid { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
 .pager-mid b { font-size: 16px; font-weight: 500; }
@@ -2680,19 +2704,20 @@ const DEMO = (() => {
   }
   function tick(now) {
     raf = 0;
+    let running = false;
     for (const st of live) {
       if (!st.el.isConnected) { live.delete(st); continue; }
-      if (!st.paused) { st.sec += Math.min(0.1, (now - st.last) / 1000) * st.speed; paint(st); }
+      if (!st.paused) { st.sec += Math.min(0.1, (now - st.last) / 1000) * st.speed; paint(st); running = true; }
       st.last = now;
     }
-    if (live.size) raf = requestAnimationFrame(tick);
+    if (running) raf = requestAnimationFrame(tick); // a paused demo costs nothing; toggle() starts the loop again
   }
   function mount(root) {
     (root || document).querySelectorAll('.stage[data-move]').forEach((el) => {
       if (el._demo) return;
       const m = BY_ID[el.dataset.move];
       if (!m) return;
-      el.innerHTML = `<svg class="stage-svg" viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      el.innerHTML = `<svg class="stage-svg" viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation of ${String(m.name).replace(/"/g, '&quot;')}"></svg>
         <button type="button" class="stage-btn" data-act="demoToggle"></button>
         <button type="button" class="stage-speed" data-act="demoSpeed" aria-label="Playing at normal speed. Switch to slow motion">1×</button>
         <div class="stage-foot"><span class="stage-cap"></span><span class="stage-bar"><i></i></span></div>`;
@@ -3066,7 +3091,7 @@ function patchNode(a, b) {
   const isDetails = a.nodeName === 'DETAILS';
   for (let i = a.attributes.length - 1; i >= 0; i--) {
     const n = a.attributes[i].name;
-    if (isDetails && n === 'open') continue;
+    if (n === 'inert' || (isDetails && n === 'open')) continue; // inert is owned by syncSheetFocus
     if (!b.hasAttribute(n)) a.removeAttribute(n);
   }
   for (const { name, value } of Array.from(b.attributes)) {
@@ -4283,7 +4308,7 @@ function sheetView() {
   };
   const d = defs[sh.kind];
   if (!d) return '';
-  return html`<div class="scrim" data-act="scrim" data-key="sheet-${sh.kind}"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  return html`<div class="scrim" data-act="scrim" data-key="sheet-${sh.kind}"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
     <div class="sheet-head"><div class="tb-title"><h3 id="sheet-title">${d[0]}</h3>${sh.sub ? html`<p class="small muted">${sh.sub}</p>` : ''}</div><button type="button" class="icon-btn" data-act="closeSheet" aria-label="Close">${icon('close')}</button></div>
     <div class="sheet-body">${d[1](sh)}</div>${d[2] ? html`<div class="sheet-foot">${d[2](sh)}</div>` : ''}</div></div>`;
 }
@@ -4298,7 +4323,7 @@ function demoSheet(sh) {
   const inSession = sh.i != null && w && w.exercises && w.exercises[sh.i] && normName(w.exercises[sh.i].name) === normName(sh.name);
   const alt = (inSession && w.exercises[sh.i].alt) || (plan && plan.alt) || '';
   const altMove = alt ? moveOf(alt) : null;
-  return html`<div class="stage" data-own data-move="${m.id}" data-act="demoToggle" data-key="stage-${m.id}" role="img" aria-label="${m.name}, animated demo"></div>
+  return html`<div class="stage" data-own data-move="${m.id}" data-act="demoToggle" data-key="stage-${m.id}" role="group" aria-label="${m.name}, animated demo"></div>
   <div class="legend"><span><i class="key muscle"></i>Working muscles</span>${m.load ? html`<span><i class="key load"></i>The weight</span>` : ''}</div>
   <div class="group pad stack">
     <dl class="kv">
@@ -4464,6 +4489,28 @@ function openSheet(sh, focusSel) {
   U.sheet = sh;
   U.focus = focusSel || null;
   renderNow();
+}
+/* A sheet is a dialog: focus moves into it, the page behind it can't be reached (no Tab stops, hidden from
+   screen readers), and when it closes focus goes back to the control that opened it. */
+let lastActed = null; // the last [data-act] control that was activated
+let sheetFrom = null; // the control that opened the sheet on screen
+let sheetShown = ''; // which sheet is on screen, so each new sheet takes focus once
+function syncSheetFocus(root) {
+  const sh = U.sheet;
+  for (const el of root.children) el.inert = !!sh && !el.classList.contains('scrim') && !el.classList.contains('toast');
+  const key = sh ? `${sh.kind}:${sh.id || ''}:${sh.i == null ? '' : sh.i}` : '';
+  if (key === sheetShown) return;
+  const was = sheetShown;
+  sheetShown = key;
+  if (sh) {
+    if (!was) sheetFrom = lastActed && lastActed.isConnected ? lastActed : null;
+    const box = root.querySelector('.sheet');
+    if (box) { try { box.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } }
+  } else if (sheetFrom) {
+    const back = sheetFrom;
+    sheetFrom = null;
+    if (back.isConnected) { try { back.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
+  }
 }
 // A demo opened from the picker returns to the picker when it is closed.
 function closeSheet() { const back = U.sheet && U.sheet.from; U.sheet = back || null; U.exQ = ''; render(); }
@@ -4882,6 +4929,7 @@ function renderNow() {
   morphChildren(root, tpl.content);
   DEMO.mount(root);
   document.body.style.overflow = U.sheet ? 'hidden' : '';
+  syncSheetFocus(root);
   if (U.focus) {
     const el = document.querySelector(U.focus);
     U.focus = null;
@@ -4951,7 +4999,7 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const fn = ACT[el.dataset.act];
-  if (fn) fn(el, e);
+  if (fn) { lastActed = el; fn(el, e); }
 });
 document.addEventListener('change', (e) => {
   const el = e.target;
