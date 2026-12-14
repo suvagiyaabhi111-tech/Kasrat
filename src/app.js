@@ -838,6 +838,16 @@ function planRows(pd, date) {
   }
   return rows.length ? html`<div class="plan-list">${rows}</div>` : '';
 }
+// "Chest · Back · Arms": the muscle areas a list of exercises works, in the order they first appear.
+function focusOf(exs) {
+  const seen = [];
+  for (const ex of exs || []) {
+    const m = moveOf(ex.name);
+    const a = m && GUIDE.area(m);
+    if (a && a !== 'Cardio' && !seen.includes(a)) seen.push(a);
+  }
+  return seen.slice(0, 4).join(' · ');
+}
 function sessionCard(date, pd, w) {
   if (!pd && !w) {
     return html`<div class="session"><div class="session-kicker"><span>No plan loaded</span></div><h2>Open day</h2>
@@ -876,10 +886,12 @@ function sessionCard(date, pd, w) {
       if (nx && nx.title && (nx.exercises || []).length) nextTime = `Next time: ${nx.title}`;
     }
   }
+  const focus = kind === 'rest' ? '' : focusOf(w && (w.exercises || []).length ? w.exercises : pd && pd.exercises);
   const kicker = [KIND_LABEL[kind] || 'Session', pd && pd.phase && pd.phase.name ? pd.phase.name : ''].filter(Boolean).join(' · ');
   return html`<div class="session">
     <div class="session-kicker"><span>${kicker}</span>${w && w.finished ? html`<span class="ok-line">${icon('check')}Done</span>` : ''}${deload ? html`<span class="tag warn">${deload.kind === 'taper' ? 'Taper week' : 'Deload week'}</span>` : ''}${test ? html`<span class="tag warn">Test week</span>` : ''}${isFitted() && !w ? html`<span class="tag">Fitted to you</span>` : ''}</div>
     <h2>${title}</h2>
+    ${focus ? html`<p class="focus">${focus}</p>` : ''}
     ${status ? html`<p class="meta">${status}</p>` : ''}
     ${nextTime ? html`<p class="meta">${nextTime}</p>` : ''}
     ${test && typeof test === 'string' && test !== 'Test week' ? html`<p class="meta">Tests this week: ${test}</p>` : ''}
@@ -2065,6 +2077,8 @@ document.addEventListener('pointerout', (e) => {
   if (c && e.pointerType === 'mouse' && !c.contains(e.relatedTarget)) hideChart(c);
 }, { passive: true });
 document.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches('.chart[data-chart]')) hideChart(e.target); });
+// A filter chip that keyboard focus reaches while only partly in view is scrolled fully in, ring included.
+document.addEventListener('focusin', (e) => { const t = e.target; if (t.matches && t.matches('.chips > .chip:focus-visible')) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   const t = today();
