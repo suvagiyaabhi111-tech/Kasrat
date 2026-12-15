@@ -4138,9 +4138,9 @@ function weekStrip(t) {
   return html`<div class="week">${DOW_ORDER.map((k, i) => {
     const date = addDays(mon, i);
     const w = S.days[date] && S.days[date].workout;
-    const gym = !!(w && countSets(w).done);
-    const done = !!(w && (w.finished || gym || (w.cardio || []).some((c) => c.done)));
-    return html`<button type="button" class="wday" data-act="jumpDay" data-date="${date}" data-kind="${gym ? 'gym' : done ? 'walk' : 'rest'}" data-today="${date === t ? 1 : 0}" data-done="${done ? 1 : 0}" aria-label="${DOW_SHORT[k]}${done ? ': ' + (w.title || 'Workout') + ', done' : ''}"><b>${DOW_SHORT[k]}</b><span class="k">${done ? icon('check') : ''}</span></button>`;
+    const mark = dayMark(date);
+    const done = !!mark;
+    return html`<button type="button" class="wday" data-act="jumpDay" data-date="${date}" data-kind="${mark || 'rest'}" data-today="${date === t ? 1 : 0}" data-done="${done ? 1 : 0}" aria-label="${DOW_SHORT[k]}${done ? ': ' + (w.title || 'Workout') + ', done' : ''}"><b>${DOW_SHORT[k]}</b><span class="k">${done ? icon('check') : ''}</span></button>`;
   })}</div>`;
 }
 
@@ -4565,6 +4565,14 @@ function goalTests() {
 }
 /* ---------- weeks in a row, sets by muscle, the month ---------- */
 const hasGym = (date) => { const w = S.days[date] && S.days[date].workout; return !!(w && countSets(w).done); };
+// What a day shows on Today's week strip and on the calendar: 'gym' once a set is logged, 'walk' for any other day
+// that was finished or has a ticked cardio item, '' for nothing.
+function dayMark(date) {
+  const w = S.days[date] && S.days[date].workout;
+  if (!w) return '';
+  if (countSets(w).done) return 'gym';
+  return w.finished || (w.cardio || []).some((c) => c.done) ? 'walk' : '';
+}
 // Weeks in a row with every planned gym day done. The week you are in never breaks the run; it counts once it is complete.
 function weekStreak(t) {
   const hit = (mon) => { const a = weekStats(mon); return a.gym >= (a.planned || 3); };
@@ -4640,10 +4648,10 @@ function calendarCard(t) {
   const cell = (d) => {
     if (d.slice(0, 7) !== ym) return html`<span class="cal-d out" aria-hidden="true"></span>`;
     const w = S.days[d] && S.days[d].workout;
-    const gym = hasGym(d);
-    const other = !gym && !!w && (w.cardio || []).some((c) => c.done);
-    const cls = `cal-d${gym ? ' gym' : other ? ' cardio' : ''}${d === t ? ' today' : ''}${d > t ? ' future' : ''}`;
-    return gym || other
+    const mark = dayMark(d);
+    const gym = mark === 'gym';
+    const cls = `cal-d${gym ? ' gym' : mark ? ' cardio' : ''}${d === t ? ' today' : ''}${d > t ? ' future' : ''}`;
+    return mark
       ? html`<button type="button" class="${cls}" data-act="jumpDay" data-date="${d}" aria-label="${fmtDate(d)}: ${w.title || (gym ? 'Gym day' : 'Walk or cardio')}">${+d.slice(8)}</button>`
       : html`<span class="${cls}" aria-hidden="true">${+d.slice(8)}</span>`;
   };
