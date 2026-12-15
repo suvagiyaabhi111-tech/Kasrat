@@ -270,8 +270,8 @@ a.row { color: inherit; text-decoration: none; }
 :is(.row, .plain.pick-main, details.plan-day summary):focus-visible { outline-offset: -3px; }
 .sheet:focus { outline: 0; }
 /* Compact controls keep their look; the tap area is never smaller than 44px. */
-:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn, button.tag, button.cal-d) { position: relative; }
-:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn, button.tag, button.cal-d)::after {
+:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn, button.tag, button.cal-d, .thumb-btn) { position: relative; }
+:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn, button.tag, button.cal-d, .thumb-btn)::after {
   content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: max(100%, var(--hit)); height: max(100%, var(--hit));
 }
@@ -343,6 +343,18 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 .session .actions .btn { flex: 1 1 140px; }
 .plan-list { display: flex; flex-direction: column; margin: 0 -16px; border-top: 1px solid var(--line); }
 .plan-list .row { padding-block: 8px; min-height: 60px; }
+/* The short card on Today keeps its exercise list behind a link, under the buttons. */
+.session .more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-block: -4px; position: relative; z-index: 1; }
+.session .more svg { width: 16px; height: 16px; }
+.session > .plan-list:last-child { margin-bottom: -16px; }
+.session .row-flex { position: relative; z-index: 1; }
+/* Getting started: one folding card for the setup prompt and the phase checklist. */
+.started-body { border-top: 1px solid var(--line); }
+.started-ask { padding: 16px; gap: 12px; }
+.started-body > .row:first-child { border-top: 0; }
+.started-ask + .row { border-top: 1px solid var(--line); }
+/* Moves: one card per muscle; the list inside is drawn only while it is open. */
+.acc-body { border-top: 1px solid var(--line); }
 
 /* ---------- exercise thumbnails ---------- */
 .thumb { width: 48px; height: 48px; border-radius: 10px; background: var(--surface-2); flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -441,7 +453,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 .step-b:active { transform: scale(0.94); background: var(--accent-wash); }
 .step-b svg { width: 20px; height: 20px; }
 .step-v { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.step-v input[type="text"] { width: 100%; min-height: 32px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; text-align: center; font-size: 26px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.step-v input[type="text"] { width: 100%; min-height: var(--hit); padding: 0 4px; border: 0; border-radius: 8px; background: transparent; text-align: center; font-size: 26px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .step-v input::placeholder { color: var(--ink-3); }
 .step-v small { font-size: 12px; line-height: 1; color: var(--ink-3); }
 .log { min-height: 52px; font-size: 16px; }
@@ -622,7 +634,7 @@ button.cal-d { cursor: pointer; }
   main { animation: fade-in 0.18s ease-out; }
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   .toast { animation: rise 0.22s var(--ease); }
-  .ex-body { animation: body-in 0.2s var(--ease); }
+  .ex-body, .acc-body, .started-body { animation: body-in 0.2s var(--ease); }
   .setpanel { animation: panel-in 0.22s var(--ease); }
   .srow.fresh { animation: row-in 0.7s var(--ease); }
   .rest { animation: rest-in 0.22s var(--ease); }
@@ -3251,7 +3263,7 @@ const S = {
 const U = {
   tab: 'today', date: today(), trainView: 'today', sheet: null,
   tables: {}, toast: null, rest: null, exSel: '', progView: 'overview', calMonth: '', bestsAll: false, histN: 12, confirm: null, cw: 0,
-  movesG: 'all', movesQ: '', exQ: '', planPhase: null,
+  movesOpen: '', startOpen: null, todayList: false, movesQ: '', exQ: '', planPhase: null,
   exOpen: null, act: {}, editNote: null, hold: null, celebrate: null, scrollTo: null,
 };
 let DB = null;
@@ -3987,23 +3999,36 @@ function viewToday() {
   const t = today();
   const day = S.days[t] || { date: t };
   const wk = weekNumber(t);
-  const ph = activePhase(t);
+  const a = weekStats(mondayOf(t));
+  const streak = weekStreak(t);
   return html`<main data-key="today">
   ${topbar('Today', fmtLong(t) + (wk ? ` · Week ${wk}` : ''))}
   ${banners()}
-  ${sessionCard(t, suggestedDay(t), day.workout)}
-  ${phases().length && !(S.profile && S.profile.prefs && S.profile.prefs.seen) ? html`<div class="note mt12">${icon('info')}<div class="grow stack"><span><b>Make the plan fit you.</b> Suggested for a new lifter who wants to lose fat and build muscle: 60 minute sessions, chest, arms and back first, and low-impact cardio.</span><div class="row-flex"><button type="button" class="btn sm primary" data-act="useSuggested">Use this</button><button type="button" class="btn sm" data-act="openSetup">Change it</button><button type="button" class="btn sm" data-act="dismissSetup">Not now</button></div></div></div>` : ''}
-  ${setupChecklist(ph)}
-  <h2 class="sec-h"><span>This week</span><span class="meta-r">${plural(weekGymDays(t), 'gym day')}</span></h2>
+  ${sessionCard(t, suggestedDay(t), day.workout, true)}
+  ${gettingStarted()}
+  <h2 class="sec-h"><span>This week</span><span class="meta-r">${a.gym} of ${a.planned || 3} gym days</span></h2>
   ${weekStrip(t)}
+  ${streak ? html`<p class="small muted mt8 px4">${plural(streak, 'week')} in a row with every gym day done.</p>` : ''}
   </main>`;
 }
-function setupChecklist(ph) {
-  if (!ph || !Array.isArray(ph.checklist) || !ph.checklist.length) return '';
-  const done = (S.profile && S.profile.checklists && S.profile.checklists[ph.name]) || [];
-  const n = ph.checklist.filter((_, i) => done.includes(i)).length;
-  return html`<h2 class="sec-h"><span>${ph.name}</span><span class="meta-r">${n} of ${ph.checklist.length} done</span></h2>
-  <div class="group">${ph.checklist.map((item, i) => { const on = done.includes(i); return html`<button type="button" class="row" data-act="toggleCheck" data-i="${i}" aria-pressed="${on ? 'true' : 'false'}" data-key="ck-${i}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span><span class="grow${on ? ' struck' : ''}">${item}</span></button>`; })}</div>`;
+// What a new lifter does first, in one card: fit the plan to you, then the phase's short checklist.
+const needsFit = () => phases().length > 0 && !(S.profile && S.profile.prefs && S.profile.prefs.seen);
+const startOpen = () => (U.startOpen == null ? needsFit() : U.startOpen);
+function gettingStarted() {
+  const ph = activePhase(today());
+  const list = ph && Array.isArray(ph.checklist) ? ph.checklist : [];
+  const done = (S.profile && S.profile.checklists && ph && S.profile.checklists[ph.name]) || [];
+  const n = list.filter((_, i) => done.includes(i)).length;
+  const ask = needsFit();
+  if (!ask && n >= list.length && U.startOpen !== true) return '';
+  const open = startOpen();
+  return html`<div class="group started mt12" data-key="started">
+    <button type="button" class="row" data-act="toggleStart" aria-expanded="${open ? 'true' : 'false'}"><span class="grow"><span class="title">Getting started</span><span class="meta">${list.length ? `${ph.name} · ${n} of ${list.length} done` : 'Make the plan fit you'}</span></span>${icon(open ? 'up' : 'down')}</button>
+    ${open ? html`<div class="started-body">
+      ${ask ? html`<div class="started-ask stack"><p class="small"><b>Make the plan fit you.</b> Suggested for you: 60 minute sessions, chest, arms and back first, and gentle cardio.</p><div class="row-flex"><button type="button" class="btn sm primary" data-act="useSuggested">Use this</button><button type="button" class="btn sm" data-act="openSetup">Change it</button><button type="button" class="btn sm" data-act="dismissSetup">Not now</button></div></div>` : ''}
+      ${list.map((item, i) => { const on = done.includes(i); return html`<button type="button" class="row" data-act="toggleCheck" data-i="${i}" aria-pressed="${on ? 'true' : 'false'}" data-key="ck-${i}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span><span class="grow${on ? ' struck' : ''}">${item}</span></button>`; })}
+    </div>` : ''}
+  </div>`;
 }
 // The planned exercises as rows with their demo thumbnail; tapping one opens the demo.
 function planRows(pd, date) {
@@ -4029,10 +4054,11 @@ function focusOf(exs) {
   }
   return seen.slice(0, 4).join(' · ');
 }
-function sessionCard(date, pd, w) {
+// The card for one day. On Today it stays short and keeps the exercise list behind a link; on Train it shows the list.
+function sessionCard(date, pd, w, compact) {
   if (!pd && !w) {
-    return html`<div class="session"><div class="session-kicker"><span>No plan loaded</span></div><h2>Open day</h2>
-      <p class="meta">Build a workout from the exercise list, or load your training plan from the You tab.</p>
+    return html`<div class="session"><h2>Open day</h2>
+      <p class="meta">No plan is loaded. Build a workout from the exercise list, or load your plan from the You tab.</p>
       <div class="actions"><button type="button" class="btn primary" data-act="openBuild" data-date="${date}">Build my own workout</button><button type="button" class="btn" data-act="openWalk" data-date="${date}">Log a walk</button></div></div>`;
   }
   const kind = (w && w.kind) || (pd && pd.kind) || 'gym';
@@ -4040,6 +4066,7 @@ function sessionCard(date, pd, w) {
   const deload = kind === 'gym' ? deloadFor(date) : null;
   const test = pd ? testDayFor(date, pd.phase) : null;
   const block = pd && pd.cardio ? cardioBlockFor(date, pd.cardio) : null;
+  const finished = !!(w && w.finished);
   let status = '';
   let actions;
   let nextTime = '';
@@ -4050,13 +4077,13 @@ function sessionCard(date, pd, w) {
     } else {
       const exs = (pd && pd.exercises) || [];
       const last = lastGym(date);
-      status = [exs.length ? plural(exs.length, 'exercise') : '', pd.durationMin ? `about ${pd.durationMin} min` : '', last ? `last gym day ${agoText(last.date, date)}` : ''].filter(Boolean).join(' · ');
+      status = [exs.length ? plural(exs.length, 'exercise') : '', pd.durationMin ? `about ${pd.durationMin} min` : '', last && !compact ? `last gym day ${agoText(last.date, date)}` : ''].filter(Boolean).join(' · ');
       actions = html`<button type="button" class="btn primary" data-act="startSession" data-date="${date}">Start session</button><button type="button" class="btn" data-act="openPick" data-date="${date}">Change workout</button>`;
     }
   } else {
     const cs = countSets(w);
     const cardioDone = (w.cardio || []).filter((c) => c.done).length;
-    if (!w.finished) {
+    if (!finished) {
       status = cs.all ? `In progress · ${cs.done} of ${cs.all} sets done` : 'In progress';
       actions = html`<button type="button" class="btn primary" data-act="goTrain" data-date="${date}">Continue</button>`;
     } else {
@@ -4068,18 +4095,19 @@ function sessionCard(date, pd, w) {
     }
   }
   const focus = kind === 'rest' ? '' : focusOf(w && (w.exercises || []).length ? w.exercises : pd && pd.exercises);
-  const kicker = [KIND_LABEL[kind] || 'Session', pd && pd.phase && pd.phase.name ? pd.phase.name : ''].filter(Boolean).join(' · ');
+  const list = !w && pd && kind !== 'rest' ? planRows(pd, date) : '';
   return html`<div class="session">
-    <div class="session-kicker"><span>${kicker}</span>${w && w.finished ? html`<span class="ok-line">${icon('check')}Done</span>` : ''}${deload ? html`<span class="tag warn">${deload.kind === 'taper' ? 'Taper week' : 'Deload week'}</span>` : ''}${test ? html`<span class="tag warn">Test week</span>` : ''}${isFitted() && !w ? html`<span class="tag">Fitted to you</span>` : ''}</div>
     <h2>${title}</h2>
     ${focus ? html`<p class="focus">${focus}</p>` : ''}
-    ${status ? html`<p class="meta">${status}</p>` : ''}
+    ${finished || status ? html`<p class="meta">${finished ? html`<span class="ok-line">${icon('check')}Done</span>${status ? ' · ' : ''}` : ''}${status}</p>` : ''}
+    ${deload || test ? html`<div class="row-flex">${deload ? html`<span class="tag warn">${deload.kind === 'taper' ? 'Taper week' : 'Deload week'}</span>` : ''}${test ? html`<span class="tag warn">Test week</span>` : ''}</div>` : ''}
     ${nextTime ? html`<p class="meta">${nextTime}</p>` : ''}
-    ${test && typeof test === 'string' && test !== 'Test week' ? html`<p class="meta">Tests this week: ${test}</p>` : ''}
-    ${deload && !w ? html`<p class="meta">${deload.kind === 'taper' ? 'Half the sets at your usual weights. The app halves the sets for you.' : 'Half the sets, about 10% lighter. The app sets this up for you.'}</p>` : ''}
-    ${block ? html`<p class="meta">This block: ${block}</p>` : ''}
-    ${!w && pd && kind !== 'rest' ? planRows(pd, date) : ''}
+    ${!compact && test && typeof test === 'string' && test !== 'Test week' ? html`<p class="meta">Tests this week: ${test}</p>` : ''}
+    ${!compact && deload && !w ? html`<p class="meta">${deload.kind === 'taper' ? 'Half the sets at your usual weights. The app halves the sets for you.' : 'Half the sets, about 10% lighter. The app sets this up for you.'}</p>` : ''}
+    ${!compact && block ? html`<p class="meta">This block: ${block}</p>` : ''}
     <div class="actions">${actions}</div>
+    ${list && compact ? html`<button type="button" class="btn-link more" data-act="toggleList" aria-expanded="${U.todayList ? 'true' : 'false'}">${U.todayList ? 'Hide the exercises' : 'See the exercises'}${icon(U.todayList ? 'up' : 'down')}</button>` : ''}
+    ${list && (!compact || U.todayList) ? list : ''}
   </div>`;
 }
 // Which days you trained this week; you choose the days, so nothing here is planned in advance.
@@ -4298,8 +4326,9 @@ function trainPlan() {
     ${others.map((d, i) => { const c = d.cardio; const cm = cardioMove(c); return html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}" data-key="oth-${sel.name}-${i}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${d.title}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${c.notes || ''}</span></span>${cm ? icon('right') : ''}</button>`; })}
     ${rests ? html`<div class="row">${icon('moon')}<span class="grow"><span class="title">${plural(rests, 'rest day')}</span><span class="meta">Muscles grow while you rest</span></span></div>` : ''}
   </div>` : ''}
-  ${S.plan && S.plan.notes ? html`<h2 class="sec-h"><span>How to progress</span></h2><div class="group pad small">${S.plan.notes}</div>` : ''}
-  ${dl.length ? html`<h2 class="sec-h"><span>Lighter weeks</span></h2><div class="group">${dl.map((x, i) => html`<div class="row" data-key="dl-${i}"><span class="grow">${x.kind === 'taper' ? 'Taper' : 'Deload'}${x.week ? ` · week ${x.week}` : ''}</span><span class="small muted num">${isYmd(x.start) ? fmtShort(x.start) : ''} to ${isYmd(x.end) ? fmtShort(x.end) : ''}</span></div>`)}</div>` : ''}`;
+  ${(S.plan && S.plan.notes) || dl.length ? html`<details class="plan-day mt12" data-key="plan-more"><summary><span class="grow"><b>How to progress</b>${dl.length ? html`<span class="small muted"> · and lighter weeks</span>` : ''}</span>${icon('down')}</summary>
+  <div class="body">${S.plan && S.plan.notes ? html`<div>${S.plan.notes}</div>` : ''}
+  ${dl.length ? html`<div><b>Lighter weeks</b></div>${dl.map((x, i) => html`<div class="spread" data-key="dl-${i}"><span>${x.kind === 'taper' ? 'Taper' : 'Deload'}${x.week ? ` · week ${x.week}` : ''}</span><span class="small muted num">${isYmd(x.start) ? fmtShort(x.start) : ''} to ${isYmd(x.end) ? fmtShort(x.end) : ''}</span></div>`)}` : ''}</div></details>` : ''}`;
 }
 function planSessionDetails(d, ph, i) {
   const exs = d.exercises || [];
@@ -4313,27 +4342,31 @@ function planSessionDetails(d, ph, i) {
 }
 
 /* ---------- Moves: every exercise with its demo ---------- */
+// The demos grouped by the muscle they work, each list in name order. Built once.
+let BYAREA = null;
+const movesByArea = () => BYAREA || (BYAREA = GUIDE.areas.map((a) => [a, DEMO.list().filter((m) => GUIDE.area(m) === a).sort((x, y) => x.name.localeCompare(y.name))]));
 function viewMoves() {
   const q = U.movesQ.trim().toLowerCase();
-  const g = U.movesG;
-  const match = (m, extra) => !q || (m.name + ' ' + m.kit + ' ' + m.g + ' ' + (extra || '')).toLowerCase().includes(q);
   const ph = activePhase(today());
-  const mine = ph ? phaseExercises(ph).map((ex) => [ex, moveOf(ex.name)]).filter(([ex, m]) => m && match(m, ex.name)) : [];
-  const groups = DEMO.groups.filter((x) => g === 'all' || g === x);
-  const all = DEMO.list();
-  const chips = [['all', 'All']].concat(ph ? [['mine', 'In my plan']] : []).concat(DEMO.groups.map((x) => [x, x]));
-  const showMine = mine.length && (g === 'all' || g === 'mine');
-  const sections = g === 'mine' ? [] : groups.map((x) => [x, all.filter((m) => m.g === x && match(m)).sort((a, b) => a.name.localeCompare(b.name))]).filter(([, l]) => l.length);
+  const mine = ph ? phaseExercises(ph).map((ex) => [ex, moveOf(ex.name)]).filter(([, m]) => m) : [];
+  const secs = movesByArea().map(([a, l]) => [a, q ? l.filter((m) => (m.name + ' ' + m.kit + ' ' + a).toLowerCase().includes(q)) : l]).filter(([, l]) => l.length);
+  const row = (m) => html`<button type="button" class="row" data-act="openDemo" data-id="${m.id}" data-key="mv-${m.id}">${thumbOf(m)}<span class="grow"><span class="title">${m.name}</span><span class="meta">${m.kit}</span></span>${icon('right')}</button>`;
+  // One list is open at a time; the rest stay closed, so the screen starts short and only draws what you open.
+  const card = (k, label, n, meta, rows) => {
+    const on = U.movesOpen === k;
+    return html`<div class="group acc" data-key="acc-${k}"><button type="button" class="row acc-h" data-act="movesOpen" data-k="${k}" aria-expanded="${on ? 'true' : 'false'}"><span class="grow"><span class="title">${label}</span>${meta ? html`<span class="meta">${meta}</span>` : ''}</span><span class="small muted num">${n}</span>${icon(on ? 'up' : 'down')}</button>${on ? html`<div class="acc-body">${rows}</div>` : ''}</div>`;
+  };
   return html`<main data-key="moves">
   ${topbar('Moves', 'How to do each exercise, and on which machine')}
-  <div class="group"><button type="button" class="row" data-act="openBasics">${icon('info')}<span class="grow"><span class="title">New to the gym? Read the basics</span><span class="meta">Setting up a machine, choosing a weight, staying safe</span></span>${icon('right')}</button></div>
-  <input class="mt8" type="search" id="moves-q" data-input="movesQ" placeholder="Search" value="${U.movesQ}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search exercises">
-  <div class="chips mt8" role="group" aria-label="Exercise group">${chips.map(([k, l]) => html`<button type="button" class="chip" data-act="movesG" data-v="${k}" aria-pressed="${g === k ? 'true' : 'false'}">${l}</button>`)}</div>
-  ${showMine ? html`<h2 class="sec-h"><span>In your plan now</span><span class="meta-r">${ph.name}</span></h2>
-    <div class="group">${mine.map(([ex, m], i) => html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="mm-${i}">${thumbOf(m)}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${ex.day} · ${fmtTarget(ex)}</span></span>${icon('right')}</button>`)}</div>` : ''}
-  ${sections.map(([name, list]) => html`<h2 class="sec-h"><span>${name}</span><span class="meta-r">${list.length}</span></h2><div class="group">${list.map((m) => html`<button type="button" class="row" data-act="openDemo" data-id="${m.id}" data-key="mv-${m.id}">${thumbOf(m)}<span class="grow"><span class="title">${m.name}</span><span class="meta">${m.kit}</span></span>${icon('right')}</button>`)}</div>`)}
-  ${!showMine && !sections.length ? html`<div class="group empty mt12">No exercise matches “${U.movesQ.trim()}”.</div>` : ''}
+  <input type="search" id="moves-q" data-input="movesQ" placeholder="Search" value="${U.movesQ}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search exercises">
+  ${q
+    ? (secs.length ? secs.map(([name, list]) => html`<h2 class="sec-h"><span>${name}</span><span class="meta-r">${list.length}</span></h2><div class="group">${list.map(row)}</div>`) : html`<div class="group empty mt12">No exercise matches “${U.movesQ.trim()}”.</div>`)
+    : html`<div class="stack mt12">
+      ${mine.length ? card('mine', 'In your plan now', mine.length, ph.name, mine.map(([ex, m], i) => html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="mm-${i}">${thumbOf(m)}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${ex.day} · ${fmtTarget(ex)}</span></span>${icon('right')}</button>`)) : ''}
+      ${secs.map(([name, list]) => card(name, name, list.length, '', list.map(row)))}
+    </div>`}
   <p class="foot-note">The demos show the movement, not your exact machine. Ask the gym staff to check your setup the first time you use one.</p>
+  <button type="button" class="btn-link" data-act="openBasics">New to the gym? Read the basics</button>
   </main>`;
 }
 
@@ -4656,37 +4689,39 @@ function viewYou() {
   return html`<main data-key="you">
   ${topbar('You', '')}
   ${banners()}
-  ${planLink()}
-  <h2 class="sec-h"><span>Help</span></h2>
-  <div class="group"><button type="button" class="row" data-act="openBasics">${icon('info')}<span class="grow"><span class="title">Gym basics</span><span class="meta">A 2-minute guide for your first weeks</span></span>${icon('right')}</button></div>
+  <h2 class="sec-h"><span>Training</span></h2>
+  <div class="group">
+    ${trainingRows()}
+    <button type="button" class="row" data-act="openBasics">${icon('info')}<span class="grow"><span class="title">Gym basics</span><span class="meta">A 2-minute guide for your first weeks</span></span>${icon('right')}</button>
+  </div>
   <h2 class="sec-h"><span>Your data</span></h2>
   <div class="group">
-    <div class="row"><span class="grow"><span class="title">Where it's saved</span><span class="meta">${S.mode === 'cloud' ? 'Synced to this tracker. Only you can see it.' : S.mode === 'local' ? (HOSTED ? 'On this device only.' : 'On this phone only. Download a backup now and then.') : 'Connecting…'}</span></span>${HOSTED ? syncChip() : ''}</div>
-    <button type="button" class="row" data-act="exportJson"${attr(!canSave, 'disabled')}>${icon('download')}<span class="grow"><span class="title">Download a full backup</span><span class="meta">Your plan and every session, as one file you can import on another device</span></span></button>
-    <button type="button" class="row" data-act="exportCsv"${attr(!canSave, 'disabled')}>${icon('download')}<span class="grow"><span class="title">Download your sets (CSV)</span><span class="meta">One row per set, for a spreadsheet</span></span></button>
-    <label class="row">${icon('upload')}<span class="grow"><span class="title">Import a backup or a plan file</span><span class="meta">Adds sessions you don't have yet; nothing is overwritten</span></span><input class="vh" type="file" accept="application/json,.json" data-change="importFile"></label>
+    <div class="row"><span class="grow"><span class="title">Where it's saved</span><span class="meta">${S.mode === 'cloud' ? 'Synced to this tracker. Only you can see it.' : S.mode === 'local' ? (HOSTED ? 'On this device only.' : 'On this phone only. Back up now and then.') : 'Connecting…'}</span></span>${HOSTED ? syncChip() : ''}</div>
+    <button type="button" class="row" data-act="exportJson"${attr(!canSave, 'disabled')}>${icon('download')}<span class="grow"><span class="title">Download a backup</span><span class="meta">Your plan and every session in one file</span></span></button>
+    <button type="button" class="row" data-act="exportCsv"${attr(!canSave, 'disabled')}>${icon('download')}<span class="grow"><span class="title">Download your sets</span><span class="meta">A CSV file for a spreadsheet</span></span></button>
+    <label class="row">${icon('upload')}<span class="grow"><span class="title">Import a backup or plan file</span><span class="meta">Adds sessions you don't have. Nothing is overwritten.</span></span><input class="vh" type="file" accept="application/json,.json" data-change="importFile"></label>
   </div>
   ${phoneSection()}
-  <p class="foot-note">Kasrat (કસરત) means exercise. The demos show the movement, not your exact machine; ask the gym staff to check your setup the first time.</p>
+  <p class="foot-note">Kasrat (કસરત) means exercise.</p>
   </main>`;
 }
 function phoneSection() {
   if (HOSTED) {
     return html`<h2 class="sec-h"><span>On your iPhone</span></h2><div class="group">
-      <a class="row" href="${PAGES_URL}" target="_blank" rel="noopener">${icon('phone')}<span class="grow"><span class="title">Open the iPhone version</span><span class="meta">Open it in Safari, tap Share, then Add to Home Screen, and open Kasrat from the new icon. To bring your plan and sessions over, download a backup here and import it inside that app.</span></span>${icon('right')}</a></div>`;
+      <a class="row" href="${PAGES_URL}" target="_blank" rel="noopener">${icon('phone')}<span class="grow"><span class="title">Open the iPhone version</span><span class="meta">Open it in Safari, tap Share, then Add to Home Screen. To bring your data over, download a backup here and import it in that app.</span></span>${icon('right')}</a></div>`;
   }
   if (STANDALONE) return '';
   return html`<h2 class="sec-h"><span>Add it to your Home Screen</span></h2><div class="group pad small">In Safari, tap the Share button, then Add to Home Screen. Kasrat then opens full screen and works offline at the gym.</div>`;
 }
-function planLink() {
+// The plan, and the setup that fits it to you. These sit with Gym basics in one list.
+function trainingRows() {
   if (!S.plan) {
-    return html`<h2 class="sec-h"><span>Your plan</span></h2><div class="group empty">No plan loaded yet. Import a backup or a plan file below to load your training plan.</div>`;
+    return html`<div class="row">${icon('doc')}<span class="grow"><span class="title">No plan loaded yet</span><span class="meta">Import a backup or plan file below to load your plan.</span></span></div>`;
   }
   const src = typeof S.plan.source === 'string' ? S.plan.source : '';
   const m = src.match(/https:\/\/claude\.ai\/[A-Za-z0-9/_-]+/);
-  return html`<h2 class="sec-h"><span>Your plan</span></h2><div class="group">
-    <div class="row">${icon('doc')}<span class="grow"><span class="title">${S.plan.title || 'Training plan'}</span><span class="meta">${plural(phases().length, 'phase')}${S.plan.generated ? `, written ${fmtShort(S.plan.generated)}` : ''}</span></span>${m ? html`<a class="btn sm" href="${m[0]}" target="_blank" rel="noopener">Open</a>` : ''}</div>
-    <button type="button" class="row" data-act="openSetup">${icon('you')}<span class="grow"><span class="title">Make it yours</span><span class="meta">${prefSummary()}</span></span>${icon('right')}</button></div>`;
+  return html`<div class="row">${icon('doc')}<span class="grow"><span class="title">${S.plan.title || 'Training plan'}</span><span class="meta">${plural(phases().length, 'phase')}${S.plan.generated ? `, written ${fmtShort(S.plan.generated)}` : ''}</span></span>${m ? html`<a class="btn sm" href="${m[0]}" target="_blank" rel="noopener">Open</a>` : ''}</div>
+    <button type="button" class="row" data-act="openSetup">${icon('you')}<span class="grow"><span class="title">Make it yours</span><span class="meta">${prefSummary()}</span></span>${icon('right')}</button>`;
 }
 
 /* ---------- toast, rest timer ---------- */
@@ -5096,7 +5131,9 @@ const ACT = {
   prefEasy: (el) => { const v = el.dataset.v; const cur = prefs().easy; setPrefs({ easy: cur.includes(v) ? cur.filter((x) => x !== v) : cur.concat([v]) }); },
   openDemo: (el) => openDemo(el),
   demoToggle: (el) => DEMO.toggle(el.closest('.stage')),
-  movesG: (el) => { U.movesG = el.dataset.v; render(); },
+  movesOpen: (el) => { const k = el.dataset.k; U.movesOpen = U.movesOpen === k ? '' : k; if (U.movesOpen) U.scrollTo = 'acc-' + k; render(); },
+  toggleList: () => { U.todayList = !U.todayList; render(); },
+  toggleStart: () => { U.startOpen = !startOpen(); render(); },
   toggleCheck: (el) => {
     const ph = activePhase(today());
     if (!ph) return;
