@@ -5068,6 +5068,37 @@ document.addEventListener('pointerout', (e) => {
 document.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches('.chart[data-chart]')) hideChart(e.target); });
 // A filter chip that keyboard focus reaches while only partly in view is scrolled fully in, ring included.
 document.addEventListener('focusin', (e) => { const t = e.target; if (t.matches && t.matches('.chips > .chip:focus-visible')) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+/* iPhone can leave the page panned up after the keyboard closes: the tab bar and the rest timer float in the middle
+   of the screen and the title bar is out of sight. When no field has focus and the screen is still offset from where
+   the page thinks it is, scroll the page to where the screen already is, so nothing visibly moves. */
+const FIELD = /^(INPUT|TEXTAREA|SELECT)$/;
+let realignTimers = [];
+function panned() {
+  const vv = window.visualViewport;
+  const a = document.activeElement;
+  return vv && vv.scale <= 1.01 && vv.offsetTop >= 2 && !(a && FIELD.test(a.tagName)) ? vv : null; // not zoomed, keyboard gone
+}
+function realignViewport() {
+  if (!panned()) return;
+  const y = window.scrollY;
+  setTimeout(() => { // only once it has stopped moving
+    const vv = panned();
+    if (!vv || window.scrollY !== y) return;
+    window.scrollTo(vv.pageLeft, vv.pageTop);
+    setTimeout(() => { // still off? a 1px scroll there and back is what a finger swipe does
+      if (!panned()) return;
+      const dy = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2 ? -1 : 1;
+      window.scrollBy(0, dy);
+      requestAnimationFrame(() => window.scrollBy(0, -dy));
+    }, 200);
+  }, 150);
+}
+function realignSoon() {
+  realignTimers.forEach(clearTimeout);
+  realignTimers = [400, 1100].map((ms) => setTimeout(realignViewport, ms)); // the keyboard takes about 300 ms to go
+}
+document.addEventListener('focusout', (e) => { if (FIELD.test(e.target.tagName || '')) realignSoon(); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', realignSoon);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   const t = today();
