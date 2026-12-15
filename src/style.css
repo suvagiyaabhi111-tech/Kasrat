@@ -4,9 +4,9 @@
    Palette: ajrakh indigo (Kutch block print) for action, madder red for muscles, haldi for load. */
 @font-face { font-family: "Teko"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/teko-latin-600-normal.woff2) format("woff2"); }
 :root {
-  --bg: #F3F4F8;
+  --bg: #F6F1E7; /* undyed cotton, the ground a Kutch print is made on */
   --surface: #FFFFFF;
-  --surface-2: #E9EBF3;
+  --surface-2: #EDE6D8;
   --ink: #161A30;
   --ink-2: #4F5674;
   --ink-3: #5F6683;
@@ -23,15 +23,15 @@
   --warn-wash: #FBE9CC;
   --bad: #B3261E;
   --bad-wash: #FAE1DE;
-  --grid: #E6E8F0;
-  --axis: #C9CDDB;
+  --grid: #EAE4D7;
+  --axis: #D0C8B8;
   --scrim: rgba(13, 15, 28, 0.45);
   /* depth: a hairline edge for every card, a soft lift for what floats (sheet, toast, rest timer, session card) */
-  --edge: rgba(22, 26, 48, 0.06);
-  --elev-1: 0 0 0 1px var(--edge), 0 1px 2px rgba(22, 26, 48, 0.04);
-  --shadow: 0 0 0 1px var(--edge), 0 1px 2px rgba(22, 26, 48, 0.05), 0 8px 24px rgba(22, 26, 48, 0.07);
+  --edge: rgba(52, 38, 16, 0.07);
+  --elev-1: 0 0 0 1px var(--edge), 0 1px 2px rgba(52, 38, 16, 0.05);
+  --shadow: 0 0 0 1px var(--edge), 0 1px 2px rgba(52, 38, 16, 0.06), 0 8px 24px rgba(52, 38, 16, 0.09);
   /* demo stage: the person, what they wear, and the machine */
-  --stage: #FFFFFF; --floor: #EEF0F6; --floor-line: #DCDFEA; --ground-shadow: rgba(22, 26, 48, 0.13);
+  --stage: #FFFFFF; --floor: #F3EEE3; --floor-line: #E3DCCD; --ground-shadow: rgba(22, 26, 48, 0.13);
   --skin: #C98F6A; --skin-far: #A8734F; --hair: #1B1A1F; --shirt: #2D3E9A; --shorts: #20253C; --shorts-far: #151A2C;
   --shoe: #3A405C; --shoe-far: #2A2F46; --sole: #F4F5FA;
   --fig: #161A30; --fig-far: #AEB1C2; --fig-thumb: #4F5674; --fig-thumb-far: #A9AEC4;
@@ -44,7 +44,10 @@
   --tab-h: 60px;
   --hit: 44px; /* the smallest tap target on a phone */
   /* what sits on a green or red fill, and the raised segment of a segmented control */
-  --on-good: #FFFFFF; --on-bad: #FFFFFF; --seg-on: var(--surface);
+  --on-good: #FFFFFF; --on-bad: #FFFFFF; --seg-on: var(--accent); --seg-on-ink: var(--accent-ink);
+  /* the indigo card for today's workout: white type, haldi for the muscles and the main button, bandhani dots */
+  --hero: #2D3E9A; --on-hero: #FFFFFF; --on-hero-2: rgba(255, 255, 255, 0.8); --hero-focus: #F7D58A;
+  --hero-cta: #F4BE45; --hero-cta-ink: #161A30; --hero-ghost: rgba(255, 255, 255, 0.16); --hero-dot-1: #F4BE45; --hero-dot-2: #F08A74;
   color-scheme: light;
   accent-color: var(--accent);
 }
@@ -56,7 +59,7 @@
     --haldi: #E3A623; --haldi-wash: #3A2F12; --madder: #E57A63;
     --good: #45BE80; --good-wash: #143021; --warn: #E3A33A; --warn-wash: #3A2A10; --bad: #F2726A; --bad-wash: #3B1A19;
     --grid: #22273C; --axis: #353B57; --scrim: rgba(0, 0, 0, 0.6);
-    --on-good: #0D0F1C; --on-bad: #0D0F1C; --seg-on: #3A4268;
+    --on-good: #0D0F1C; --on-bad: #0D0F1C; --hero: #27337F;
     --edge: rgba(236, 238, 247, 0.07); --elev-1: 0 0 0 1px var(--edge); --shadow: 0 0 0 1px var(--edge), 0 8px 24px rgba(0, 0, 0, 0.35);
     --stage: #161A2C; --floor: #1C2135; --floor-line: #2A3049; --ground-shadow: rgba(0, 0, 0, 0.4);
     --skin: #D9A07B; --skin-far: #A97A58; --hair: #3B3D4C; --shirt: #6E80E8; --shorts: #4C5580; --shorts-far: #3A4266;
@@ -74,7 +77,7 @@
   --haldi: #E3A623; --haldi-wash: #3A2F12; --madder: #E57A63;
   --good: #45BE80; --good-wash: #143021; --warn: #E3A33A; --warn-wash: #3A2A10; --bad: #F2726A; --bad-wash: #3B1A19;
   --grid: #22273C; --axis: #353B57; --scrim: rgba(0, 0, 0, 0.6);
-  --on-good: #0D0F1C; --on-bad: #0D0F1C; --seg-on: #3A4268;
+  --on-good: #0D0F1C; --on-bad: #0D0F1C; --hero: #27337F;
   --edge: rgba(236, 238, 247, 0.07); --elev-1: 0 0 0 1px var(--edge); --shadow: 0 0 0 1px var(--edge), 0 8px 24px rgba(0, 0, 0, 0.35);
   --stage: #161A2C; --floor: #1C2135; --floor-line: #2A3049; --ground-shadow: rgba(0, 0, 0, 0.4);
   --skin: #D9A07B; --skin-far: #A97A58; --hair: #3B3D4C; --shirt: #6E80E8; --shorts: #4C5580; --shorts-far: #3A4266;
@@ -166,8 +169,8 @@ b, strong { font-weight: 500; }
 /* The icon sits in a pill; the current tab fills it, so the state is not told by colour alone. */
 .tab { gap: 2px; }
 .tab svg { width: 24px; height: 24px; padding: 3px 12px; box-sizing: content-box; border-radius: 16px; transition: background-color 0.18s var(--ease); }
-.tab[aria-current="page"] { color: var(--accent); }
-.tab[aria-current="page"] svg { background: var(--accent-wash); }
+.tab[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.tab[aria-current="page"] svg { background: var(--accent); color: var(--accent-ink); }
 
 /* ---------- generic ---------- */
 .stack { display: flex; flex-direction: column; gap: 12px; }
@@ -180,10 +183,11 @@ b, strong { font-weight: 500; }
 .num { font-variant-numeric: tabular-nums; }
 .sec-h {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  font-size: 17px; font-weight: 600; color: var(--ink); margin: 28px 4px 8px;
+  font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ink); margin: 28px 4px 8px;
 }
-.sec-h .tiny, .sec-h .meta-r { font-size: 13px; font-weight: 400; color: var(--ink-3); }
-.sec-h .btn-link { font-size: 15px; font-weight: 500; }
+.sec-h .tiny, .sec-h .meta-r { font-family: var(--font-body); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.sec-h .btn-link { font-family: var(--font-body); font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .sub-h { font-size: 13px; font-weight: 500; color: var(--ink-2); margin: 8px 4px -4px; }
 .group { background: var(--surface); border-radius: var(--r); overflow: hidden; box-shadow: var(--elev-1); }
 .pad { padding: 16px; }
@@ -276,12 +280,12 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
   background: var(--surface); color: var(--ink-2); min-height: 36px;
   transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px; margin-inline: -2px; scroll-padding-inline: 8px; scrollbar-width: none; } /* room so a focus ring is not clipped, also when focus scrolls a chip into view */
 .chips::-webkit-scrollbar { display: none; }
 .chips.wrap { flex-wrap: wrap; overflow: visible; }
 .group .chip, .pad .chip { background: var(--surface-2); }
-.group .chip[aria-pressed="true"], .pad .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.group .chip[aria-pressed="true"], .pad .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .tag {
   display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; padding: 2px 8px;
   font-size: 12px; font-weight: 500; background: var(--surface-2); color: var(--ink-2); white-space: nowrap;
@@ -294,13 +298,13 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
   background: var(--surface-2); border-radius: 12px; padding: 4px; gap: 4px;
 }
 .seg button { border: 0; background: transparent; padding: 8px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); min-height: 36px; transition: background-color 0.16s var(--ease), color 0.16s var(--ease); }
-.seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--seg-on-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 .ok-line { display: inline-flex; align-items: center; gap: 4px; color: var(--good); font-weight: 500; }
 .ok-line svg { width: 16px; height: 16px; }
 
-/* ---------- today: the session card ---------- */
+/* ---------- today: the session card, indigo like the cloth ---------- */
 .session {
-  position: relative; overflow: hidden; background: var(--surface); border-radius: 20px; padding: 16px;
+  position: relative; overflow: hidden; background: var(--hero); color: var(--on-hero); border-radius: 20px; padding: 16px;
   box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
 }
 .session::after, .stage::after {
@@ -312,22 +316,35 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
   mask-image: radial-gradient(circle at 70% 30%, #000 0 22%, transparent 64%);
   opacity: 0.5;
 }
-.session-kicker { font-size: 13px; color: var(--ink-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: relative; z-index: 1; }
+/* On the indigo the dots are the real thing: haldi and madder resist-dyed on blue. */
+.session::after {
+  width: 168px; height: 168px; top: -46px; right: -42px; opacity: 1;
+  background-image: radial-gradient(circle, var(--hero-dot-1) 1.9px, transparent 2.4px), radial-gradient(circle, var(--hero-dot-2) 1.3px, transparent 1.8px);
+}
 .session h2 {
-  font-family: var(--font-display); font-weight: 600; font-size: 40px; line-height: 0.9;
+  font-family: var(--font-display); font-weight: 600; font-size: 44px; line-height: 0.9;
   text-transform: uppercase; letter-spacing: 0.02em; padding-top: 4px; max-width: 85%;
 }
-.session .meta { font-size: 14px; color: var(--ink-2); }
-/* The muscles today works, in the same madder the demo uses for working muscles. */
-.session .focus { font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--madder); margin-block: -4px -4px; position: relative; z-index: 1; }
+.session > .meta { font-size: 14px; color: var(--on-hero-2); }
+/* The muscles today works, in haldi on the indigo. */
+.session .focus { font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--hero-focus); margin-block: -4px -4px; position: relative; z-index: 1; }
+.session > .meta .ok-line { color: var(--hero-cta); }
+.session > .row-flex .tag.warn { background: rgba(244, 190, 69, 0.2); color: var(--hero-focus); }
 .session .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .session .actions .btn { flex: 1 1 140px; }
+.session > .actions .btn { background: var(--hero-ghost); color: var(--on-hero); }
+.session > .actions .btn.primary { background: var(--hero-cta); color: var(--hero-cta-ink); }
+.session > .actions .btn[disabled] { background: rgba(255, 255, 255, 0.08); color: var(--on-hero-2); }
+.session > .actions .btn:focus-visible, .session > .more:focus-visible { outline-color: var(--on-hero); }
 .plan-list { display: flex; flex-direction: column; margin: 0 -16px; border-top: 1px solid var(--line); }
 .plan-list .row { padding-block: 8px; min-height: 60px; }
-/* The short card on Today keeps its exercise list behind a link, under the buttons. */
-.session .more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-block: -4px; position: relative; z-index: 1; }
+/* The short card on Today keeps its exercise list behind a link, under the buttons. The list is the card's light lower half. */
+.session > .plan-list { background: var(--surface); color: var(--ink); border-top: 0; margin-top: 4px; position: relative; z-index: 1; }
+.session .more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-block: -4px; position: relative; z-index: 1; color: var(--on-hero); }
 .session .more svg { width: 16px; height: 16px; }
 .session > .plan-list:last-child { margin-bottom: -16px; }
+/* A finished workout: the same indigo top, and a light lower half for what you can still change. */
+.session-body { position: relative; z-index: 1; background: var(--surface); color: var(--ink); margin: 4px -16px -16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .session .row-flex { position: relative; z-index: 1; }
 /* Getting started: one folding card for the setup prompt and the phase checklist. */
 .started-body { border-top: 1px solid var(--line); }
@@ -344,6 +361,8 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 .thumb.sm svg { width: 36px; height: 36px; }
 .thumb.none { color: var(--ink-3); }
 .thumb.none svg { width: 20px; height: 20px; }
+.thumb.plan { background: var(--accent-wash); color: var(--accent); }
+.thumb.plan svg { width: 24px; height: 24px; }
 .thumb-btn { border: 0; padding: 0; background: none; border-radius: 10px; flex-shrink: 0; position: relative; }
 .thumb-btn .play-dot { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; border: 2px solid var(--surface); }
 .thumb-btn .play-dot svg { width: 10px; height: 10px; }
@@ -428,20 +447,21 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 .setpanel-h b { font-weight: 600; }
 .kbd-done { display: none; margin-left: auto; padding-block: 0; min-height: 28px; }
 .setpanel:has(input:focus) .kbd-done { display: inline-flex; align-items: center; }
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+/* One stepper per line on a phone, so a weight like 102.5 has room next to its − and + buttons. */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .step { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 4px; border-radius: 12px; background: var(--surface); }
 .step-b { width: 44px; height: 52px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; transition: transform 0.12s var(--ease), background-color 0.16s var(--ease); }
 .step-b:active { transform: scale(0.94); background: var(--accent-wash); }
 .step-b svg { width: 20px; height: 20px; }
 .step-v { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.step-v input[type="text"] { width: 100%; min-height: var(--hit); padding: 0 4px; border: 0; border-radius: 8px; background: transparent; text-align: center; font-size: 26px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.step-v input[type="text"] { width: 100%; min-height: var(--hit); padding: 0 4px; border: 0; border-radius: 8px; background: transparent; text-align: center; font-family: var(--font-display); font-size: 46px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .step-v input::placeholder { color: var(--ink-3); }
 .step-v small { font-size: 12px; line-height: 1; color: var(--ink-3); }
 .log { min-height: 52px; font-size: 16px; }
 .setpanel .actions { display: flex; gap: 8px; }
 .setpanel .actions .btn { flex: 1 1 0; }
 .hold { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--surface); }
-.hold-t { font-size: 44px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.hold-t { font-family: var(--font-display); font-size: 64px; font-weight: 600; line-height: 0.9; font-variant-numeric: tabular-nums; }
 .hold.reached .hold-t { color: var(--good); }
 .note-line { display: flex; align-items: center; gap: 8px; min-height: var(--hit); padding: 8px 12px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); font-size: 14px; text-align: left; }
 .note-line svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--ink-3); }
@@ -451,7 +471,7 @@ button.tag { border: 0; font-family: inherit; cursor: pointer; }
 .work-head .meter { height: 4px; }
 /* the card a finished session turns into */
 .done-card h2 { display: flex; align-items: center; gap: 12px; }
-.done-mark { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--good); color: var(--on-good); }
+.done-mark { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--hero-cta); color: var(--hero-cta-ink); }
 .done-mark svg { width: 20px; height: 20px; }
 .bests-box { position: relative; z-index: 1; }
 .bests-box .sub-h { margin: 0 0 4px; }
@@ -474,16 +494,16 @@ button.tag { border: 0; font-family: inherit; cursor: pointer; }
   background: var(--ink); color: var(--bg); border-radius: 999px; padding: 8px 8px 8px 16px;
   display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow); font-weight: 500;
 }
-.rest .t { font-variant-numeric: tabular-nums; font-size: 18px; min-width: 52px; }
+.rest .t { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 28px; line-height: 1; min-width: 56px; }
 .rest .btn { background: var(--surface-2); color: var(--ink); min-height: 36px; padding: 4px 12px; font-size: 13px; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .wday { background: var(--surface); border-radius: 12px; padding: 8px 4px; text-align: center; border: 2px solid transparent; box-shadow: var(--elev-1); display: flex; flex-direction: column; gap: 4px; align-items: center; min-width: 0; font: inherit; color: inherit; cursor: pointer; }
 .wday b { font-size: 12px; color: var(--ink-3); font-weight: 500; }
 .wday .k { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-2); color: var(--ink-2); }
 .wday .k svg { width: 16px; height: 16px; }
-.wday[data-kind="walk"] .k { background: var(--haldi-wash); color: var(--warn); }
+.wday[data-kind="walk"] .k { background: var(--haldi-wash); color: var(--warn); box-shadow: inset 0 0 0 2px var(--haldi); }
 .wday[data-today="1"] { border-color: var(--accent); }
-.wday[data-done="1"] .k { background: var(--good); color: var(--on-good); }
+.wday[data-kind="gym"] .k { background: var(--accent); color: var(--accent-ink); }
 details.plan-day { background: var(--surface); border-radius: var(--r); box-shadow: var(--elev-1); }
 details.plan-day summary { list-style: none; padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; min-height: 52px; }
 details.plan-day summary::-webkit-details-marker { display: none; }
@@ -563,6 +583,9 @@ details.plan-day[data-kind="gym"] .day-tag { color: var(--accent); }
 }
 :is(.chip, .icon-btn, .wday, .tab, .seg button):not([disabled]):active { transform: scale(0.96); }
 
+/* ---------- icon tiles: the leading icon of a settings-style row ---------- */
+:is(main[data-key="you"], main[data-key="train"] .group) .row > svg:first-child { width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: var(--accent-wash); color: var(--accent); }
+
 /* ---------- helpers ---------- */
 .tb-title { min-width: 0; }
 .ml8 { margin-left: 8px; } .mt4 { margin-top: 4px; } .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; } .mb8 { margin-bottom: 8px; } .px4 { padding-inline: 4px; }
@@ -581,7 +604,7 @@ a.inline { color: var(--accent); font-weight: 500; }
 /* ---------- progress: the week, sets by muscle, the month ---------- */
 .segs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .segs i { height: 8px; border-radius: 4px; background: var(--surface-2); }
-.segs i.on { background: var(--good); }
+.segs i.on { background: var(--accent); }
 .bars { display: flex; flex-direction: column; gap: 14px; }
 .bar-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 22px 26px; align-items: center; gap: 8px; font-size: 14px; }
 .bar-name { color: var(--ink-2); }
@@ -609,7 +632,7 @@ button.cal-d { cursor: pointer; }
 .dot.cardio { border: 2px solid var(--haldi); }
 @media (max-width: 360px) {
   .screen-title { font-size: 32px; }
-  .session h2 { font-size: 34px; }
+  .session h2 { font-size: 36px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   main { animation: fade-in 0.18s ease-out; }

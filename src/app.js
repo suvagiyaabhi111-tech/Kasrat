@@ -1125,6 +1125,7 @@ function finishCard(w, date, cs) {
   return html`<section class="session done-card${U.celebrate === date ? ' fresh' : ''}" data-key="done" aria-labelledby="done-h">
     <h2 id="done-h"><span class="done-mark">${icon('check')}</span>Workout done</h2>
     <p class="meta">${w.title || 'Workout'}${line ? ` · ${line}` : ''}</p>
+    <div class="session-body">
     ${bests.length ? html`<div class="bests-box"><div class="sub-h">${bests.length === 1 ? 'New best' : `${bests.length} new bests`}</div>
       <ul class="bests">${bests.map((b) => html`<li><span class="grow">${b.name}</span><b>${fmtBest(b.top, b.unit)}</b><span class="was">was ${fmtBest(b.prev, b.unit)}</span></li>`)}</ul></div>` : ''}
     <div><div class="small muted mb8" id="feel-h">How did it feel?</div>
@@ -1132,6 +1133,7 @@ function finishCard(w, date, cs) {
       ${w.feel ? html`<p class="tiny faint mt8">${FEEL_HINT[w.feel]}</p>` : ''}</div>
     <label class="field"><span>Notes</span><textarea id="wo-notes" rows="2" data-change="woNotes" placeholder="Anything sore? What felt easy?">${w.notes || ''}</textarea></label>
     <div class="actions"><button type="button" class="btn" data-act="reopenSession">Reopen to add more</button></div>
+    </div>
   </section>`;
 }
 const machineNote = (name) => (S.profile && S.profile.machineNotes && S.profile.machineNotes[normName(name)]) || '';
@@ -1286,6 +1288,8 @@ function planSessionDetails(d, ph, i) {
 
 /* ---------- Moves: every exercise with its demo ---------- */
 // The demos grouped by the muscle they work, each list in name order. Built once.
+// The one exercise whose figure stands for each muscle area on its card.
+const AREA_FACE = { Chest: 'chestpress', Back: 'pulldown', Shoulders: 'machinepress', Arms: 'cablecurl', Legs: 'legpress', Core: 'cablecrunch', Cardio: 'bike' };
 let BYAREA = null;
 const movesByArea = () => BYAREA || (BYAREA = GUIDE.areas.map((a) => [a, DEMO.list().filter((m) => GUIDE.area(m) === a).sort((x, y) => x.name.localeCompare(y.name))]));
 function viewMoves() {
@@ -1295,9 +1299,9 @@ function viewMoves() {
   const secs = movesByArea().map(([a, l]) => [a, q ? l.filter((m) => (m.name + ' ' + m.kit + ' ' + a).toLowerCase().includes(q)) : l]).filter(([, l]) => l.length);
   const row = (m) => html`<button type="button" class="row" data-act="openDemo" data-id="${m.id}" data-key="mv-${m.id}">${thumbOf(m)}<span class="grow"><span class="title">${m.name}</span><span class="meta">${m.kit}</span></span>${icon('right')}</button>`;
   // One list is open at a time; the rest stay closed, so the screen starts short and only draws what you open.
-  const card = (k, label, n, meta, rows) => {
+  const card = (k, label, n, meta, rows, face) => {
     const on = U.movesOpen === k;
-    return html`<div class="group acc" data-key="acc-${k}"><button type="button" class="row acc-h" data-act="movesOpen" data-k="${k}" aria-expanded="${on ? 'true' : 'false'}"><span class="grow"><span class="title">${label}</span>${meta ? html`<span class="meta">${meta}</span>` : ''}</span><span class="small muted num">${n}</span>${icon(on ? 'up' : 'down')}</button>${on ? html`<div class="acc-body">${rows}</div>` : ''}</div>`;
+    return html`<div class="group acc" data-key="acc-${k}"><button type="button" class="row acc-h" data-act="movesOpen" data-k="${k}" aria-expanded="${on ? 'true' : 'false'}">${face}<span class="grow"><span class="title">${label}</span>${meta ? html`<span class="meta">${meta}</span>` : ''}</span><span class="small muted num">${n}</span>${icon(on ? 'up' : 'down')}</button>${on ? html`<div class="acc-body">${rows}</div>` : ''}</div>`;
   };
   return html`<main data-key="moves">
   ${topbar('Moves', 'How to do each exercise, and on which machine')}
@@ -1305,8 +1309,8 @@ function viewMoves() {
   ${q
     ? (secs.length ? secs.map(([name, list]) => html`<h2 class="sec-h"><span>${name}</span><span class="meta-r">${list.length}</span></h2><div class="group">${list.map(row)}</div>`) : html`<div class="group empty mt12">No exercise matches “${U.movesQ.trim()}”.</div>`)
     : html`<div class="stack mt12">
-      ${mine.length ? card('mine', 'In your plan now', mine.length, ph.name, mine.map(([ex, m], i) => html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="mm-${i}">${thumbOf(m)}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${ex.day} · ${fmtTarget(ex)}</span></span>${icon('right')}</button>`)) : ''}
-      ${secs.map(([name, list]) => card(name, name, list.length, '', list.map(row)))}
+      ${mine.length ? card('mine', 'In your plan now', mine.length, ph.name, mine.map(([ex, m], i) => html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="mm-${i}">${thumbOf(m)}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${ex.day} · ${fmtTarget(ex)}</span></span>${icon('right')}</button>`), html`<span class="thumb plan">${icon('doc')}</span>`) : ''}
+      ${secs.map(([name, list]) => card(name, name, list.length, '', list.map(row), thumbOf(AREA_FACE[name] ? DEMO.byId(AREA_FACE[name]) : list[0])))}
     </div>`}
   <p class="foot-note">The demos show the movement, not your exact machine. Ask the gym staff to check your setup the first time you use one.</p>
   <button type="button" class="btn-link" data-act="openBasics">New to the gym? Read the basics</button>
@@ -1552,7 +1556,7 @@ function progOverview() {
   <section class="group pad stack mt12 week-card" aria-label="This week">
     <div class="spread"><div class="tb-title"><div class="ex-name">${a.gym} of ${target} gym days</div><div class="small muted">This week, Monday to Sunday</div></div>${streak ? html`<span class="tag good">${plural(streak, 'week')} in a row</span>` : ''}</div>
     <div class="segs" role="img" aria-label="${a.gym} of ${target} gym days done this week">${Array.from({ length: target }, (_, i) => html`<i class="${i < a.gym ? 'on' : ''}"></i>`)}</div>
-    <p class="small muted">${sub || 'No sets logged yet this week.'}${streak ? '' : ` Finish all ${target} gym days in a week to start a streak.`}</p>
+    <p class="small muted">${sub ? sub + '.' : 'No sets logged yet this week.'}${streak ? '' : ` Finish all ${target} gym days in a week to start a streak.`}</p>
   </section>
   <h2 class="sec-h"><span>Sets by muscle</span><span class="meta-r">This week</span></h2>
   ${order.some((x) => cur[x] || prev[x]) ? html`<div class="group pad bars">
