@@ -72,7 +72,14 @@ const DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const DOW_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const DOW_SHORT = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
 const dowKey = (s) => DOW[parseYmd(s).getDay()];
-const fmtDate = (s, o) => parseYmd(s).toLocaleDateString('en-AU', o || { weekday: 'short', day: 'numeric', month: 'short' });
+// One formatter per option set: building a new one on every call is the slow part of toLocaleDateString.
+const DTF = new Map();
+const fmtDate = (s, o) => {
+  const k = o ? JSON.stringify(o) : '';
+  let f = DTF.get(k);
+  if (!f) DTF.set(k, f = new Intl.DateTimeFormat('en-AU', o || { weekday: 'short', day: 'numeric', month: 'short' }));
+  return f.format(parseYmd(s));
+};
 const fmtShort = (s) => fmtDate(s, { day: 'numeric', month: 'short' });
 const fmtLong = (s) => fmtDate(s, { weekday: 'long', day: 'numeric', month: 'long' });
 const fmtDay = (s) => { const t = today(); if (s === t) return 'Today'; if (s === addDays(t, -1)) return 'Yesterday'; if (s === addDays(t, 1)) return 'Tomorrow'; return fmtDate(s); };
@@ -119,6 +126,7 @@ function selectedValue(sel) {
 function patchNode(a, b) {
   if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
   const isDetails = a.nodeName === 'DETAILS';
+  const was = a.getAttribute('data-thumb');
   for (let i = a.attributes.length - 1; i >= 0; i--) {
     const n = a.attributes[i].name;
     if (n === 'inert' || (isDetails && n === 'open')) continue; // inert is owned by syncSheetFocus
@@ -130,6 +138,8 @@ function patchNode(a, b) {
   }
   // A demo stage draws its own children every frame; the render pass leaves them alone.
   if (a.hasAttribute('data-own')) return;
+  // A thumbnail never changes for the same move: keep its drawing, or empty it when the node now shows another move.
+  if (a.hasAttribute('data-thumb')) { if (was !== a.getAttribute('data-thumb')) a.textContent = ''; return; }
   const tag = a.nodeName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
     const focused = document.activeElement === a;
@@ -570,19 +580,30 @@ function beats(a, b, name) {
 }
 let IX = null;
 let IX_FOR = null;
+// A day's lifts, worked out once. Saving replaces only the day you changed, so every other day keeps its workout object and its rows.
+const DAY_IX = new WeakMap();
+function dayLifts(date, w) {
+  const hit = DAY_IX.get(w);
+  if (hit && hit.date === date) return hit.rows;
+  const rows = [];
+  for (const ex of w.exercises) {
+    const sets = (ex.sets || []).filter((s) => s.done && (num(s.reps) || num(s.kg)));
+    if (!sets.length) continue;
+    rows.push([normName(ex.name), { date, name: ex.name, sets, unit: exUnit(ex), feel: w.feel || '', top: topSet(sets, ex.name) }]);
+  }
+  DAY_IX.set(w, { date, rows });
+  return rows;
+}
 function ix() {
   if (IX && IX_FOR === S.days) return IX;
   const names = new Map();
   for (const d of Object.keys(S.days).sort()) {
     const w = S.days[d] && S.days[d].workout;
     if (!w || !Array.isArray(w.exercises)) continue;
-    for (const ex of w.exercises) {
-      const sets = (ex.sets || []).filter((s) => s.done && (num(s.reps) || num(s.kg)));
-      if (!sets.length) continue;
-      const k = normName(ex.name);
+    for (const [k, e] of dayLifts(d, w)) {
       let list = names.get(k);
       if (!list) names.set(k, list = []);
-      list.push({ date: d, name: ex.name, sets, unit: exUnit(ex), feel: w.feel || '', top: topSet(sets, ex.name) });
+      list.push(e);
     }
   }
   IX = { names }; IX_FOR = S.days;
@@ -864,7 +885,8 @@ function fmtSet(s, unit) {
 const fmtTarget = (ex) => (ex && ex.reps ? `${ex.sets || 3} × ${ex.reps}${ex.unit === 'sec' ? ' s' : ''}${ex.restSec ? ` · rest ${ex.restSec} s` : ''}` : '');
 const moveOf = (name) => DEMO.find(name);
 function thumbOf(move, size) {
-  return move ? html`<span class="thumb${size === 'sm' ? ' sm' : ''}">${raw(DEMO.thumb(move))}</span>` : html`<span class="thumb none${size === 'sm' ? ' sm' : ''}">${icon('dumbbell')}</span>`;
+  // The drawing is filled in after the render pass (fillThumbs), so a re-render never parses or compares it again.
+  return move ? html`<span class="thumb${size === 'sm' ? ' sm' : ''}" data-thumb="${move.id}"></span>` : html`<span class="thumb none${size === 'sm' ? ' sm' : ''}">${icon('dumbbell')}</span>`;
 }
 const cardioMove = (c) => DEMO.forCardio(c && c.kind, c && c.notes);
 
@@ -1535,7 +1557,7 @@ function progOverview() {
 function calendarCard(t) {
   const ym = U.calMonth || t.slice(0, 7);
   const first = Object.keys(S.days).filter((d) => S.days[d] && S.days[d].workout).sort()[0];
-  const title = parseYmd(ym + '-01').toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
+  const title = fmtDate(ym + '-01', { month: 'long', year: 'numeric' });
   const cell = (d) => {
     if (d.slice(0, 7) !== ym) return html`<span class="cal-d out" aria-hidden="true"></span>`;
     const w = S.days[d] && S.days[d].workout;
@@ -2402,6 +2424,7 @@ function renderNow() {
   const tpl = document.createElement('template');
   tpl.innerHTML = booting ? loadingView() : fmtv(view());
   morphChildren(root, tpl.content);
+  fillThumbs(root);
   DEMO.mount(root);
   document.body.style.overflow = U.sheet ? 'hidden' : '';
   syncSheetFocus(root);
@@ -2419,6 +2442,13 @@ function renderNow() {
       const el = k && Array.from(root.querySelectorAll('[data-key]')).find((n) => n.getAttribute('data-key') === k);
       if (el) el.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
     });
+  }
+}
+// Draw the thumbnails that are new or changed. Those inside a closed list wait until it is opened.
+function fillThumbs(root) {
+  for (const el of root.querySelectorAll('[data-thumb]:empty')) {
+    if (el.closest('details:not([open])')) continue;
+    el.innerHTML = DEMO.thumb(DEMO.byId(el.getAttribute('data-thumb')));
   }
 }
 const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -2524,6 +2554,8 @@ document.addEventListener('pointerout', (e) => {
 document.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches('.chart[data-chart]')) hideChart(e.target); });
 document.addEventListener('focusin', (e) => { const t = e.target; if (t.matches && t.matches('.step-v input')) setTimeout(() => { try { t.setSelectionRange(0, 99); } catch (x) { t.select(); } }, 0); });
 // A filter chip that keyboard focus reaches while only partly in view is scrolled fully in, ring included.
+// A closed list draws its thumbnails when you open it.
+document.addEventListener('toggle', (e) => { if (e.target.open) fillThumbs(e.target); }, true);
 document.addEventListener('focusin', (e) => { const t = e.target; if (t.matches && t.matches('.chips > .chip:focus-visible')) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
 /* iPhone can leave the page panned up after the keyboard closes: the tab bar and the rest timer float in the middle
    of the screen and the title bar is out of sight. When no field has focus and the screen is still offset from where
