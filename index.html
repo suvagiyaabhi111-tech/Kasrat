@@ -270,8 +270,8 @@ a.row { color: inherit; text-decoration: none; }
 :is(.row, .plain.pick-main, details.plan-day summary):focus-visible { outline-offset: -3px; }
 .sheet:focus { outline: 0; }
 /* Compact controls keep their look; the tap area is never smaller than 44px. */
-:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn, button.tag) { position: relative; }
-:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn, button.tag)::after {
+:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn, button.tag, button.cal-d) { position: relative; }
+:is(.btn.sm, .btn-link, .chip, .seg button, .sync, .toast-btn, .rest .btn, button.tag, button.cal-d)::after {
   content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: max(100%, var(--hit)); height: max(100%, var(--hit));
 }
@@ -396,14 +396,6 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 .basics li:first-child { border-top: 0; }
 .basics b { display: block; font-weight: 500; }
 .basics span { font-size: 14px; color: var(--ink-2); }
-
-/* ---------- tiles ---------- */
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.tile { background: var(--surface); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; box-shadow: var(--elev-1); }
-.tile .lbl { font-size: 13px; color: var(--ink-2); }
-.tile .val { font-size: 28px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.tile .val small { font-size: 14px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
-.tile .sub { font-size: 12px; color: var(--ink-3); }
 
 /* ---------- goal tests ---------- */
 .goal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: baseline; }
@@ -580,7 +572,7 @@ details.plan-day[data-kind="gym"] .day-tag { color: var(--accent); }
 
 /* ---------- helpers ---------- */
 .tb-title { min-width: 0; }
-.mt4 { margin-top: 4px; } .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; } .mb8 { margin-bottom: 8px; } .px4 { padding-inline: 4px; }
+.ml8 { margin-left: 8px; } .mt4 { margin-top: 4px; } .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; } .mb8 { margin-bottom: 8px; } .px4 { padding-inline: 4px; }
 .struck { text-decoration: line-through; color: var(--ink-3); }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--axis); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: transparent; }
@@ -593,9 +585,35 @@ details.plan-day[data-kind="gym"] .day-tag { color: var(--accent); }
 a.inline { color: var(--accent); font-weight: 500; }
 .foot-note { font-size: 12px; color: var(--ink-3); margin-top: 16px; padding-inline: 4px; }
 
-@media (min-width: 560px) {
-  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
+/* ---------- progress: the week, sets by muscle, the month ---------- */
+.segs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.segs i { height: 8px; border-radius: 4px; background: var(--surface-2); }
+.segs i.on { background: var(--good); }
+.bars { display: flex; flex-direction: column; gap: 14px; }
+.bar-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 22px 26px; align-items: center; gap: 8px; font-size: 14px; }
+.bar-name { color: var(--ink-2); }
+.bar-row.focus .bar-name { color: var(--ink); font-weight: 600; }
+.bar-track { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.bar-track i { display: block; height: 100%; width: 100%; border-radius: 4px; background: var(--muscle); transform-origin: 0 50%; }
+.bar-n, .bar-d { text-align: right; }
+.bar-n { font-weight: 500; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-head b { font-size: 16px; font-weight: 600; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 4px; justify-items: center; }
+.cal-w { font-size: 12px; font-weight: 500; color: var(--ink-3); padding-bottom: 4px; }
+.cal-d { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: transparent; font: inherit; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+button.cal-d { cursor: pointer; }
+.cal-d.out { visibility: hidden; }
+.cal-d.future { color: var(--ink-3); }
+.cal-d.cardio { border-color: var(--haldi); color: var(--ink); }
+.cal-d.gym { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.cal-d.today { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.cal-d.gym.today { color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--surface); }
+.cal-key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.cal-key .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.cal-key .dot ~ .dot { margin-left: 12px; }
+.dot.gym { background: var(--accent); }
+.dot.cardio { border: 2px solid var(--haldi); }
 @media (max-width: 360px) {
   .screen-title { font-size: 32px; }
   .session h2 { font-size: 34px; }
@@ -613,6 +631,8 @@ a.inline { color: var(--accent); font-weight: 500; }
   .done-card.fresh .bests li:nth-child(2) { animation-delay: 0.08s; } .done-card.fresh .bests li:nth-child(3) { animation-delay: 0.16s; } .done-card.fresh .bests li:nth-child(n+4) { animation-delay: 0.24s; }
   .sheet { animation: slide 0.32s var(--ease); }
   .meter > span { transition: transform 0.4s var(--ease); }
+  .bar-track i { transition: transform 0.4s var(--ease); }
+  .pv { animation: body-in 0.2s var(--ease); }
   @keyframes body-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
   @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes row-in { from { background-color: var(--good-wash); } to { background-color: transparent; } }
@@ -3230,7 +3250,7 @@ const S = {
 };
 const U = {
   tab: 'today', date: today(), trainView: 'today', sheet: null,
-  tables: {}, toast: null, rest: null, exSel: '', confirm: null, cw: 0,
+  tables: {}, toast: null, rest: null, exSel: '', progView: 'overview', calMonth: '', bestsAll: false, histN: 12, confirm: null, cw: 0,
   movesG: 'all', movesQ: '', exQ: '', planPhase: null,
   exOpen: null, act: {}, editNote: null, hold: null, celebrate: null, scrollTo: null,
 };
@@ -3629,7 +3649,7 @@ function ix() {
       const k = normName(ex.name);
       let list = names.get(k);
       if (!list) names.set(k, list = []);
-      list.push({ date: d, sets, unit: exUnit(ex), feel: w.feel || '', top: topSet(sets, ex.name) });
+      list.push({ date: d, name: ex.name, sets, unit: exUnit(ex), feel: w.feel || '', top: topSet(sets, ex.name) });
     }
   }
   IX = { names }; IX_FOR = S.days;
@@ -4446,7 +4466,6 @@ function weekStats(mon) {
   }
   return { gym, sets, vol, cmin, planned };
 }
-const vsLast = (a, b, unit) => { const d = Math.round(a - b); return d === 0 ? 'Same as last week' : `${d > 0 ? '+' : '−'}${n0(Math.abs(d))}${unit || ''} vs last week`; };
 // Best logged set for each fitness test in the plan's goal.
 const GOAL_TESTS = [
   ['squat5RmKg', 'Squat, 5 reps', /back squat|^squat$/i, 'kg5'],
@@ -4489,43 +4508,143 @@ function goalTests() {
   if (!rows.length) return '';
   return html`<h2 class="sec-h"><span>Goal tests</span>${isYmd(g.date) ? html`<span class="meta-r">By ${fmtDate(g.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>` : ''}</h2><div class="group">${rows}</div>`;
 }
+/* ---------- weeks in a row, sets by muscle, the month ---------- */
+const hasGym = (date) => { const w = S.days[date] && S.days[date].workout; return !!(w && countSets(w).done); };
+// Weeks in a row with every planned gym day done. The week you are in never breaks the run; it counts once it is complete.
+function weekStreak(t) {
+  const hit = (mon) => { const a = weekStats(mon); return a.gym >= (a.planned || 3); };
+  const first = Object.keys(S.days).filter(hasGym).sort()[0];
+  if (!first) return 0;
+  const floor = mondayOf(first);
+  let mon = mondayOf(t);
+  let n = hit(mon) ? 1 : 0;
+  for (mon = addDays(mon, -7); mon >= floor && hit(mon); mon = addDays(mon, -7)) n++;
+  return n;
+}
+// Sets finished per muscle area in the week from `mon`, by the demo each lift maps to. Lifts you added yourself have no area.
+function weekMuscles(mon) {
+  const out = {};
+  for (let i = 0; i < 7; i++) {
+    const w = (S.days[addDays(mon, i)] || {}).workout;
+    for (const ex of (w && w.exercises) || []) {
+      const n = (ex.sets || []).filter((s) => s.done).length;
+      const m = n ? moveOf(ex.name) : null;
+      const a = m ? GUIDE.area(m) : '';
+      if (a && a !== 'Cardio') out[a] = (out[a] || 0) + n;
+    }
+  }
+  return out;
+}
+// Every date shown for a month (Monday first), with the few days of the next and last month that fill the rows.
+function calCells(ym) {
+  const end = addDays(mondayOf(`${ym}-${pad2(new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate())}`), 6);
+  const out = [];
+  for (let d = mondayOf(ym + '-01'); d <= end; d = addDays(d, 1)) out.push(d);
+  return out;
+}
 function viewProgress() {
+  const v = U.progView === 'strength' || U.progView === 'history' ? U.progView : 'overview';
+  const body = v === 'strength' ? progStrength() : v === 'history' ? progHistory() : progOverview();
+  return html`<main data-key="progress">
+  ${topbar('Progress', (S.plan && S.plan.title) || '')}
+  <div class="seg" role="group" aria-label="Progress view">${[['overview', 'Overview'], ['strength', 'Strength'], ['history', 'History']].map(([k, l]) => html`<button type="button" data-act="progView" data-v="${k}" aria-pressed="${v === k ? 'true' : 'false'}">${l}</button>`)}</div>
+  ${body}
+  </main>`;
+}
+function progOverview() {
   const t = today();
   const mon = mondayOf(t);
   const a = weekStats(mon);
-  const b = weekStats(addDays(mon, -7));
+  const target = a.planned || 3;
+  const streak = weekStreak(t);
+  const cur = weekMuscles(mon);
+  const prev = weekMuscles(addDays(mon, -7));
+  const focus = prefs().focus;
+  const areas = GUIDE.areas.filter((x) => x !== 'Cardio');
+  const order = areas.filter((x) => focus.includes(x)).concat(areas.filter((x) => !focus.includes(x)));
+  const max = Math.max(8, ...order.map((x) => cur[x] || 0));
+  const sub = [a.sets ? plural(a.sets, 'set') : '', a.vol ? `${n0(a.vol)} kg lifted` : '', a.cmin ? `${n0(a.cmin)} min cardio` : ''].filter(Boolean).join(' · ');
+  return html`<div class="pv" data-key="pv-overview">
+  <section class="group pad stack mt12 week-card" aria-label="This week">
+    <div class="spread"><div class="tb-title"><div class="ex-name">${a.gym} of ${target} gym days</div><div class="small muted">This week, Monday to Sunday</div></div>${streak ? html`<span class="tag good">${plural(streak, 'week')} in a row</span>` : ''}</div>
+    <div class="segs" role="img" aria-label="${a.gym} of ${target} gym days done this week">${Array.from({ length: target }, (_, i) => html`<i class="${i < a.gym ? 'on' : ''}"></i>`)}</div>
+    <p class="small muted">${sub || 'No sets logged yet this week.'}${streak ? '' : ` Finish all ${target} gym days in a week to start a streak.`}</p>
+  </section>
+  <h2 class="sec-h"><span>Sets by muscle</span><span class="meta-r">This week</span></h2>
+  ${order.some((x) => cur[x] || prev[x]) ? html`<div class="group pad bars">
+    ${order.map((x) => { const n = cur[x] || 0; const d = n - (prev[x] || 0); return html`<div class="bar-row${focus.includes(x) ? ' focus' : ''}" role="img" aria-label="${x}: ${plural(n, 'set')} this week, ${d === 0 ? 'same as last week' : `${Math.abs(d)} ${d > 0 ? 'more' : 'fewer'} than last week`}"><span class="bar-name">${x}</span><span class="bar-track"><i style="transform:scaleX(${(n / max).toFixed(3)})"></i></span><span class="bar-n num">${n}</span><span class="bar-d tiny faint num">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '–'}</span></div>`; })}
+    <p class="tiny faint">Bold names are the muscles you want to grow most. The small number is the change since last week.</p>
+  </div>` : html`<div class="group empty">Your sets for each muscle show here once you log a workout.</div>`}
+  ${calendarCard(t)}
+  </div>`;
+}
+function calendarCard(t) {
+  const ym = U.calMonth || t.slice(0, 7);
+  const first = Object.keys(S.days).filter((d) => S.days[d] && S.days[d].workout).sort()[0];
+  const title = parseYmd(ym + '-01').toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
+  const cell = (d) => {
+    if (d.slice(0, 7) !== ym) return html`<span class="cal-d out" aria-hidden="true"></span>`;
+    const w = S.days[d] && S.days[d].workout;
+    const gym = hasGym(d);
+    const other = !gym && !!w && (w.cardio || []).some((c) => c.done);
+    const cls = `cal-d${gym ? ' gym' : other ? ' cardio' : ''}${d === t ? ' today' : ''}${d > t ? ' future' : ''}`;
+    return gym || other
+      ? html`<button type="button" class="${cls}" data-act="jumpDay" data-date="${d}" aria-label="${fmtDate(d)}: ${w.title || (gym ? 'Gym day' : 'Walk or cardio')}">${+d.slice(8)}</button>`
+      : html`<span class="${cls}" aria-hidden="true">${+d.slice(8)}</span>`;
+  };
+  return html`<h2 class="sec-h"><span>Your gym days</span></h2>
+  <div class="group pad stack cal">
+    <div class="cal-head"><button type="button" class="icon-btn" data-act="calShift" data-n="-1" aria-label="Earlier month"${attr(!first || ym <= first.slice(0, 7), 'disabled')}>${icon('left')}</button><b>${title}</b><button type="button" class="icon-btn" data-act="calShift" data-n="1" aria-label="Later month"${attr(ym >= t.slice(0, 7), 'disabled')}>${icon('right')}</button></div>
+    <div class="cal-grid" role="group" aria-label="${title}: the days you trained">${DOW_ORDER.map((k) => html`<span class="cal-w" aria-hidden="true">${DOW_SHORT[k].slice(0, 1)}</span>`)}${calCells(ym).map(cell)}</div>
+    <p class="cal-key tiny faint"><i class="dot gym"></i>Gym day<i class="dot cardio"></i>Walk or cardio</p>
+  </div>`;
+}
+// The best set for each lift (heaviest weight, or most reps with no weight), and the first day it was reached.
+function personalBests() {
+  const t = today();
+  const better = (a, b, name) => beats(a, b, name) || (!lowerWins(name) && a.kg > 0 && !(b.kg > 0));
+  const rows = [];
+  for (const list of ix().names.values()) {
+    const name = list[list.length - 1].name;
+    let best = null;
+    for (const e of list) if (e.top && (!best || better(e.top, best.top, name))) best = e;
+    if (best) rows.push({ name, top: best.top, unit: best.unit, date: best.date, fresh: best !== list[0] && best.date >= addDays(t, -14) });
+  }
+  return rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.name.localeCompare(b.name)));
+}
+function progStrength() {
+  const names = exerciseNames();
+  const sel = names.find((n) => n === U.exSel) || names[0];
+  const bests = personalBests();
+  const shown = U.bestsAll ? bests : bests.slice(0, 6);
+  return html`<div class="pv" data-key="pv-strength">
+  ${names.length ? html`<div class="chart-card mt12"><label class="field"><span>Exercise</span><select id="ex-sel" data-change="exSel">${names.map((n) => html`<option value="${n}"${attr(n === sel, 'selected')}>${n}</option>`)}</select></label>${strengthChart(sel)}</div>`
+    : html`<div class="group empty mt12">Log a few sessions and the trend for each lift shows here.</div>`}
+  ${bests.length ? html`<h2 class="sec-h"><span>Best sets</span><span class="meta-r">Your top set for each lift</span></h2>
+  <div class="group">${shown.map((b) => html`<div class="row" data-key="pb-${normName(b.name)}"><span class="grow"><span class="title">${b.name}</span><span class="meta">${fmtDate(b.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span></span><span class="right num"><b>${fmtBest(b.top, b.unit)}</b>${b.fresh ? html`<span class="tag good ml8">New</span>` : ''}</span></div>`)}
+  ${bests.length > 6 ? html`<button type="button" class="row" data-act="bestsAll"><span class="grow">${U.bestsAll ? 'Show fewer' : `Show all ${bests.length}`}</span>${icon(U.bestsAll ? 'up' : 'down')}</button>` : ''}</div>` : ''}
+  ${goalTests()}
+  </div>`;
+}
+function progHistory() {
   const list = Object.values(S.days)
     .filter((d) => d && d.workout && (d.workout.finished || countSets(d.workout).done || (d.workout.cardio || []).some((c) => c.done)))
     .sort((x, y) => (x.date < y.date ? 1 : -1));
-  const names = exerciseNames();
-  const sel = names.find((n) => n === U.exSel) || names[0];
-  return html`<main data-key="progress">
-  ${topbar('Progress', (S.plan && S.plan.title) || '')}
-  <h2 class="sec-h"><span>This week</span><span class="meta-r">Monday to Sunday</span></h2>
-  <div class="tiles">
-    ${tile('Gym sessions', a.planned ? html`${a.gym}<small>of ${a.planned}</small>` : a.gym, vsLast(a.gym, b.gym))}
-    ${tile('Sets done', n0(a.sets), vsLast(a.sets, b.sets))}
-    ${tile('Lifted', html`${n0(a.vol)}<small>kg</small>`, vsLast(a.vol, b.vol, ' kg'))}
-    ${tile('Cardio', html`${n0(a.cmin)}<small>min</small>`, vsLast(a.cmin, b.cmin, ' min'))}
-  </div>
-  <h2 class="sec-h"><span>Strength</span></h2>
-  ${names.length ? html`<div class="chart-card"><label class="field"><span>Exercise</span><select id="ex-sel" data-change="exSel">${names.map((n) => html`<option value="${n}"${attr(n === sel, 'selected')}>${n}</option>`)}</select></label>${strengthChart(sel)}</div>`
-    : html`<div class="group empty">Log a few sessions and the trend for each lift shows here.</div>`}
-  ${goalTests()}
-  <h2 class="sec-h"><span>Sessions</span>${list.length ? html`<span class="meta-r">${list.length} logged</span>` : ''}</h2>
-  ${list.length ? html`<div class="stack">${list.slice(0, 80).map(historyItem)}</div>` : html`<div class="group empty">No sessions logged yet.</div>`}
-  </main>`;
-}
-function tile(lbl, val, sub) {
-  return html`<div class="tile"><span class="lbl">${lbl}</span><span class="val">${val}</span>${sub ? html`<span class="sub">${sub}</span>` : ''}</div>`;
+  const n = U.histN || 12;
+  return html`<div class="pv" data-key="pv-history">
+  ${list.length ? html`<h2 class="sec-h"><span>Sessions</span><span class="meta-r">${list.length} logged</span></h2><div class="stack">${list.slice(0, n).map(historyItem)}</div>
+  ${list.length > n ? html`<button type="button" class="btn block mt12" data-act="moreHist">Show ${Math.min(12, list.length - n)} more</button>` : ''}` : html`<div class="group empty mt12">No sessions logged yet.</div>`}
+  </div>`;
 }
 function historyItem(d) {
   const w = d.workout;
   const cs = countSets(w);
   const mins = durationMin(w);
+  const bests = workoutBests(d.date, w);
+  const nb = new Set(bests.map((b) => normName(b.name)));
   const meta = [cs.done ? plural(cs.done, 'set') : '', cs.vol ? `${n0(cs.vol)} kg` : '', mins ? `${mins} min` : ''].filter(Boolean).join(' · ');
-  return html`<details class="plan-day" data-key="h-${d.date}"><summary><span class="day-tag num">${fmtShort(d.date)}</span><span class="grow"><b>${w.title || 'Workout'}</b>${meta ? html`<span class="small muted"> · ${meta}</span>` : ''}</span>${icon('down')}</summary>
-  <div class="body">${(w.exercises || []).filter((ex) => (ex.sets || []).some((s) => s.done)).map((ex) => html`<div>${ex.name}: ${ex.sets.filter((s) => s.done).map((s) => fmtSet(s, exUnit(ex))).join(', ')}</div>`)}
+  return html`<details class="plan-day" data-key="h-${d.date}"><summary><span class="day-tag num">${fmtShort(d.date)}</span><span class="grow"><b>${w.title || 'Workout'}</b>${meta ? html`<span class="small muted"> · ${meta}</span>` : ''}${bests.length ? html` <span class="tag good">${plural(bests.length, 'new best')}</span>` : ''}</span>${icon('down')}</summary>
+  <div class="body">${(w.exercises || []).filter((ex) => (ex.sets || []).some((s) => s.done)).map((ex) => html`<div>${ex.name}: ${ex.sets.filter((s) => s.done).map((s) => fmtSet(s, exUnit(ex))).join(', ')}${nb.has(normName(ex.name)) ? html` <span class="tag good">New best</span>` : ''}</div>`)}
   ${(w.cardio || []).filter((c) => c.done).map((c) => html`<div>${CARDIO_NAME[c.kind] || 'Cardio'}: ${[c.minutes ? c.minutes + ' min' : '', c.km ? c.km + ' km' : ''].filter(Boolean).join(', ')}</div>`)}
   ${w.feel ? html`<div>Felt: ${(FEELS.find((f) => f[0] === w.feel) || [0, w.feel])[1].toLowerCase()}</div>` : ''}${w.rpe ? html`<div>Effort ${w.rpe}/10</div>` : ''}${w.notes ? html`<div>${w.notes}</div>` : ''}
   <div><button type="button" class="btn sm" data-act="jumpDay" data-date="${d.date}">Open this session</button></div></div></details>`;
@@ -4989,6 +5108,15 @@ const ACT = {
     saveProfile({ checklists: all });
   },
   trainView: (el) => { U.trainView = el.dataset.v; U.confirm = null; saveUi(); render(); },
+  progView: (el) => { U.progView = el.dataset.v; render(); },
+  calShift: (el) => {
+    const [y, m] = (U.calMonth || today().slice(0, 7)).split('-').map(Number);
+    const d = new Date(y, m - 1 + (+el.dataset.n || 0), 1);
+    U.calMonth = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+    render();
+  },
+  bestsAll: () => { U.bestsAll = !U.bestsAll; render(); },
+  moreHist: () => { U.histN = (U.histN || 12) + 12; render(); },
   finishSession: () => {
     const date = U.date;
     editWorkout((w) => { w.finished = new Date().toISOString(); });
