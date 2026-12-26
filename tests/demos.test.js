@@ -16,6 +16,7 @@ const cases = {
 };
 for (const [name, id] of Object.entries(cases)) assert.strictEqual((DEMO.find(name) || {}).id, id, name);
 assert.strictEqual(DEMO.forCardio('swim'), null);
+assert.strictEqual(DEMO.forCardio('studio'), null);
 // The built-in plan is public: no body measurements or diet targets, and every exercise and swap has a demo.
 const plan = require('../src/plan.json');
 for (const k of ['startWeightKg', 'weightKg', 'heightCm', 'age']) assert(!(k in plan.goal), 'personal field in public plan: ' + k);
@@ -31,6 +32,8 @@ for (const m of DEMO._all()) {
 for (const m of DEMO.list()) assert.strictEqual(DEMO.find(m.name).id, m.id, 'name round trip: ' + m.name);
 for (const id of Object.keys(YT)) { assert(DEMO.byId(id), 'video for unknown move ' + id); assert(/^[A-Za-z0-9_-]{11}$/.test(YT[id][0]), 'video id shape: ' + id); }
 for (const p of GUIDE.presets) for (const id of p.ids) assert(DEMO.byId(id), 'preset move ' + id);
+// Every class in the Studio list says how long it is, when to do it, what it is for and how to start it.
+for (const c of GUIDE.studio) { for (const k of ['id', 'name', 'length', 'when', 'why', 'how']) assert(c[k], `studio class ${c.id || c.name}: ${k}`); assert(c.min > 0, 'minutes for ' + c.id); }
 // "Make it yours" tables only point at real demos.
 const { BONUS, EASY } = GUIDE._data;
 for (const ids of Object.values(BONUS)) for (const id of ids) assert(DEMO.byId(id), 'bonus move ' + id);

@@ -5,6 +5,7 @@ A workout log for the phone. There are no fixed gym days: Today shows the next s
 Open **https://suvagiyaabhi111-tech.github.io/Kasrat/** in Safari on the iPhone, then Share › Add to Home Screen.
 
 - **Make it yours** (Plan tab, or You tab): session length, the areas you want to grow, anything to go easy on, and cardio. The plan reshapes itself. Your choices are saved only on your phone (or in your synced log), never in this repo.
+- **The Studio** (Plan tab): an optional list of short reformer Pilates classes, kept apart from the gym sessions. A class never counts as a gym day or as cardio minutes.
 - Works offline once it has been opened, so it works in a gym with no signal.
 - It comes with the training plan from `src/plan.json`. A newer plan there, or a newer plan file imported in You, replaces the old one; logged sessions stay.
 - Sessions are saved on the phone only. Use You › Download a full backup now and then.
@@ -15,7 +16,7 @@ Open **https://suvagiyaabhi111-tech.github.io/Kasrat/** in Safari on the iPhone,
 Edit the files in `src/`, then run `python3 build.py` to rebuild `index.html`, bump `CACHE` in `sw.js`, and run `node tests/demos.test.js`.
 
 - `src/moves.js`: the exercise demos (the animated person, machines, how-to text).
-- `src/guide.js`: form help for each exercise: common mistakes, YouTube videos, ready-made workouts and the gym basics.
+- `src/guide.js`: form help for each exercise: common mistakes, YouTube videos, ready-made workouts, the gym basics and the Studio list.
 - `src/app.js`: the app.
 - `src/style.css`: the look.
 

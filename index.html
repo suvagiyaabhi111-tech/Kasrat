@@ -2733,7 +2733,7 @@ const DEMO = (() => {
   BY_ID['goblet-box'] = BOX_GOBLET;
   const CARDIO_MOVE = { walk: 'walk', incline: 'incline-walk', bike: 'bike', elliptical: 'elliptical', row: 'rower', stairs: 'stairs', run: 'run' };
   function forCardio(kind, notes) {
-    if (kind === 'swim') return null;
+    if (kind === 'swim' || kind === 'studio') return null;
     if (CARDIO_MOVE[kind]) return BY_ID[CARDIO_MOVE[kind]];
     const n = String(notes || '');
     const m = n && MOVES.find((x) => x.g === 'Cardio' && x.re.test(n));
@@ -3052,6 +3052,15 @@ const GUIDE = (() => {
     ['Pain', 'Muscle burn and tiredness are normal. Sharp or joint pain is not: stop, lower the weight or skip that exercise, and ask staff. See a doctor if it continues.'],
   ];
 
+  // The Studio: short on-demand reformer classes, picked for losing weight. An optional list of its own, on top of the plan:
+  // nothing here changes a gym session or a walk. `min` is what gets logged; you can change it.
+  const STUDIO = [
+    { id: 'beginner', name: 'Beginner class', length: '10-20 min', min: 15, when: 'Your first 2 or 3 visits', why: 'Learning the reformer: the springs, the straps and the foot bar.', how: 'Pick a beginner class on the Pilates kiosk. Short and slow is right.' },
+    { id: 'athletic', name: 'Athletic conditioning', length: 'About 20 min', min: 20, when: 'On a day you don’t lift', top: true, why: 'Weight loss. It works the whole body, so it should burn the most of these four.', how: 'Pick athletic conditioning on the Pilates kiosk. Stay at beginner level until 20 minutes feels easy.' },
+    { id: 'core', name: 'Core burn', length: '10-15 min', min: 15, when: 'After Upper A or B', why: 'A stronger stomach and lower back. It won’t burn belly fat by itself: your food and walks do that.', how: 'Pick core burn on the Pilates kiosk, at beginner level first.' },
+    { id: 'cooldown', name: 'After-exercise cooldown', length: 'About 10 min', min: 10, when: 'After Lower A or B', why: 'Loosening up after leg day. It isn’t for burning calories.', how: 'Pick the after-exercise cooldown on the Pilates kiosk. Nothing in it should feel hard.' },
+  ];
+
   // "Make it yours": extra exercises for the areas you want to grow (machines first), and gentler swaps for sore spots.
   // A swap takes the first option that is not already in that session. Not medical advice: the app says so where you set it.
   const BONUS = {
@@ -3094,7 +3103,7 @@ const GUIDE = (() => {
   // Machines first, then dumbbells, then anything that needs a staff member to watch.
   const rank = (m) => (ASK_STAFF.has(m.id) ? 2 : TYPE[m.id] === 'dumbbell' ? 1 : 0);
   return {
-    of, rank, search, presets: PRESETS, basics: BASICS, areas: Object.keys(AREA),
+    of, rank, search, presets: PRESETS, basics: BASICS, studio: STUDIO, areas: Object.keys(AREA),
     bonus: (a) => BONUS[a] || [], avoid: (kinds) => new Set(kinds.flatMap((k) => Object.keys(EASY[k] || {}))), easy: (kind, id) => (EASY[kind] && EASY[kind][id]) || null, easyKinds: EASY_KINDS,
     area: (m) => AREA_OF[m.id] || m.g,
     _data: { AREA_OF, TYPE, MISTAKES, YT, PRESETS, BONUS, EASY },
@@ -3104,9 +3113,17 @@ const GUIDE = (() => {
 'use strict';
 /* ================= reference data ================= */
 const TIMED = /plank|hold|carry|hang\b/i;
-const CARDIO_KINDS = [['walk', 'Outdoor walk'], ['incline', 'Incline treadmill walk'], ['run', 'Run / walk-jog'], ['bike', 'Bike'], ['elliptical', 'Cross trainer'], ['row', 'Rowing machine'], ['stairs', 'Stair climber'], ['swim', 'Swim']];
+const CARDIO_KINDS = [['walk', 'Outdoor walk'], ['incline', 'Incline treadmill walk'], ['run', 'Run / walk-jog'], ['bike', 'Bike'], ['elliptical', 'Cross trainer'], ['row', 'Rowing machine'], ['stairs', 'Stair climber'], ['swim', 'Swim'], ['studio', 'Studio class']];
 const CARDIO_NAME = Object.fromEntries(CARDIO_KINDS);
 CARDIO_NAME.cardio = 'Cardio';
+// A session keeps its Studio classes in the same list as its cardio; on screen the two are named, counted and shown apart.
+const isStudio = (c) => c.kind === 'studio';
+const cardioName = (c) => (isStudio(c) && c.name ? `Studio ${c.name.toLowerCase()}` : CARDIO_NAME[c.kind] || 'Cardio');
+const splitCardio = (w) => { const all = (w && w.cardio) || []; return [all.filter((c) => !isStudio(c)), all.filter(isStudio)]; };
+function doneBlocks(w) {
+  const [c, s] = splitCardio(w).map((l) => l.filter((x) => x.done).length);
+  return [c ? plural(c, 'cardio block') : '', s ? plural(s, 'Studio class', 'Studio classes') : ''].filter(Boolean).join(' · ');
+}
 const KIND_LABEL = { gym: 'Gym', walk: 'Walk', cardio: 'Cardio', mobility: 'Mobility', rest: 'Rest' };
 const PAGES_URL = 'https://suvagiyaabhi111-tech.github.io/Kasrat/';
 
@@ -3793,7 +3810,7 @@ function countSets(w) {
   }
   return { done, all, vol };
 }
-const cardioMin = (w) => ((w && w.cardio) || []).filter((c) => c.done).reduce((a, c) => a + (num(c.minutes) || 0), 0);
+const doneMin = (list) => list.filter((c) => c.done).reduce((a, c) => a + (num(c.minutes) || 0), 0);
 // Deload and taper weeks both halve the sets; only a deload also takes about 10% off the weight.
 function setCount(sets, deload) {
   const n = clamp(parseInt(sets, 10) || 3, 1, 10);
@@ -3937,7 +3954,7 @@ function buildCsv() {
     for (const ex of w.exercises || []) (ex.sets || []).forEach((s, j) => {
       if (s.done) rows.push([d, w.title, ex.name, j + 1, s.kg, s.reps, '', '', w.rpe || '', '']);
     });
-    for (const c of w.cardio || []) if (c.done) rows.push([d, w.title, CARDIO_NAME[c.kind] || 'Cardio', '', '', '', c.minutes, c.km, w.rpe || '', '']);
+    for (const c of w.cardio || []) if (c.done) rows.push([d, w.title, cardioName(c), '', '', '', c.minutes, c.km, w.rpe || '', '']);
     if (w.notes) rows.push([d, w.title, '', '', '', '', '', '', w.rpe || '', w.notes]);
   }
   return [head.join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\n');
@@ -4128,19 +4145,18 @@ function sessionCard(date, pd, w, compact) {
     }
   } else {
     const cs = countSets(w);
-    const cardioDone = (w.cardio || []).filter((c) => c.done).length;
     if (!finished) {
       status = cs.all ? `In progress · ${cs.done} of ${cs.all} sets done` : 'In progress';
       actions = html`<button type="button" class="btn primary" data-act="goTrain" data-date="${date}">Continue</button>`;
     } else {
       const mins = durationMin(w);
-      status = [cs.done ? plural(cs.done, 'set') : '', cardioDone ? plural(cardioDone, 'cardio block') : '', mins ? `${mins} min` : ''].filter(Boolean).join(' · ');
+      status = [cs.done ? plural(cs.done, 'set') : '', doneBlocks(w), mins ? `${mins} min` : ''].filter(Boolean).join(' · ');
       actions = html`<button type="button" class="btn" data-act="goTrain" data-date="${date}">View session</button>`;
       const nx = suggestedDay(date);
       if (nx && nx.title && (nx.exercises || []).length) nextTime = `Next time: ${nx.title}`;
     }
   }
-  const focus = kind === 'rest' ? '' : focusOf(w && (w.exercises || []).length ? w.exercises : pd && pd.exercises);
+  const focus = kind === 'rest' ? '' : focusOf(w ? w.exercises : pd && pd.exercises);
   const list = !w && pd && kind !== 'rest' ? planRows(pd, date) : '';
   return html`<div class="session">
     <h2>${title}</h2>
@@ -4200,17 +4216,19 @@ function trainSession() {
     ${w.warmup && !cs.done ? html`<p class="small muted">Warm-up: ${w.warmup}</p>` : ''}
   </div>`}
   ${exs.length ? html`<div class="stack mt12">${exs.map((ex, i) => exCard(ex, i, d, open))}</div>` : ''}
-  ${(w.cardio || []).length ? html`<h2 class="sec-h"><span>Cardio</span></h2><div class="stack">${w.cardio.map((c, k) => cardioCard(c, k, d, open))}</div>` : ''}
-  <div class="row-flex mt12"><button type="button" class="btn soft" data-act="openExPick" data-mode="add">${icon('plus')}Exercise</button><button type="button" class="btn soft" data-act="addCardio">${icon('plus')}Cardio</button></div>
+  ${[['Cardio', false], ['The Studio', true]].map(([h, st]) => ((w.cardio || []).some((c) => isStudio(c) === st) ? html`<h2 class="sec-h"><span>${h}</span></h2><div class="stack">${w.cardio.map((c, k) => (isStudio(c) === st ? cardioCard(c, k, d, open) : ''))}</div>` : ''))}
+  <div class="row-flex mt12">${exs.length ? '' : html`<button type="button" class="btn soft" data-act="openPick" data-date="${d}">${icon('plus')}Gym session</button>`}<button type="button" class="btn soft" data-act="openExPick" data-mode="add">${icon('plus')}Exercise</button><button type="button" class="btn soft" data-act="addCardio">${icon('plus')}Cardio</button><button type="button" class="btn soft" data-act="openStudio" data-date="${d}">${icon('plus')}Studio</button></div>
   <div class="mt16">${U.confirm === 'delSession'
     ? html`<div class="note bad">${icon('alert')}<div class="grow stack"><span>Delete this session and all its sets?</span><div class="row-flex"><button type="button" class="btn danger sm" data-act="deleteSession">Delete</button><button type="button" class="btn sm" data-act="cancelConfirm">Keep it</button></div></div></div>`
     : html`<button type="button" class="btn-link danger-link" data-act="askConfirm" data-what="delSession">Delete session</button>`}</div>`;
 }
 function sessionLine(w, cs) {
-  const cd = (w.cardio || []).filter((c) => c.done).length;
-  const cn = (w.cardio || []).length;
-  if (!cs.all) return cn ? `${cd} of ${plural(cn, 'cardio block')} done` : 'Add an exercise or some cardio';
-  return `${cs.done} of ${cs.all} sets done${cn ? ` · ${cd} of ${cn} cardio` : ''}`;
+  const [cardio, studio] = splitCardio(w);
+  const of = (list, what) => `${list.filter((c) => c.done).length} of ${what}`;
+  const out = [cs.all ? `${cs.done} of ${cs.all} sets done` : ''];
+  if (cardio.length) out.push(cs.all ? of(cardio, `${cardio.length} cardio`) : `${of(cardio, plural(cardio.length, 'cardio block'))} done`);
+  if (studio.length) out.push(of(studio, plural(studio.length, 'Studio class', 'Studio classes')) + (cs.all ? '' : ' done'));
+  return out.filter(Boolean).join(' · ') || 'Add an exercise or some cardio';
 }
 const FEELS = [['easy', 'Easy'], ['good', 'Good'], ['hard', 'Too hard']];
 const FEEL_HINT = { easy: 'Next time the app suggests a little more weight where you finished every set.', good: 'Good. Keep going the same way.', hard: 'Next time the app keeps the weight, or suggests less if reps fell short.' };
@@ -4223,8 +4241,7 @@ function fmtBest(t, unit) {
 function finishCard(w, date, cs) {
   const bests = workoutBests(date, w);
   const mins = durationMin(w);
-  const cd = (w.cardio || []).filter((c) => c.done);
-  const line = [cs.done ? plural(cs.done, 'set') : '', cs.vol ? `${n0(cs.vol)} kg lifted` : '', mins ? `${mins} min` : '', cd.length ? plural(cd.length, 'cardio block') : ''].filter(Boolean).join(' · ');
+  const line = [cs.done ? plural(cs.done, 'set') : '', cs.vol ? `${n0(cs.vol)} kg lifted` : '', mins ? `${mins} min` : '', doneBlocks(w)].filter(Boolean).join(' · ');
   return html`<section class="session done-card${U.celebrate === date ? ' fresh' : ''}" data-key="done" aria-labelledby="done-h">
     <h2 id="done-h"><span class="done-mark">${icon('check')}</span>Workout done</h2>
     <p class="meta">${w.title || 'Workout'}${line ? ` · ${line}` : ''}</p>
@@ -4332,20 +4349,20 @@ function cardioCard(c, k, date, open) {
   const key = 'c' + k;
   const isOpen = open === key;
   const pd = planDay(date);
-  const block = cardioBlockFor(date, pd && pd.cardio);
+  const block = isStudio(c) ? null : cardioBlockFor(date, pd && pd.cardio);
   const m = cardioMove(c);
   const sum = [c.minutes ? `${c.minutes} min` : '', c.km ? `${c.km} km` : ''].filter(Boolean).join(' · ');
   return html`<div class="ex${isOpen ? ' is-open' : ''}${c.done ? ' is-done' : ''}" data-key="${key}">
-    <div class="ex-head">${m ? html`<button type="button" class="thumb-btn" data-act="openDemo" data-id="${m.id}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}" aria-label="How to: ${m.name}">${thumbOf(m, 'sm')}<span class="play-dot">${icon('play')}</span></button>` : thumbOf(null, 'sm')}
+    <div class="ex-head">${m ? html`<button type="button" class="thumb-btn" data-act="openDemo" data-id="${m.id}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}" aria-label="How to: ${m.name}">${thumbOf(m, 'sm')}<span class="play-dot">${icon('play')}</span></button>` : isStudio(c) ? studioThumb() : thumbOf(null, 'sm')}
       <button type="button" class="ex-toggle" data-act="exOpen" data-key="${key}" aria-expanded="${isOpen ? 'true' : 'false'}">
-        <span class="tb-title"><span class="ex-name">${CARDIO_NAME[c.kind] || 'Cardio'}</span><span class="ex-target">${sum || c.notes || 'Tap to add minutes'}</span></span>${icon('down')}</button>
-      <button type="button" class="check" data-act="toggleCardio" data-k="${k}" aria-pressed="${c.done ? 'true' : 'false'}" aria-label="Cardio done">${icon('check')}</button></div>
+        <span class="tb-title"><span class="ex-name">${(isStudio(c) && c.name) || cardioName(c)}</span><span class="ex-target">${sum || c.notes || 'Tap to add minutes'}</span></span>${icon('down')}</button>
+      <button type="button" class="check" data-act="toggleCardio" data-k="${k}" aria-pressed="${c.done ? 'true' : 'false'}" aria-label="${cardioName(c)} done">${icon('check')}</button></div>
     ${isOpen ? html`<div class="ex-body">
       ${c.notes ? html`<div class="ex-notes">${c.notes}</div>` : ''}${block ? html`<div class="ex-notes">This block: ${block}</div>` : ''}
       <label class="field"><span>Type</span><select id="ck-${k}" data-change="cardioField" data-k="${k}" data-f="kind">${Object.entries(CARDIO_NAME).map(([v, l]) => html`<option value="${v}"${attr(v === c.kind, 'selected')}>${l}</option>`)}</select></label>
       <div class="grid2">
         <label class="field"><span>Minutes</span><input id="cm-${k}" type="text" inputmode="numeric" value="${c.minutes ?? ''}" data-change="cardioField" data-k="${k}" data-f="minutes"></label>
-        <label class="field"><span>Distance, km</span><input id="cd-${k}" type="text" inputmode="decimal" value="${c.km ?? ''}" data-change="cardioField" data-k="${k}" data-f="km"></label>
+        ${isStudio(c) ? '' : html`<label class="field"><span>Distance, km</span><input id="cd-${k}" type="text" inputmode="decimal" value="${c.km ?? ''}" data-change="cardioField" data-k="${k}" data-f="km"></label>`}
       </div>
       <div class="ex-foot"><span></span><button type="button" class="btn-link" data-act="removeCardio" data-k="${k}">Remove</button></div></div>` : ''}
   </div>`;
@@ -4374,9 +4391,17 @@ function trainPlan() {
     ${others.map((d, i) => { const c = d.cardio; const cm = cardioMove(c); return html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}" data-key="oth-${sel.name}-${i}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${d.title}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${c.notes || ''}</span></span>${cm ? icon('right') : ''}</button>`; })}
     ${rests ? html`<div class="row">${icon('moon')}<span class="grow"><span class="title">${plural(rests, 'rest day')}</span><span class="meta">Muscles grow while you rest</span></span></div>` : ''}
   </div>` : ''}
+  <h2 class="sec-h"><span>The Studio</span><span class="meta-r">Optional, 1 or 2 a week</span></h2>
+  ${studioList(t)}
   ${(S.plan && S.plan.notes) || dl.length ? html`<details class="plan-day mt12" data-key="plan-more"><summary><span class="grow"><b>How to progress</b>${dl.length ? html`<span class="small muted"> · and lighter weeks</span>` : ''}</span>${icon('down')}</summary>
   <div class="body">${S.plan && S.plan.notes ? html`<div>${S.plan.notes}</div>` : ''}
   ${dl.length ? html`<div><b>Lighter weeks</b></div>${dl.map((x, i) => html`<div class="spread" data-key="dl-${i}"><span>${x.kind === 'taper' ? 'Taper' : 'Deload'}${x.week ? ` · week ${x.week}` : ''}</span><span class="small muted num">${isYmd(x.start) ? fmtShort(x.start) : ''} to ${isYmd(x.end) ? fmtShort(x.end) : ''}</span></div>`)}` : ''}</div></details>` : ''}`;
+}
+/* ---------- the Studio: a list of its own, apart from the gym sessions ---------- */
+const studioThumb = () => html`<span class="thumb sm none">${icon('stretch')}</span>`;
+function studioList(date) {
+  return html`<div class="group">${GUIDE.studio.map((c) => html`<button type="button" class="row" data-act="openClass" data-id="${c.id}" data-date="${date}" data-key="st-${c.id}">${studioThumb()}<span class="grow"><span class="title">${c.name}${c.top ? html` <span class="tag good">Top pick</span>` : ''}</span><span class="meta">${c.length} · ${c.when}</span></span>${icon('right')}</button>`)}</div>
+  <p class="small muted mt8 px4">These are extra. Keep your walks: in the same time, a brisk walk usually burns more. In a lighter week, stay with the beginner class or the cooldown.</p>`;
 }
 function planSessionDetails(d, ph, i) {
   const exs = d.exercises || [];
@@ -4539,15 +4564,16 @@ function exerciseNames() {
 }
 function weekStats(mon) {
   const days = DOW_ORDER.map((_, i) => addDays(mon, i));
-  let gym = 0; let sets = 0; let vol = 0; let cmin = 0; const planned = gymCycle(activePhase(mon)).length;
+  let gym = 0; let sets = 0; let vol = 0; let cmin = 0; let smin = 0; const planned = gymCycle(activePhase(mon)).length;
   for (const d of days) {
     const w = S.days[d] && S.days[d].workout;
     if (!w) continue;
     const cs = countSets(w);
     if (cs.done) gym++;
-    sets += cs.done; vol += cs.vol; cmin += cardioMin(w);
+    const [cardio, studio] = splitCardio(w).map(doneMin);
+    sets += cs.done; vol += cs.vol; cmin += cardio; smin += studio;
   }
-  return { gym, sets, vol, cmin, planned };
+  return { gym, sets, vol, cmin, smin, planned };
 }
 // Best logged set for each fitness test in the plan's goal.
 const GOAL_TESTS = [
@@ -4654,7 +4680,7 @@ function progOverview() {
   const areas = GUIDE.areas.filter((x) => x !== 'Cardio');
   const order = areas.filter((x) => focus.includes(x)).concat(areas.filter((x) => !focus.includes(x)));
   const max = Math.max(8, ...order.map((x) => cur[x] || 0));
-  const sub = [a.sets ? plural(a.sets, 'set') : '', a.vol ? `${n0(a.vol)} kg lifted` : '', a.cmin ? `${n0(a.cmin)} min cardio` : ''].filter(Boolean).join(' · ');
+  const sub = [a.sets ? plural(a.sets, 'set') : '', a.vol ? `${n0(a.vol)} kg lifted` : '', a.cmin ? `${n0(a.cmin)} min cardio` : '', a.smin ? `${n0(a.smin)} min Studio` : ''].filter(Boolean).join(' · ');
   return html`<div class="pv" data-key="pv-overview">
   <section class="group pad stack mt12 week-card" aria-label="This week">
     <div class="spread"><div class="tb-title"><div class="ex-name">${a.gym} of ${target} gym days</div><div class="small muted">This week, Monday to Sunday</div></div>${streak ? html`<span class="tag good">${plural(streak, 'week')} in a row</span>` : ''}</div>
@@ -4736,7 +4762,7 @@ function historyItem(d) {
   const meta = [cs.done ? plural(cs.done, 'set') : '', cs.vol ? `${n0(cs.vol)} kg` : '', mins ? `${mins} min` : ''].filter(Boolean).join(' · ');
   return html`<details class="plan-day" data-key="h-${d.date}"><summary><span class="day-tag num">${fmtShort(d.date)}</span><span class="grow"><b>${w.title || 'Workout'}</b>${meta ? html`<span class="small muted"> · ${meta}</span>` : ''}${bests.length ? html` <span class="tag good">${plural(bests.length, 'new best')}</span>` : ''}</span>${icon('down')}</summary>
   <div class="body">${(w.exercises || []).filter((ex) => (ex.sets || []).some((s) => s.done)).map((ex) => html`<div>${ex.name}: ${ex.sets.filter((s) => s.done).map((s) => fmtSet(s, exUnit(ex))).join(', ')}${nb.has(normName(ex.name)) ? html` <span class="tag good">New best</span>` : ''}</div>`)}
-  ${(w.cardio || []).filter((c) => c.done).map((c) => html`<div>${CARDIO_NAME[c.kind] || 'Cardio'}: ${[c.minutes ? c.minutes + ' min' : '', c.km ? c.km + ' km' : ''].filter(Boolean).join(', ')}</div>`)}
+  ${(w.cardio || []).filter((c) => c.done).map((c) => html`<div>${cardioName(c)}: ${[c.minutes ? c.minutes + ' min' : '', c.km ? c.km + ' km' : ''].filter(Boolean).join(', ')}</div>`)}
   ${w.feel ? html`<div>Felt: ${(FEELS.find((f) => f[0] === w.feel) || [0, w.feel])[1].toLowerCase()}</div>` : ''}${w.rpe ? html`<div>Effort ${w.rpe}/10</div>` : ''}${w.notes ? html`<div>${w.notes}</div>` : ''}
   <div><button type="button" class="btn sm" data-act="jumpDay" data-date="${d.date}">Open this session</button></div></div></details>`;
 }
@@ -4804,6 +4830,8 @@ function sheetView() {
     setup: ['Make it yours', setupSheet, setupFoot],
     exPick: [sh.mode === 'swap' ? 'Swap exercise' : 'Add exercise', exPickSheet],
     walk: ['Log a walk or cardio', walkSheet],
+    studio: ['The Studio', studioSheet],
+    studioClass: [sh.title, classSheet, classFoot],
     exMenu: ['Exercise options', exMenuSheet],
     sync: ['Saving and sync', syncSheet],
   };
@@ -4863,8 +4891,24 @@ function pickSheet(sh) {
   <div class="group">
     <button type="button" class="row" data-act="openBuild" data-date="${date}">${icon('plus')}<span class="grow"><span class="title">Build my own workout</span><span class="meta">Choose by muscle area, or start from a ready-made one</span></span>${icon('right')}</button>
     <button type="button" class="row" data-act="openWalk" data-date="${date}">${icon('walk')}<span class="grow"><span class="title">Log a walk or cardio</span></span>${icon('right')}</button>
+    <button type="button" class="row" data-act="openStudio" data-date="${date}">${icon('stretch')}<span class="grow"><span class="title">Do a Studio class</span><span class="meta">Optional reformer classes, 10 to 20 min</span></span>${icon('right')}</button>
   </div>`;
 }
+/* ---------- the Studio list, and one class ---------- */
+function studioSheet(sh) {
+  return html`<p class="small muted">Short on-demand classes on the reformer beds. You need the Level Two membership.</p>${studioList(sh.date)}`;
+}
+function classSheet(sh) {
+  const c = GUIDE.studio.find((x) => x.id === sh.id);
+  return html`<div class="group pad"><dl class="kv"><dt>Good for</dt><dd>${c.why}</dd><dt>When</dt><dd>${c.when}</dd><dt>Length</dt><dd>${c.length}</dd></dl></div>
+  <h4 class="sub-h">How to start</h4>
+  <div class="group pad"><ol class="cues"><li>Choose a free reformer and connect your headphones by Bluetooth.</li><li>${c.how}</li><li>Get the accessories the class asks for, then follow the screen.</li></ol></div>
+  <p class="tiny faint px4">There are about 20 class styles and the names can differ a little, so pick the closest one.</p>
+  <h4 class="sub-h">First time</h4>
+  <div class="group"><p class="pad small">Ask staff to show you the springs, the straps and the foot bar. Move slowly, and stop if something hurts.</p>
+    <a class="row" href="${GUIDE.search('reformer pilates for beginners springs straps foot bar')}" target="_blank" rel="noopener">${icon('play')}<span class="grow"><span class="title">Watch beginner reformer videos</span><span class="meta">Opens YouTube in your browser</span></span>${icon('out')}</a></div>`;
+}
+function classFoot(sh) { return html`<button type="button" class="btn primary block" data-act="addClass" data-id="${sh.id}" data-date="${sh.date}">Add to ${dayLabel(sh.date)}</button>`; }
 const buildState = () => U.build || (U.build = { areas: [], names: [] });
 const presetNames = (p) => p.ids.map((id) => DEMO.byId(id).name);
 function presetOn(p) {
@@ -5158,13 +5202,40 @@ const ACT = {
   },
   openWalk: (el) => openSheet({ kind: 'walk', date: el.dataset.date || U.date }),
   openPick: (el) => openSheet({ kind: 'pick', date: el.dataset.date || U.date }),
+  openStudio: (el) => openSheet({ kind: 'studio', date: el.dataset.date || U.date, from: U.sheet && U.sheet.kind === 'pick' ? U.sheet : null }),
+  openClass: (el) => {
+    const c = GUIDE.studio.find((x) => x.id === el.dataset.id);
+    if (c) openSheet({ kind: 'studioClass', id: c.id, title: c.name, date: el.dataset.date || today(), from: U.sheet && U.sheet.kind === 'studio' ? U.sheet : null });
+  },
+  // Goes into that day's session, or starts a small session of its own that never counts as a gym day.
+  addClass: (el) => {
+    const c = GUIDE.studio.find((x) => x.id === el.dataset.id);
+    const date = el.dataset.date || today();
+    if (!c) return;
+    if (U.date !== date) resetTrainUi();
+    mutateDay(date, (d) => {
+      if (!d.workout) d.workout = Object.assign(newWorkout(date, null), { title: 'The Studio', kind: 'cardio' });
+      d.workout.cardio = (d.workout.cardio || []).concat([{ kind: 'studio', name: c.name, minutes: String(c.min), km: '', done: false, notes: c.how }]);
+      U.scrollTo = 'c' + (d.workout.cardio.length - 1);
+    });
+    U.sheet = null; U.date = date; U.trainView = 'today';
+    saveUi();
+    if (U.tab !== 'train') setTab('train');
+    toast(`${c.name} added to ${dayLabel(date)}`);
+  },
   openBuild: (el) => { U.build = { areas: [], names: [] }; openSheet({ kind: 'build', date: el.dataset.date || (U.sheet && U.sheet.date) || U.date }); },
   openBasics: () => openSheet({ kind: 'basics', from: U.sheet && U.sheet.kind === 'demo' ? U.sheet : null }),
   startTpl: (el) => {
     const date = el.dataset.date || U.date;
     const pd = gymCycle(activePhase(date))[+el.dataset.k];
     if (!pd) return;
-    mutateDay(date, (d) => { if (!d.workout) d.workout = newWorkout(date, pd); });
+    mutateDay(date, (d) => {
+      const had = d.workout;
+      if (had && (had.exercises || []).length) return;
+      d.workout = newWorkout(date, pd);
+      // A walk or Studio class already logged that day stays with the session.
+      if (had) { d.workout.cardio = d.workout.cardio.concat(had.cardio || []); d.workout.notes = had.notes || ''; }
+    });
     U.sheet = null; U.date = date; U.trainView = 'today'; resetTrainUi();
     if (U.tab !== 'train') setTab('train'); else render();
   },

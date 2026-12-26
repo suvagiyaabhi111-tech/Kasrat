@@ -163,6 +163,15 @@ const GUIDE = (() => {
     ['Pain', 'Muscle burn and tiredness are normal. Sharp or joint pain is not: stop, lower the weight or skip that exercise, and ask staff. See a doctor if it continues.'],
   ];
 
+  // The Studio: short on-demand reformer classes, picked for losing weight. An optional list of its own, on top of the plan:
+  // nothing here changes a gym session or a walk. `min` is what gets logged; you can change it.
+  const STUDIO = [
+    { id: 'beginner', name: 'Beginner class', length: '10-20 min', min: 15, when: 'Your first 2 or 3 visits', why: 'Learning the reformer: the springs, the straps and the foot bar.', how: 'Pick a beginner class on the Pilates kiosk. Short and slow is right.' },
+    { id: 'athletic', name: 'Athletic conditioning', length: 'About 20 min', min: 20, when: 'On a day you don’t lift', top: true, why: 'Weight loss. It works the whole body, so it should burn the most of these four.', how: 'Pick athletic conditioning on the Pilates kiosk. Stay at beginner level until 20 minutes feels easy.' },
+    { id: 'core', name: 'Core burn', length: '10-15 min', min: 15, when: 'After Upper A or B', why: 'A stronger stomach and lower back. It won’t burn belly fat by itself: your food and walks do that.', how: 'Pick core burn on the Pilates kiosk, at beginner level first.' },
+    { id: 'cooldown', name: 'After-exercise cooldown', length: 'About 10 min', min: 10, when: 'After Lower A or B', why: 'Loosening up after leg day. It isn’t for burning calories.', how: 'Pick the after-exercise cooldown on the Pilates kiosk. Nothing in it should feel hard.' },
+  ];
+
   // "Make it yours": extra exercises for the areas you want to grow (machines first), and gentler swaps for sore spots.
   // A swap takes the first option that is not already in that session. Not medical advice: the app says so where you set it.
   const BONUS = {
@@ -205,7 +214,7 @@ const GUIDE = (() => {
   // Machines first, then dumbbells, then anything that needs a staff member to watch.
   const rank = (m) => (ASK_STAFF.has(m.id) ? 2 : TYPE[m.id] === 'dumbbell' ? 1 : 0);
   return {
-    of, rank, search, presets: PRESETS, basics: BASICS, areas: Object.keys(AREA),
+    of, rank, search, presets: PRESETS, basics: BASICS, studio: STUDIO, areas: Object.keys(AREA),
     bonus: (a) => BONUS[a] || [], avoid: (kinds) => new Set(kinds.flatMap((k) => Object.keys(EASY[k] || {}))), easy: (kind, id) => (EASY[kind] && EASY[kind][id]) || null, easyKinds: EASY_KINDS,
     area: (m) => AREA_OF[m.id] || m.g,
     _data: { AREA_OF, TYPE, MISTAKES, YT, PRESETS, BONUS, EASY },

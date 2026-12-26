@@ -837,7 +837,7 @@ const DEMO = (() => {
   BY_ID['goblet-box'] = BOX_GOBLET;
   const CARDIO_MOVE = { walk: 'walk', incline: 'incline-walk', bike: 'bike', elliptical: 'elliptical', row: 'rower', stairs: 'stairs', run: 'run' };
   function forCardio(kind, notes) {
-    if (kind === 'swim') return null;
+    if (kind === 'swim' || kind === 'studio') return null;
     if (CARDIO_MOVE[kind]) return BY_ID[CARDIO_MOVE[kind]];
     const n = String(notes || '');
     const m = n && MOVES.find((x) => x.g === 'Cardio' && x.re.test(n));
