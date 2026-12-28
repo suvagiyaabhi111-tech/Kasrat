@@ -38,4 +38,10 @@ for (const c of GUIDE.studio) { for (const k of ['id', 'name', 'length', 'when',
 const { BONUS, EASY } = GUIDE._data;
 for (const ids of Object.values(BONUS)) for (const id of ids) assert(DEMO.byId(id), 'bonus move ' + id);
 for (const [kind, map] of Object.entries(EASY)) for (const [from, to] of Object.entries(map)) { assert(DEMO.byId(from), kind + ' swap from ' + from); for (const id of to) assert(DEMO.byId(id), kind + ' swap to ' + id); }
+// Looks: every garment draws to real numbers from the front, and an unknown one is left out.
+eval(fs.readFileSync(__dirname + '/../src/wear.js', 'utf8') + ';global.WEAR = WEAR;');
+for (const p of WEAR.parts.concat(['no-such-garment'])) for (const view of ['full', 'top', 'legs', 'tee', 'face']) {
+  const svg = WEAR.draw({}, [{ p, c: '#22335A' }], { view });
+  assert(svg.startsWith('<svg') && !/NaN|undefined|null/.test(svg), `garment ${p} in ${view}`);
+}
 console.log('ok:', DEMO._all().length, 'demos,', Object.keys(YT).length, 'with a video');

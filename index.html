@@ -650,6 +650,192 @@ button.cal-d { cursor: pointer; }
 .cal-key .dot ~ .dot { margin-left: 12px; }
 .dot.gym { background: var(--accent); }
 .dot.cardio { border: 2px solid var(--haldi); }
+/* ---------- looks: clothes, skin care, hair and posture ----------
+   Pictures carry this tab. The outfits stand on dyed grounds with the same bandhani dots as the session card. */
+:root { --g-haldi: #F3C95F; --g-cotton: #E6DBC6; --g-sky: #C9DCE6; --g-rose: #EFC9BC; --g-ink: #161A30; --mark: #FFC21A; --tile: #EDE6D8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; } }
+:root[data-theme="dark"] { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; }
+.lead { font-size: 17px; font-weight: 600; line-height: 1.3; }
+main[data-key="looks"] .topbar { margin-inline: -16px; padding-inline: 16px; }
+main[data-key="looks"] .seg button { padding-inline: 4px; }
+.art { display: block; }
+.art svg { display: block; width: 100%; height: 100%; }
+img.gone, .nopic { visibility: hidden; }
+[data-ground="haldi"] { --ground: var(--g-haldi); } [data-ground="cotton"] { --ground: var(--g-cotton); } [data-ground="sky"] { --ground: var(--g-sky); } [data-ground="rose"] { --ground: var(--g-rose); }
+/* the lookbook: a row of outfits you swipe through, edge to edge */
+.lookbook { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 12px -16px 0; padding: 2px 16px 6px; scroll-padding-inline: 16px; overscroll-behavior-x: contain; }
+.lookbook::-webkit-scrollbar { display: none; }
+.look, .fit-stage { position: relative; overflow: hidden; background: var(--ground); color: var(--g-ink); border-radius: 20px; box-shadow: var(--elev-1); }
+.look { flex: 0 0 236px; height: 440px; scroll-snap-align: start; border: 0; padding: 16px 16px 8px; display: flex; flex-direction: column; text-align: left; transition: transform 0.12s var(--ease); }
+.look:active { transform: scale(0.985); }
+.look::after, .fit-stage::after {
+  content: ""; position: absolute; top: -40px; right: -36px; width: 150px; height: 150px; pointer-events: none; opacity: 0.55;
+  background-image: radial-gradient(circle, #2D3E9A 1.9px, transparent 2.4px), radial-gradient(circle, #B4412E 1.3px, transparent 1.8px);
+  background-size: 13px 13px, 13px 13px; background-position: 0 0, 6.5px 6.5px;
+  -webkit-mask-image: radial-gradient(circle at 70% 30%, #000 0 22%, transparent 64%); mask-image: radial-gradient(circle at 70% 30%, #000 0 22%, transparent 64%);
+}
+.look-h { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2px; }
+.look-h b { font-family: var(--font-display); font-weight: 600; font-size: 38px; line-height: 0.9; letter-spacing: 0.02em; text-transform: uppercase; padding-top: 4px; }
+.look-h span { font-size: 13px; }
+.look .art { flex: 1; min-height: 0; margin-top: 8px; }
+/* what suits your build: your photo and the drawn waist side by side, with the rules under them */
+.build-pics { display: grid; grid-template-columns: 1.18fr 1fr; background: var(--g-cotton); }
+.build-w { position: relative; overflow: hidden; background: var(--g-haldi); }
+.build-w .art { position: absolute; inset: 0; }
+.try { position: relative; aspect-ratio: 800 / 916; isolation: isolate; overflow: hidden; }
+.try::before { content: ""; position: absolute; inset: 40% 0 0; background: var(--c); transition: background-color 0.28s var(--ease); }
+.try img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.try .folds { mix-blend-mode: multiply; opacity: var(--f); }
+.rules { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.rules li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+.rules li > span > b { display: block; font-weight: 500; }
+b.n, .ph-n { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--mark); color: var(--g-ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ph-n { position: absolute; z-index: 2; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--g-ink); width: 26px; height: 26px; }
+/* colours */
+.sws { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 4px; }
+.sw { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; line-height: 1.2; color: var(--ink-2); min-height: var(--hit); }
+.sw i { width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.4); transition: transform 0.12s var(--ease); }
+.sw:active i { transform: scale(0.94); }
+.sw[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.sw[aria-pressed="true"] i { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.4), 0 0 0 3px var(--surface), 0 0 0 6px var(--accent); }
+.try-top { position: sticky; top: 0; z-index: 3; margin: 0 -16px; padding: 0 16px 8px; background: var(--bg); }
+.try-top .try { border-radius: 20px; aspect-ratio: auto; height: min(48vh, 410px); }
+.try-top .try img { object-fit: cover; object-position: 50% 100%; }
+.try-say { padding-inline: 4px; min-height: 64px; }
+input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); flex-shrink: 0; }
+/* picture tiles */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile { border: 0; padding: 0; background: var(--surface); border-radius: var(--r); box-shadow: var(--elev-1); overflow: hidden; display: flex; flex-direction: column; text-align: left; transition: transform 0.12s var(--ease); }
+.tile:active { transform: scale(0.98); }
+.tile-p { position: relative; display: flex; align-items: center; justify-content: center; height: 128px; background: var(--tile); overflow: hidden; }
+.tile.tall .tile-p { height: 168px; }
+.tile-p img.fill { width: 100%; height: 100%; object-fit: cover; }
+.tile-t { padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.tile-t b { font-weight: 500; line-height: 1.3; }
+.tile-t span { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+.tile-p.trio { padding: 12px 4px 0; align-items: stretch; }
+.trio .art { flex: 1; min-width: 0; margin-inline: -4px; }
+.tile-p.shelf { gap: 4px; padding: 12px 8px; }
+.shelf img { flex: 1; min-width: 0; height: 72px; object-fit: contain; }
+.tape { width: 132px; }
+/* one outfit, big */
+.fit-stage { height: 46vh; min-height: 320px; max-height: 480px; padding: 16px 0 8px; display: flex; justify-content: center; flex-shrink: 0; }
+.fit-stage .art { height: 100%; aspect-ratio: 200 / 520; }
+.fit-tag { position: absolute; left: 16px; top: 16px; background: var(--g-ink); color: #FFFFFF; }
+.fit-alts { margin-block: -4px; }
+.duo { display: inline-flex; margin-right: 8px; vertical-align: -3px; }
+.duo i, .cdot { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.45), 0 0 0 1.5px var(--surface); }
+.duo i + i { margin-left: -5px; }
+.cdot { width: 28px; height: 28px; flex-shrink: 0; }
+/* how each piece fits */
+.cuts { display: grid; gap: 8px; }
+.cuts.n1 { grid-template-columns: minmax(0, 220px); justify-content: center; } .cuts.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cuts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cut { margin: 0; background: var(--g-cotton); color: var(--g-ink); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; }
+.cut.ok { background: var(--g-haldi); }
+.cut .art { padding: 8px 4px 0; flex: 1; }
+.cuts.n1 .art { height: 250px; }
+.cut figcaption { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px 10px; font-size: 13px; font-weight: 500; }
+.cut figcaption svg { width: 16px; height: 16px; stroke-width: 2.500; color: #B3261E; }
+.cut.ok figcaption svg { color: #1A7348; }
+.yn { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.yn li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
+.yn svg { width: 20px; height: 20px; margin-top: 1px; color: var(--good); stroke-width: 2; }
+.yn.no svg { color: var(--bad); }
+.size-in { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.size-in input[type="text"] { width: 76px; text-align: center; font-variant-numeric: tabular-nums; }
+.size-in small { font-size: 13px; color: var(--ink-2); }
+/* photos with lines and labels on them */
+.ph { position: relative; overflow: hidden; border-radius: var(--r); background: var(--tile); }
+.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph .over, .try .over, .zoom .over { pointer-events: none; object-fit: fill; }
+.ph-tag { position: absolute; z-index: 2; transform: translate(-50%, -50%); background: var(--mark); color: var(--g-ink); border-radius: 8px; padding: 2px 8px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+/* skin care: the part of the day you are in, on the indigo card */
+.session .btn-link.on-hero { color: var(--hero-focus); padding: 0; min-height: 0; font-size: 13px; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
+.session.care { margin-top: 12px; }
+.care .meta { margin-top: -8px; }
+.stops { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 4px -4px 0; }
+.stop { border: 0; background: none; color: var(--on-hero-2); padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; line-height: 1.2; }
+.stop-p { position: relative; width: 52px; height: 52px; border-radius: 14px; background: #F6F1E7; display: flex; align-items: center; justify-content: center; }
+.stop-p img { width: 38px; height: 38px; object-fit: contain; }
+.stop[aria-pressed="true"] { color: var(--on-hero); font-weight: 600; }
+.stop[aria-pressed="true"] .stop-p { box-shadow: 0 0 0 2px var(--hero), 0 0 0 5px var(--hero-cta); }
+.stop-p i, .care-dot > i { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; background: #1A7348; color: #FFFFFF; display: none; align-items: center; justify-content: center; }
+.stop-p i svg, .care-dot > i svg { width: 13px; height: 13px; stroke-width: 3; }
+.stop[data-done="1"] .stop-p i, .care-dot[aria-pressed="true"] > i { display: flex; }
+.care .session-body { gap: 0; padding: 4px 16px 16px; margin-top: 8px; }
+.care-row { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); }
+.care-row:first-child { border-top: 0; }
+.care-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 10px 0; text-align: left; min-height: 72px; }
+.care-main .grow, .care-tip > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.care-main .grow > span, .care-tip span span { line-height: 1.4; }
+.care-pic { width: 52px; height: 52px; border-radius: 12px; background: var(--tile); object-fit: contain; padding: 6px; flex-shrink: 0; }
+.care-pic[src^="/_blob/"], .care-pic[src^="blob:"] { padding: 0; object-fit: cover; }
+.care-pic.sm { width: 44px; height: 44px; border-radius: 10px; }
+.care-row.on .care-main b { color: var(--ink-2); }
+.care-wait { padding: 12px 0; border-top: 1px solid var(--line); }
+.care-tip { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.care-week .wday { cursor: default; }
+.ring { position: relative; background: conic-gradient(var(--accent) calc(var(--f) * 360deg), var(--surface-2) 0) !important; }
+.ring::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--surface); }
+.ring.full::before { display: none; }
+.ring.full { color: var(--accent-ink) !important; }
+/* the same routine on Today: only what is due now, as pictures you tap */
+.care-dots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px 8px 14px; border-top: 0; }
+.care-dot { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; line-height: 1.25; text-align: center; color: var(--ink-2); }
+.care-dot img, .care-dot .nopic { width: 60px; height: 60px; border-radius: 50%; background: var(--tile); object-fit: contain; padding: 11px; transition: transform 0.12s var(--ease); }
+.care-dot img[src^="/_blob/"], .care-dot img[src^="blob:"] { padding: 0; object-fit: cover; }
+.care-dot:active img { transform: scale(0.94); }
+.care-dot > i { right: calc(50% - 32px); bottom: auto; top: 42px; box-shadow: 0 0 0 2px var(--surface); }
+.care-dot[aria-pressed="true"] img { opacity: 0.55; }
+/* one step: the product, and where it goes */
+.where { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: center; gap: 8px; }
+.where-p, .where-z { width: 100%; height: 200px; border-radius: 20px; background: var(--tile); }
+.where-p { object-fit: contain; padding: 28px; }
+.where-p[src^="/_blob/"], .where-p[src^="blob:"] { padding: 0; object-fit: cover; }
+.where-z { overflow: hidden; }
+.where-a { color: var(--ink-3); } .where-a svg { width: 24px; height: 24px; display: block; }
+/* your face, up close */
+.face { margin-inline: auto; flex-shrink: 0; }
+.fdot { position: absolute; z-index: 2; width: 44px; height: 44px; margin: -22px; border: 0; background: none; padding: 0; display: flex; align-items: center; justify-content: center; }
+.fdot b { width: 28px; height: 28px; border-radius: 50%; background: #FFFFFF; color: var(--g-ink); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.35); }
+.fdot[aria-pressed="true"] b { background: var(--mark); width: 34px; height: 34px; font-size: 16px; box-shadow: 0 0 0 3px var(--g-ink); }
+.zoom { position: relative; aspect-ratio: 400 / 260; overflow: hidden; }
+.zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.actions.two { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.sub-h.spread { margin-bottom: 0; } .sub-h .num { color: var(--ink); }
+.price { color: var(--accent); font-weight: 500; text-decoration: none; min-height: var(--hit); min-width: var(--hit); display: inline-flex; align-items: center; justify-content: flex-end; flex-shrink: 0; }
+.line { list-style: none; margin: 0; padding: 0; }
+.line li { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 0 0 20px 24px; }
+.line li:last-child { padding-bottom: 0; }
+.line li::before { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.line li:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: 21px; bottom: -1px; width: 2px; background: var(--line); }
+.line b { font-weight: 500; } .line span { color: var(--ink-2); }
+/* now and after, with a line you drag */
+.cmp { touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.cmp .top { clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+.cmp > i { position: absolute; top: 0; bottom: 0; left: var(--p); width: 3px; margin-left: -1.5px; background: #FFFFFF; box-shadow: 0 0 6px rgba(0, 0, 0, 0.4); pointer-events: none; }
+.cmp > i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161A30' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 24px no-repeat; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.cmp input { position: absolute; inset: auto 0 0; width: 100%; height: 44px; opacity: 0; pointer-events: none; }
+.cmp:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmp-l { position: absolute; top: 12px; left: 12px; background: rgba(13, 15, 28, 0.72); color: #FFFFFF; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 500; pointer-events: none; }
+.cmp-l.r { left: auto; right: 12px; }
+.strip { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.strip figure { flex: 0 0 72%; margin: 0; scroll-snap-align: start; }
+.strip figcaption { padding: 8px 4px 0; display: flex; flex-direction: column; }
+.strip b { font-weight: 500; }
+.legend .sq { width: 14px; height: 14px; border-radius: 4px; }
+.find .ph { border-radius: 0; }
+.move-pic { width: 84px; height: 64px; border-radius: 12px; background: var(--tile); object-fit: contain; padding: 4px; flex-shrink: 0; }
+.sub-h.post-h { margin: 0; padding: 14px 16px 6px; border-top: 1px solid var(--line); }
+.plan-day .sub-h.post-h { padding-inline: 0; }
+.gym-box { border-top: 1px solid var(--line); padding-top: 4px; }
+.gym-box .sub-h { margin: 8px 16px 0; }
+.asks { list-style: none; margin: 0; padding: 0 4px; display: flex; flex-direction: column; gap: 20px; }
+.asks li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; font-size: 17px; line-height: 1.4; }
+.asks li span b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
+.asks b.n { width: 32px; height: 32px; font-size: 16px; } .asks b.n.none { visibility: hidden; }
+@media (max-width: 374px) { .look { flex-basis: 216px; } .stop-p { width: 48px; height: 48px; } .care-dot img { width: 54px; height: 54px; } }
 @media (max-width: 360px) {
   .screen-title { font-size: 32px; }
   .session h2 { font-size: 36px; }
@@ -1943,13 +2129,14 @@ const DEMO = (() => {
     const head = at(sho, f.t + (f.hd || 0), NECK + HR);
     const hipF = add(hip, DEP);
     const shoF = add(sho, DEP);
-    const [elb, hand] = limb(sho, f.h, f.ua, f.fa, UA, FA, f.eh);
-    const [elbF, handF] = limb(shoF, f.hf || (f.h && add(f.h, DEP)), f.uaF ?? f.ua, f.faF ?? f.fa, UA, FA, f.ehF || f.eh);
+    const ul = f.uaL ?? UA; // shorter when the upper arm points at you
+    const [elb, hand] = limb(sho, f.h, f.ua, f.fa, ul, FA, f.eh);
+    const [elbF, handF] = limb(shoF, f.hf || (f.h && add(f.h, DEP)), f.uaF ?? f.ua, f.faF ?? f.fa, ul, FA, f.ehF || f.eh);
     const [knee, ank] = limb(hip, f.f, f.th, f.sn, TH, SH, f.kh || [1, 0]);
     const [kneeF, ankF] = limb(hipF, f.ff || (f.f && add(f.f, DEP)), f.thF ?? f.th, f.snF ?? f.sn, TH, SH, f.khF || f.kh || [1, 0]);
     const toe = at(ank, f.ft ?? 90, FT);
     const toeF = at(ankF, f.ftF ?? f.ft ?? 90, FT);
-    return { view: 'side', hip, sho, neck, head, hipF, shoF, elb, hand, elbF, handF, knee, ank, toe, kneeF, ankF, toeF, t: f.t, ld: f.ld || 0 };
+    return { view: 'side', hip, sho, neck, head, hipF, shoF, elb, hand, elbF, handF, knee, ank, toe, kneeF, ankF, toeF, t: f.t, ld: f.ld || 0, up: f.level ? [0, -1] : null };
   }
   function front(f) {
     const c = f.hip;
@@ -2005,9 +2192,9 @@ const DEMO = (() => {
     chest: ['tor', 0.62, 0.93, 1], abs: ['tor', 0.1, 0.58, 1], obliques: ['tor', 0.12, 0.55, 0],
     lats: ['tor', 0.42, 0.86, -1], upperback: ['tor', 0.72, 1, -1], lowback: ['tor', 0.04, 0.42, -1],
     delts: ['ua', -0.04, 0.34, 0], reardelt: ['ua', -0.04, 0.32, 1],
-    biceps: ['ua', 0.28, 0.86, -1], triceps: ['ua', 0.2, 0.86, 1],
+    biceps: ['ua', 0.28, 0.86, -1], triceps: ['ua', 0.2, 0.86, 1], neck: ['nk', 0.2, 0.62, 1],
   };
-  const SEGR = { th: [7, 5], sn: [5, 3.2], tor: [8, 7], ua: [5, 4], fa: [4, 3] };
+  const SEGR = { th: [7, 5], sn: [5, 3.2], tor: [8, 7], ua: [5, 4], fa: [4, 3], nk: [4.4, 3.8] };
 
   // ----- the figure: tapered limbs, a shaped torso, skin, clothes, shoes and hair -----
   const COLOR = { skin: 'var(--skin)', skinF: 'var(--skin-far)', shirt: 'var(--shirt)', shorts: 'var(--shorts)', shortsF: 'var(--shorts-far)', shoe: 'var(--shoe)', shoeF: 'var(--shoe-far)', sole: 'var(--sole)', hair: 'var(--hair)' };
@@ -2043,7 +2230,7 @@ const DEMO = (() => {
     return closedPath(A, B, col);
   }
   function headSide(J, C) {
-    const hu = unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const f = [d[1], -d[0]];
+    const hu = J.up || unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const f = [d[1], -d[0]]; // up: the eyes stay level while the head slides
     const c = J.head;
     let s = shape(J.sho, c, 3.9, 3.3, C.skin);
     if (C.mono) return s + ci(c, HR, C.skin);
@@ -2068,7 +2255,7 @@ const DEMO = (() => {
   // The muscle that is working, as a soft red belly over the limb or torso.
   function patch(J, name) {
     const [seg, a0, a1, side] = MUSCLE[name];
-    const [a, b] = { th: [J.hip, J.knee], sn: [J.knee, J.ank], tor: [J.hip, J.sho], ua: [J.sho, J.elb], fa: [J.elb, J.hand] }[seg];
+    const [a, b] = { th: [J.hip, J.knee], sn: [J.knee, J.ank], tor: [J.hip, J.sho], ua: [J.sho, J.elb], fa: [J.elb, J.hand], nk: [J.sho, J.head] }[seg];
     const [ux, uy] = unit(a, b); const nx = -uy; const ny = ux; const [r0, r1] = SEGR[seg];
     const at2 = (t) => { const r = r0 + (r1 - r0) * t; const o = side * r * 0.36; return [[a[0] + (b[0] - a[0]) * t + nx * o, a[1] + (b[1] - a[1]) * t + ny * o], r * 0.52]; };
     const [p, rp] = at2(a0); const [q, rq] = at2(a1);
@@ -2083,7 +2270,7 @@ const DEMO = (() => {
     s += legSide(J.hipF, J.kneeF, J.ankF, J.toeF, C, true);
     s += shape(J.shoF, J.elbF, 4.5, 3.6, C.skinF, 0.6, 0.3) + shape(J.elbF, J.handF, 3.6, 2.7, C.skinF, 0.3, 0.4) + ci(J.handF, 3.1, C.skinF) + ci(J.shoF, 5, C.skinF);
     s += torsoShape(J, 0, 0.78, 0, C.shirt) + torsoShape(J, 0.7, 1, 0.9, C.shorts) + on('tor');
-    s += headSide(J, C);
+    s += headSide(J, C) + on('nk');
     s += legSide(J.hip, J.knee, J.ank, J.toe, C, false) + on('th') + on('sn');
     s += ci(J.sho, 5.4, C.skin) + shape(J.sho, J.elb, 5, 4, C.skin, 1, 0.5) + shape(J.elb, J.hand, 4, 3, C.skin, 0.5, 0.6) + ci(J.hand, 3.4, C.skin) + on('ua');
     if (m.includes('delts') || m.includes('reardelt')) s += `<g opacity="0.8">${ci(J.sho, 5, MUS)}</g>`;
@@ -2160,6 +2347,7 @@ const DEMO = (() => {
   const P = {
     bench: (J, o) => rc(o.x1, o.y, o.x2 - o.x1, 7, 3, PAD) + ln([o.x1 + 8, o.y + 7], [o.x1 + 8, G], 3, STEEL) + ln([o.x2 - 8, o.y + 7], [o.x2 - 8, G], 3, STEEL),
     box: (J, o) => rc(o.x1, o.y, o.x2 - o.x1, G - o.y, 3, 'var(--box)'),
+    wall: (J, o) => rc(o.x1, o.top || -40, o.x2 - o.x1, G - (o.top || -40), 1, 'var(--box)'),
     mat: (J, o) => rc(o.x1, G - 3, o.x2 - o.x1, 4, 2, PAD),
     seat: (J, o) => rc(o.x1, o.y, o.x2 - o.x1, 7, 3, PAD) + ln([(o.x1 + o.x2) / 2, o.y + 7], [(o.x1 + o.x2) / 2, G], 3.5, STEEL) + ln([(o.x1 + o.x2) / 2 - 14, G - 1], [(o.x1 + o.x2) / 2 + 14, G - 1], 3, STEEL),
     padline: (J, o) => ln(o.a, o.b, o.w || 8, PAD),
@@ -2641,6 +2829,30 @@ const DEMO = (() => {
       kit: 'Two heavy dumbbells or kettlebells', setup: 'Deadlift the weights up and stand tall.',
       cues: ['Walk with short, quick steps', 'Shoulders down and back, ribs down', 'Don’t lean to either side'], feel: 'Grip, upper back and core' },
 
+    /* ---------------- posture ---------------- */
+    { id: 'chintuck', name: 'Chin tuck', g: 'Posture', re: /chin tuck|neck retraction/i, vb: [70, 24, 86, 71.7],
+      frames: [pose(STAND, { hd: -40, ua: 2, fa: 6, level: 1 }), pose(STAND, { hd: 0, ua: 2, fa: 6, level: 1 }), pose(STAND, { hd: 0, ua: 2, fa: 6, level: 1 })],
+      beats: [['Slide your chin straight back', 1.2], ['Hold for 5 seconds', 2.4], ['Ease off', 1]],
+      props: [['wall', { x1: 60, x2: 101 }, 'b']], mus: ['neck'],
+      kit: 'A wall', setup: 'Stand with your back and shoulders against a wall, eyes level, arms relaxed.',
+      cues: ['Slide your chin straight back, as if making a double chin', 'Let the back of your head touch the wall without tipping it up', 'Hold for 5 seconds, then ease off'], feel: 'The front of your neck, and a light stretch at the base of your skull' },
+    { id: 'doorstretch', name: 'Doorway chest stretch', g: 'Posture', re: /door.*stretch|(chest|pec) stretch/i,
+      frames: [
+        { hip: [104, 112], t: 178, f: [128, 183], ff: [90, 180], ftF: 60, ua: -90, uaL: -5.4, fa: 180 },
+        { hip: [120, 113], t: 175, f: [128, 183], ff: [90, 180], ftF: 60, ua: -90, uaL: 13, fa: 180 },
+        { hip: [120, 113], t: 175, f: [128, 183], ff: [90, 180], ftF: 60, ua: -90, uaL: 13, fa: 180 },
+      ],
+      beats: [['Lean through until your chest opens', 1.4], ['Hold and breathe slowly', 3], ['Step back', 1.2]],
+      props: [['wall', { x1: 104, x2: 118, top: 14 }, 'b']], mus: ['chest'],
+      kit: 'A door frame, or the post of a rack', setup: 'Rest your forearms on the frame, elbows level with your shoulders, one foot in front.',
+      cues: ['Lean through until you feel a stretch across your chest', 'Keep your ribs down; don’t arch your lower back', 'Breathe slowly the whole time'], feel: 'Chest and the front of your shoulders' },
+    { id: 'backext', name: 'Back extension', g: 'Posture', re: /back extension|hyperextension|roman chair/i,
+      frames: [{ hip: [106, 118], t: 135, th: -45, sn: -45, ft: 45, ua: -22, fa: 122 }, { hip: [106, 118], t: 52, th: -45, sn: -45, ft: 45, ua: -105, fa: 39 }],
+      beats: [['Fold forward at your hips, back flat', 2], ['Come up to one straight line', 1.2]],
+      props: [['steel', { pts: [[36, 186], [140, 186]], w: 4 }, 'b'], ['steel', { pts: [[108, 134], [122, 186]], w: 4 }, 'b'], ['steel', { pts: [[108, 134], [46, 186]], w: 4 }, 'b'], ['padline', { a: [116, 125], b: [97, 144], w: 10 }, 'b'], ['roller', { side: 1 }]], mus: ['lowback', 'glutes', 'hams'], thumb: 0,
+      kit: '45° back extension bench', setup: 'Set the pad just below your hip bones so you can fold forward freely. Heels under the rollers, arms crossed on your chest.',
+      cues: ['Fold forward at your hips with your back flat', 'Come up until your body is one straight line', 'Stop there; don’t bend backwards'], feel: 'Lower back, glutes and hamstrings' },
+
     /* ---------------- cardio ---------------- */
     { id: 'incline-walk', name: 'Incline treadmill walk', g: 'Cardio', re: /incline (treadmill )?walk|treadmill/i, loop: true,
       frames: [
@@ -2803,7 +3015,7 @@ const DEMO = (() => {
     if (!m) return '';
     if (THUMBS.has(m.id)) return THUMBS.get(m.id);
     const fr = m.frames[Math.min(m.thumb, m.frames.length - 1)];
-    const [x0, y0, x1, y1] = bounds(m, fr);
+    const [x0, y0, x1, y1] = m.vb ? [m.vb[0], m.vb[1], m.vb[0] + m.vb[2], m.vb[1] + m.vb[3]] : bounds(m, fr);
     const w = x1 - x0;
     const h = y1 - y0;
     const s = Math.max(w, h);
@@ -2848,7 +3060,7 @@ const DEMO = (() => {
       if (el._demo) return;
       const m = BY_ID[el.dataset.move];
       if (!m) return;
-      el.innerHTML = `<svg class="stage-svg" viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation of ${String(m.name).replace(/"/g, '&quot;')}"></svg>
+      el.innerHTML = `<svg class="stage-svg" viewBox="${m.vb ? m.vb.join(' ') : '0 0 240 200'}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation of ${String(m.name).replace(/"/g, '&quot;')}"></svg>
         <button type="button" class="stage-btn" data-act="demoToggle"></button>
         <button type="button" class="stage-speed" data-act="demoSpeed" aria-label="Playing at normal speed. Switch to slow motion">1×</button>
         <div class="stage-foot"><span class="stage-cap"></span><span class="stage-bar"><i></i></span></div>`;
@@ -2882,7 +3094,7 @@ const DEMO = (() => {
   return {
     find, forCardio, thumb, mount, toggle, speed, byId: (id) => BY_ID[id] || null,
     list: () => MOVES.concat([BOX_GOBLET]).filter((m) => m.id !== 'goblet-box'),
-    groups: ['Legs', 'Push', 'Pull', 'Core', 'Cardio'],
+    groups: ['Legs', 'Push', 'Pull', 'Core', 'Posture', 'Cardio'],
     _scene: scene, _stateAt: stateAt, _all: () => MOVES.concat([BOX_GOBLET]),
   };
 })();
@@ -2899,6 +3111,7 @@ const GUIDE = (() => {
     Arms: ['pushdown', 'ohext', 'dip', 'hammer', 'cablecurl', 'curl'],
     Legs: ['goblet', 'goblet-box', 'squat', 'hack', 'legpress', 'rdl', 'rdlbb', 'trapbar', 'deadlift', 'pullthrough', 'hipthrust', 'bridge', 'bulgarian', 'split', 'lunge', 'revlunge', 'stepup', 'legext', 'lyingcurl', 'seatedcurl', 'calf'],
     Core: ['sideplank', 'plank', 'deadbug', 'birddog', 'pallof', 'cablecrunch', 'kneeraise', 'abwheel', 'carry'],
+    Posture: ['chintuck', 'doorstretch', 'backext'],
     Cardio: ['incline-walk', 'run', 'bike', 'rower', 'elliptical', 'stairs', 'walk'],
   };
   const AREA_OF = {};
@@ -2910,7 +3123,8 @@ const GUIDE = (() => {
     machine: ['chestpress', 'pecdeck', 'machinepress', 'pulldown', 'assisted', 'dip', 'cablerow', 'legpress', 'hack', 'legext', 'lyingcurl', 'seatedcurl', 'calf', 'pushdown', 'cablecurl', 'facepull', 'pullthrough', 'cablecrunch', 'pallof', 'fly', 'hipthrust', 'reardelt'],
     dumbbell: ['goblet', 'goblet-box', 'rdl', 'incline', 'dbbench', 'dbpress', 'lateral', 'ohext', 'hammer', 'curl', 'csrow', 'onearm', 'bulgarian', 'carry'],
     barbell: ['squat', 'rdlbb', 'deadlift', 'trapbar', 'bench', 'ohp', 'bbrow'],
-    body: ['pushup', 'inclinepush', 'bridge', 'pullup', 'stepup', 'lunge', 'revlunge', 'split', 'kneeraise', 'abwheel', 'birddog', 'deadbug'],
+    body: ['pushup', 'inclinepush', 'bridge', 'pullup', 'stepup', 'lunge', 'revlunge', 'split', 'kneeraise', 'abwheel', 'birddog', 'deadbug', 'backext'],
+    gentle: ['chintuck', 'doorstretch'],
     hold: ['plank', 'sideplank'],
     cardio: ['incline-walk', 'run', 'bike', 'rower', 'elliptical', 'stairs', 'walk'],
   })) for (const id of ids) TYPE[id] = t;
@@ -2922,6 +3136,7 @@ const GUIDE = (() => {
     barbell: 'Start with the empty bar and ask a staff member to watch your first sets before you add any plates.',
     body: 'Use the easiest version and add reps before you make it harder.',
     hold: 'Hold for 10-20 seconds with perfect form, then add 5 seconds each week.',
+    gentle: 'Go gently. You should feel a light stretch or a little effort, never pain.',
     cardio: 'Start easy. You should be able to talk in full sentences.',
   };
   const BREATH = 'Breathe out as you push or pull and in as you lower. Never hold your breath.';
@@ -2985,6 +3200,9 @@ const GUIDE = (() => {
     kneeraise: ['Swinging your legs', 'Using momentum instead of your abs'],
     abwheel: ['Letting your hips sag', 'Rolling out too far too soon'],
     carry: ['Leaning to one side', 'Shrugging your shoulders up'],
+    chintuck: ['Tipping your head up or down instead of sliding it back', 'Pushing so hard that your neck aches'],
+    doorstretch: ['Arching your lower back to get further', 'Shrugging your shoulders up to your ears'],
+    backext: ['Coming up past a straight line', 'Rounding your back and dropping down fast'],
     'incline-walk': ['Holding the rails and leaning back', 'Walking too fast with short, stiff steps'],
     run: ['Landing with your foot far in front of you', 'Starting too fast'],
     bike: ['A saddle so low that your knees bend a lot at the top', 'Gripping the handlebars hard'],
@@ -3030,6 +3248,11 @@ const GUIDE = (() => {
     rower: ['baZMmjWvFU0', 'How to Use a Rowing Machine (Proper Form for Beginners)'],
     elliptical: ['mNM01g9wLy4', 'How to Use an Elliptical Trainer'],
     stairs: ['6eMPlQ95gXI', 'How To Properly Use The Stepmill And Stair Climber'],
+    reardelt: ['EvE4MoJaDHw', 'How to do Reverse Fly for Rear Delts on Pec Deck Fly'],
+    birddog: ['KA0ekfSePrQ', 'How to do a Bird Dog Exercise'],
+    chintuck: ['gIBoxQ6AlS0', 'How To Do Chin Tucks Exercise Correctly'],
+    doorstretch: ['YAtrTy1C2Fs', 'Doorway Chest Stretch'],
+    backext: ['xyV2rF8ismg', 'How To Do An Incline 45 Degree Back Extension'],
   };
 
   const PRESETS = [
@@ -3073,7 +3296,7 @@ const GUIDE = (() => {
   };
   const EASY = {
     knee: { legext: ['seatedcurl', 'bridge'], hack: ['legpress'], goblet: ['legpress'], 'goblet-box': ['legpress'], squat: ['legpress'], bulgarian: ['hipthrust', 'bridge'], split: ['bridge', 'hipthrust'], lunge: ['bridge', 'hipthrust'], revlunge: ['bridge', 'hipthrust'], stepup: ['bridge', 'hipthrust'] },
-    back: { rdl: ['bridge', 'seatedcurl'], rdlbb: ['bridge', 'legpress'], deadlift: ['legpress', 'bridge'], trapbar: ['legpress', 'bridge'], pullthrough: ['bridge', 'legpress'], bbrow: ['csrow', 'cablerow'], onearm: ['csrow', 'cablerow'], cablecrunch: ['plank', 'deadbug'], abwheel: ['plank'], carry: ['plank'], ohp: ['machinepress'] },
+    back: { rdl: ['bridge', 'seatedcurl'], rdlbb: ['bridge', 'legpress'], deadlift: ['legpress', 'bridge'], trapbar: ['legpress', 'bridge'], pullthrough: ['bridge', 'legpress'], bbrow: ['csrow', 'cablerow'], onearm: ['csrow', 'cablerow'], cablecrunch: ['plank', 'deadbug'], backext: ['birddog', 'bridge'], abwheel: ['plank'], carry: ['plank'], ohp: ['machinepress'] },
     shoulder: { machinepress: ['facepull', 'reardelt'], dbpress: ['facepull', 'reardelt'], ohp: ['facepull', 'reardelt'], dip: ['pushdown', 'ohext'], bench: ['chestpress'], incline: ['chestpress'], fly: ['pecdeck'], pecdeck: ['chestpress'] },
   };
   const EASY_KINDS = [['knee', 'Knees'], ['back', 'Lower back'], ['shoulder', 'Shoulders']];
@@ -3092,8 +3315,8 @@ const GUIDE = (() => {
       askStaff: ASK_STAFF.has(m.id),
       mistakes: MISTAKES[m.id] || [],
       start: START[type],
-      breath: type === 'hold' ? 'Breathe slowly and steadily the whole time.' : type === 'cardio' ? '' : BREATH,
-      tempo: type === 'hold' || type === 'cardio' ? '' : TEMPO,
+      breath: type === 'hold' || type === 'gentle' ? 'Breathe slowly and steadily the whole time.' : type === 'cardio' ? '' : BREATH,
+      tempo: type === 'hold' || type === 'gentle' || type === 'cardio' ? '' : TEMPO,
       video: v ? { url: 'https://www.youtube.com/watch?v=' + v[0], title: v[1] } : null,
       search: search(type === 'cardio' ? `how to use ${m.name.toLowerCase()} beginner` : `${m.name} ${type === 'machine' ? 'machine how to use' : 'proper form'} beginner`),
     };
@@ -3103,16 +3326,753 @@ const GUIDE = (() => {
   // Machines first, then dumbbells, then anything that needs a staff member to watch.
   const rank = (m) => (ASK_STAFF.has(m.id) ? 2 : TYPE[m.id] === 'dumbbell' ? 1 : 0);
   return {
-    of, rank, search, presets: PRESETS, basics: BASICS, studio: STUDIO, areas: Object.keys(AREA),
+    of, rank, search, presets: PRESETS, basics: BASICS, studio: STUDIO, areas: Object.keys(AREA), muscles: Object.keys(AREA).filter((a) => a !== 'Cardio' && a !== 'Posture'),
     bonus: (a) => BONUS[a] || [], avoid: (kinds) => new Set(kinds.flatMap((k) => Object.keys(EASY[k] || {}))), easy: (kind, id) => (EASY[kind] && EASY[kind][id]) || null, easyKinds: EASY_KINDS,
     area: (m) => AREA_OF[m.id] || m.g,
     _data: { AREA_OF, TYPE, MISTAKES, YT, PRESETS, BONUS, EASY },
   };
 })();
 
+/* ================= outfits =================
+   One man, seen from the front, dressed from parts: shoes, trousers, tops, layers, tie. Every part is a few paths in one
+   colour, with its own shade side and folds. Colours, build, hair, moustache and glasses are settings that come with the
+   person's own looks plan, so nothing here describes anyone. Units: 1 = about 4 mm on a tall man; the floor is at y 512. */
+const WEAR = (() => {
+  'use strict';
+  const CX = 120;
+  const f1 = (v) => Math.round(v * 10) / 10;
+  const hex = (h) => { const s = String(h).replace('#', ''); return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16)); };
+  const mixc = (a, b, k) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+  const lum = (h) => { const [r, g, b] = hex(h); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+  // The shade side, a fold line and a lit edge for a cloth colour. Black cloth gets lighter folds, white cloth grey ones.
+  const dark = (c) => (lum(c) > 0.7 ? mixc(c, '#5C6472', 0.2) : mixc(c, '#05070F', lum(c) < 0.06 ? 0.45 : 0.3));
+  const fold = (c) => (lum(c) < 0.12 ? mixc(c, '#FFFFFF', 0.16) : lum(c) > 0.7 ? mixc(c, '#5C6472', 0.34) : mixc(c, '#05070F', 0.38));
+  const lite = (c) => mixc(c, '#FFFFFF', lum(c) < 0.12 ? 0.1 : 0.14);
+
+  // A shape that is the same on both sides. The right edge is given from top to bottom as offsets from the centre line:
+  // [x, y] is a corner, [c1x, c1y, c2x, c2y, x, y] a curve. The left edge is its mirror image.
+  function sym(pts) {
+    const P = (x, y) => `${f1(CX + x)} ${f1(y)}`;
+    let d = `M${P(pts[0][0], pts[0][1])}`;
+    const end = (p) => p.slice(-2);
+    for (const p of pts.slice(1)) d += p.length === 2 ? `L${P(p[0], p[1])}` : `C${P(p[0], p[1])} ${P(p[2], p[3])} ${P(p[4], p[5])}`;
+    const last = end(pts[pts.length - 1]);
+    d += `L${P(-last[0], last[1])}`;
+    for (let i = pts.length - 1; i > 0; i--) {
+      const p = pts[i]; const to = end(pts[i - 1]);
+      d += p.length === 2 ? `L${P(-to[0], to[1])}` : `C${P(-p[2], p[3])} ${P(-p[0], p[1])} ${P(-to[0], to[1])}`;
+    }
+    return d + 'Z';
+  }
+  // One side only (s = 1 right, -1 left), as an open or closed path with the same point format.
+  function one(s, pts, close) {
+    const P = (x, y) => `${f1(CX + s * x)} ${f1(y)}`;
+    let d = `M${P(pts[0][0], pts[0][1])}`;
+    for (const p of pts.slice(1)) d += p.length === 2 ? `L${P(p[0], p[1])}` : p.length === 4 ? `Q${P(p[0], p[1])} ${P(p[2], p[3])}` : `C${P(p[0], p[1])} ${P(p[2], p[3])} ${P(p[4], p[5])}`;
+    return d + (close ? 'Z' : '');
+  }
+  // Edges of the arm, from the shoulder to the wrist. A sleeve is the same edge, pushed out a little and cut at its hem.
+  const OUT = [[55, 102], [66, 103.5, 75, 110, 77, 128], [79, 150, 81, 176, 82, 204], [83, 228, 81, 250, 78, 270]];
+  const INN = [[52, 148], [56, 168, 61, 186, 65, 210], [67, 230, 67, 250, 65, 270]];
+  const endOf = (p) => p.slice(-2);
+  const push = (pts, k) => pts.map((p, i) => p.map((v, j) => (j % 2 ? v : v + (i === 0 ? k * 0.15 : i === 1 && j < 2 ? k * 0.5 : k))));
+  function cutAt(pts, y) {
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const a0 = endOf(pts[i - 1]); const p = pts[i]; const e = endOf(p);
+      if (e[1] <= y || p.length === 2) { out.push(p); if (e[1] >= y) break; continue; }
+      const b1 = [p[0], p[1]]; const b2 = [p[2], p[3]];
+      const at = (t) => (1 - t) ** 3 * a0[1] + 3 * (1 - t) ** 2 * t * b1[1] + 3 * (1 - t) * t * t * b2[1] + t ** 3 * e[1];
+      let lo = 0; let hi = 1;
+      for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (at(m) < y) lo = m; else hi = m; }
+      const t = (lo + hi) / 2; const L = (u, v) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
+      const q0 = L(a0, b1), q1 = L(b1, b2), q2 = L(b2, e), r0 = L(q0, q1), r1 = L(q1, q2);
+      out.push([...q0, ...r0, ...L(r0, r1)]);
+      break;
+    }
+    return out;
+  }
+  const rev = (pts) => pts.map((_, i) => { const k = pts.length - 1 - i; if (!i) return endOf(pts[k]); const p = pts[k + 1]; const to = endOf(pts[k]); return p.length === 2 ? to : [p[2], p[3], p[0], p[1], ...to]; });
+  const path = (d, fill, extra) => `<path d="${d}" fill="${fill}"${extra || ''}/>`;
+  const line = (d, c, w, o) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w || 1.4}" stroke-linecap="round" stroke-linejoin="round"${o ? ` opacity="${o}"` : ''}/>`;
+  const both = (fn) => fn(1) + fn(-1);
+
+  /* ---------- the body ---------- */
+  // Half-widths of the torso and the points sleeves and trousers hang from. `wide` moves the belly out a little.
+  const B = { sho: 66, shoY: 108, pit: 53, pitY: 148, chest: 53, waist: 55, waistY: 214, hip: 57, hipY: 258, crotch: 276 };
+  function hand(s, c, sh) {
+    return path(one(s, [[65, 266], [62.5, 276, 61.5, 288, 64, 298], [66, 306, 72, 308, 76, 303], [81, 296, 80, 280, 78, 266]], true), c) + path(one(s, [[65, 270], [59, 275, 57, 284, 59, 292], [62, 293, 64, 287, 66, 282]], true), c)
+      + line(one(s, [[69, 304], [69, 298, 69, 294, 69, 290]]), sh, 1.1, 0.6) + line(one(s, [[73.5, 303], [73.5, 298, 73.5, 294, 73, 290]]), sh, 1.1, 0.6);
+  }
+  // The shade down the outside of the right arm or sleeve: nothing at the shoulder, a few units wide at the hem.
+  function armShade(pts, col, w, o) {
+    const top = endOf(pts[1]); const e = endOf(pts[pts.length - 1]); const h = e[1] - top[1];
+    return path(one(1, [top, ...pts.slice(2), [e[0] - w, e[1]], [e[0] - w + 1, e[1] - h * 0.4, top[0] - w * 0.7, top[1] + h * 0.35, top[0], top[1]]], true), col, ` opacity="${o || 0.6}"`);
+  }
+  // Zones that can be painted yellow, to show where a product goes.
+  const MARK = '#FFC21A';
+  const inkOf = (o) => (z, c) => ((o.mark || []).includes(z) ? MARK : c);
+  function head(o) {
+    const S = o.skin, N = o.skinShade, H = o.hair, M = inkOf(o);
+    const k = 0.65;
+    let s = `<g transform="translate(${CX - 60 * k} ${f1(17 - 20 * k)}) scale(${k})">`;
+    s += path('M28.500 67c-5-2-7.500 2-6.500 8.500s4 10.500 8 9.500zM91.500 67c5-2 7.500 2 6.500 8.500s-4 10.500-8 9.500z', N); // ears
+    s += path('M28 54c0-15 14-24 32-24s32 9 32 24v22c0 12-1.800 21-6.500 30-5 10.500-14 20-25.500 20s-20.500-9.500-25.500-20c-4.700-9-6.500-18-6.500-30z', M('face', S)); // face
+    s += path('M92 54v22c0 12-1.800 21-6.500 30-5 10.500-14 20-25.500 20 9-6 15.500-14 19-23.500 4-11 5-20 5-30 0-8 1-13 8-18.500z', N, ' opacity=".28"');
+    if (o.beard && M('face', '') !== MARK) s += path('M28 80c.6 10 2.200 18 6.500 26 5 10.500 14 20 25.500 20s20.500-9.500 25.500-20c4.300-8 5.900-16 6.500-26-3 8-7 14.500-12 19.500-4 4.500-8 8.500-12.500 11-4 2-11 2-15 0-4.500-2.500-8.500-6.500-12.500-11-5-5-9-11.500-12-19.500z', M('beard', H), M('beard', '') ? '' : ` opacity="${o.beard}"`);
+    if (M('cheeks', '')) s += path('M33 83c4-3.500 10-2.500 12.500 1s2 9.500-1.500 12.500-6.500 1-9-2.500-5.500-8-2-11zM87 83c-4-3.500-10-2.500-12.500 1s-2 9.500 1.500 12.500 6.500 1 9-2.500 5.500-8 2-11zM60 68c3 0 3.600 4 4.500 8.500 1 5 6 7.500 6 12.500 0 4.500-4 6.500-10.500 6.500s-10.500-2-10.500-6.500c0-5 5-7.500 6-12.500.900-4.500 1.500-8.500 4.500-8.500z', MARK);
+    // hair: faded at the ears, full on top, falling a little forward and to the side
+    s += path('M27.500 72c-2.500-6-4-12-4.300-19l9.500-3c-2.500 6-4.200 13-4.700 22zM92.500 72c2.500-6 4-12 4.300-19l-9.500-3c2.500 6 4.200 13 4.700 22z', mixc(N, H, 0.62));
+    s += path('M25 57c-3-9-3-18 1.500-25 3-5 7.500-8.500 12.500-10 5-3.500 11-5.500 18-6 9-.6 17.500 1.800 24 6.500 8 4 13 10.500 14.500 18.500 1 6 .5 11.500-1.500 16.500-1.300-4.500-3.500-8.500-6.500-11.500-4.500.8-8.500-.3-12.500-2-5-2.200-9-2.500-14.500-1.500-8.500 1.500-16 5-26.500 3.500-4 2.500-7 6-9 11z', M('hair', H));
+    s += line('M35 34c5-7 12-11 22-12M44 41c7-5 14-7.500 24-7M66 20c8 2 15 6.500 19 14M73 29c6 2 11 5.500 14 11', M('hair', '') ? '#C98F00' : mixc(H, '#FFFFFF', 0.2), 1.400);
+    s += line('M33.500 63.500c5-3.600 11-4.400 17-3.200M86.500 63.500c-5-3.600-11-4.400-17-3.200', H, 3.400); // brows
+    s += `<g fill="#F8F3EE"><ellipse cx="44.500" cy="74" rx="6.600" ry="4.300"/><ellipse cx="75.500" cy="74" rx="6.600" ry="4.300"/></g><g fill="${H}"><circle cx="45" cy="73.800" r="3.500"/><circle cx="75" cy="73.800" r="3.500"/></g><g fill="#FFFFFF"><circle cx="46.300" cy="72.500" r="1.100"/><circle cx="76.300" cy="72.500" r="1.100"/></g>`;
+    s += line('M37 72.500c2.500-3.500 11.500-4.200 15 .3M83 72.500c-2.500-3.500-11.500-4.200-15 .3', H, 1.700);
+    s += line('M53.500 90.500c-2 2.800-.2 5.400 2.500 5M66.500 90.500c2 2.800.2 5.400-2.500 5M57 96.500q3 1.500 6 0', N, 1.900);
+    s += path('M50.500 107.500q9.500 2 19 0c-2 4.200-5.500 6.300-9.500 6.300s-7.500-2.100-9.500-6.300z', M('lips', mixc(S, '#8A3730', 0.42))) + line('M49 107c3 1.700 7 2.300 11 2.300s8-.6 11-2.300', mixc(N, '#3A1512', 0.5), 1.500);
+    if (o.moustache) s += path('M60 100.300c2.600-1.500 6.800-1.400 10 .3 2.700 1.400 4.500 3.400 5.300 5.900-2.200-1-4.600-1.500-7.300-1.600-2.700-.1-5.300-.3-8-.3s-5.300.2-8 .3c-2.700.1-5.100.6-7.300 1.600.8-2.500 2.600-4.500 5.300-5.900 3.200-1.700 7.400-1.800 10-.3z', H);
+    if (o.glasses) {
+      const g = o.glasses === true ? '#20242F' : o.glasses;
+      s += `<g fill="#FFFFFF" fill-opacity=".14" stroke="${g}" stroke-width="2.300" stroke-linejoin="round"><path d="M33.500 65.500h20c2 0 3 1.100 2.800 3l-1 10.500c-.3 3.200-2.100 4.800-5.300 4.800H38.500c-3.100 0-4.800-1.500-5.200-4.600l-1.500-10.500c-.3-2.100.3-3.200 1.700-3.200zM86.500 65.500h-20c-2 0-3 1.100-2.800 3l1 10.500c.3 3.200 2.100 4.800 5.300 4.800h11.500c3.100 0 4.800-1.500 5.200-4.600l1.500-10.500c.3-2.100-.3-3.200-1.700-3.200z"/></g>`;
+      s += line('M56 69.500q4-2.500 8 0M31.800 68l-5.500 1.300M88.200 68l5.500 1.300', g, 2.300);
+    }
+    return s + '</g>';
+  }
+  function body(o, wear) {
+    const S = o.skin, N = o.skinShade, M = inkOf(o);
+    let s = '';
+    // neck and shoulders: covered by whatever is worn on top
+    s += path(sym([[0, 66], [12, 66], [13, 80, 14, 88, 20, 94], [32, 100, 46, 100, 57, 103], [60, 150], [0, 150]]), M('chest', S));
+    if (M('neck', '')) s += path(sym([[0, 66], [12, 66], [13, 80, 14, 88, 20, 94], [12, 102, 6, 104, 0, 104]]), MARK);
+    s += path(`M${CX - 13} 72q13 13 26 0v8c-6 9-20 9-26 0z`, N, ' opacity=".7"'); // shadow under the chin
+    s += both((d) => hand(d, M('hands', S), N) + path(one(d, [...OUT, ...rev(INN)], true), M('arms', S))) + armShade(OUT, N, 6, 0.35);
+    if (M('elbows', '')) s += both((d) => `<ellipse cx="${CX + d * 73.5}" cy="196" rx="12" ry="13" fill="${MARK}" stroke="#161A30" stroke-width="2.500"/>`);
+    if (wear.legs) {
+      if (wear.feet) s += both((d) => path(one(d, [[18, 486], [16, 498, 13, 506, 17, 511], [24, 515, 38, 515, 45, 511], [47, 504, 40, 496, 38, 486]], true), M('legs', S)) + line(one(d, [[24, 511], [24, 506]]) + one(d, [[31, 512], [31, 506]]) + one(d, [[38, 511], [38, 505]]), N, 1.200, 0.6));
+      s += both((d) => path(one(d, [[5, 280], [7, 320, 11, 350, 13, 380], [13, 410, 17, 440, 19, 492], [37, 492], [41, 460, 48, 430, 46, 392], [48, 350, 56, 320, 57, 280]], true), M('legs', S)) + line(one(d, [[20, 386], [28, 393, 37, 386]]), N, 1.600, 0.55));
+      s += path(one(1, [[57, 300], [56, 330, 48, 356, 46, 392], [48, 430, 41, 460, 37, 492], [31, 492], [36, 460, 41, 430, 39, 392], [41, 350, 47, 330, 48, 300]], true), N, ' opacity=".35"');
+    }
+    return s;
+  }
+
+  /* ---------- feet ---------- */
+  const SHOES = {
+    derby: (c) => both((d) => path(one(d, [[15, 488], [13, 498, 12, 506, 16, 511], [24, 515, 40, 515, 47, 511], [50, 505, 45, 496, 40, 488]], true), c) + path(one(d, [[13.500, 508], [22, 512, 40, 512, 48.500, 508], [48.500, 513], [40, 517, 22, 517, 13.500, 513]], true), dark(c)) + line(one(d, [[20, 501], [27, 505, 36, 505, 42, 501]]), fold(c), 1.200, 0.8) + line(one(d, [[24, 493], [36, 493]]), fold(c), 1.300, 0.9)),
+    sneaker: (c, o) => both((d) => path(one(d, [[15, 486], [12, 496, 11, 504, 14, 509], [24, 512, 40, 512, 48, 509], [51, 503, 46, 494, 41, 486]], true), c) + path(one(d, [[12, 506], [22, 509, 40, 509, 50, 506], [50, 513], [40, 516.500, 22, 516.500, 12, 513]], true), (o && o.sole) || '#FFFFFF') + line(one(d, [[12, 507], [22, 510, 40, 510, 50, 507]]), dark(c), 1, 0.8) + line(one(d, [[22, 492], [36, 492]]), dark(c), 1.500) + line(one(d, [[21, 497], [38, 497]]), dark(c), 1.500)),
+    juti: (c) => both((d) => path(one(d, [[15, 494], [12, 502, 13, 510, 20, 513], [28, 516, 40, 514, 47, 509], [50, 506, 46, 499, 41, 494], [34, 502, 22, 502, 15, 494]], true), c) + line(one(d, [[19, 505], [28, 511, 38, 509, 44, 504]]), lite(c), 1.600)),
+  };
+  /* ---------- trousers and shorts ---------- */
+  function trousers(c, o) {
+    const q = o || {};
+    const w = q.leg || 0; // extra width at the hem: straight is 0, a relaxed leg 3
+    const top = q.top || B.waistY - 4;
+    const hem = q.hem || 494;
+    let s = both((d) => path(one(d, [[0, top], [B.waist, top], [B.waist + 3, top + 24, 58, 256, 58, 276], [57, 330, 50 + w, 384, 48 + w, 420], [46 + w, 450, 45 + w, 470, 44 + w, hem], [14 - w, hem + 2], [13 - w, 440, 12, 400, 9, 356], [6, 320, 3, 300, 0, 282]], true), c));
+    s += path(one(1, [[58, 276], [57, 330, 50 + w, 384, 48 + w, 420], [46 + w, 450, 45 + w, 470, 44 + w, hem], [36 + w, hem + 0.500], [38 + w, 450, 41 + w, 400, 45, 340], [47, 310, 50, 270, 47, top], [B.waist, top], [B.waist + 3, top + 24, 58, 256, 58, 276]], true), dark(c), ' opacity=".75"');
+    s += path(one(-1, [[0, 282], [3, 300, 6, 320, 9, 356], [12, 400, 13 - w, 440, 14 - w, hem + 2], [20 - w, hem + 1.500], [19 - w, 440, 18, 400, 15, 356], [12, 320, 8, 296, 0, 282]], true), dark(c), ' opacity=".55"');
+    s += line(one(1, [[0, 246], [0, 282]]), fold(c), 1.500, 0.9);
+    if (q.kind === 'jeans') {
+      const st = mixc(c, '#E9B65A', 0.55);
+      s += both((d) => line(one(d, [[44, top + 2], [42, top + 20, 52, top + 28, 57, top + 28]]), st, 1.200, 0.9)) + line(`M${CX + 5} ${top + 4}v24q-1 8-5 12`, st, 1.100, 0.9);
+      s += both((d) => line(one(d, [[8, 292], [18, 288, 26, 284, 34, 276]]), lite(c), 1.600, 0.7) + line(one(d, [[10, 302], [20, 299, 28, 295, 36, 288]]), lite(c), 1.400, 0.5) + line(one(d, [[18, 392], [26, 397, 34, 396, 40, 390]]), lite(c), 1.400, 0.45) + line(one(d, [[14 - w, hem - 6], [44 + w, hem - 7.500]]), st, 1.100, 0.8));
+    } else if (q.kind === 'pyjama') {
+      s += both((d) => line(one(d, [[24, 380], [26, 420, 27, 460, 27, 488]]), fold(c), 1.200, 0.6) + line(one(d, [[36, 400], [36, 430, 35, 460, 35, 486]]), fold(c), 1.200, 0.5));
+    } else {
+      s += both((d) => line(one(d, [[27, top + 14], [29, 300, 29, 400, 29, hem]]), fold(c), 1.500, 0.7) + line(one(d, [[44, top + 3], [53, top + 26]]), fold(c), 1.300, 0.75));
+    }
+    return s;
+  }
+  function shorts(c, o) {
+    const q = o || {};
+    const top = q.top || B.waistY - 4; const hem = q.hem || 366;
+    let s = both((d) => path(one(d, [[0, top], [B.waist, top], [B.waist + 3, top + 24, 58, 256, 59, 276], [59, 310, 57, 340, 56, hem], [8, hem + 3], [7, 330, 4, 306, 0, 284]], true), c));
+    s += path(one(1, [[59, 276], [59, 310, 57, 340, 56, hem], [45, hem + 0.800], [48, 330, 50, 270, 47, top], [B.waist, top], [B.waist + 3, top + 24, 58, 256, 59, 276]], true), dark(c), ' opacity=".75"');
+    s += line(one(1, [[0, 246], [0, 284]]), fold(c), 1.500, 0.9);
+    if (q.kind === 'gym') s += both((d) => line(one(d, [[51, 262], [52, 300, 50, 340, 49, hem - 2]]), q.trim || lite(c), 2.500, 0.9)); else s += both((d) => line(one(d, [[44, top + 3], [53, top + 26]]), fold(c), 1.300, 0.75) + line(one(d, [[8, hem - 5], [56, hem - 8]]), fold(c), 1.100, 0.6));
+    return s;
+  }
+  const belt = (c) => path(sym([[0, B.waistY - 9], [B.waist, B.waistY - 10], [B.waist + 1, B.waistY], [0, B.waistY + 1]]), c) + `<rect x="${CX - 7}" y="${B.waistY - 10}" width="14" height="11" rx="2" fill="none" stroke="#C9CDD6" stroke-width="2"/>`;
+
+  /* ---------- tops ---------- */
+  // How a top sits. off: how far it stands off the body. seam: where the sleeve is sewn on, from the shoulder edge to under
+  // the arm. y: where a short sleeve ends. arm: how loose the sleeve is.
+  const FIT = {
+    right: { off: 4, hem: 266, arm: 5, y: 176, seam: [[59, 103], [65, 118, 62, 136, 57, 150]] },
+    tight: { off: -1, hem: 248, arm: 0.5, y: 158, seam: [[47, 101], [56, 116, 55, 134, 52, 148]] },
+    big: { off: 17, hem: 296, arm: 12, y: 206, seam: [[60, 103], [70, 105, 80, 112, 83, 124], [82, 140, 76, 152, 71, 164]] },
+  };
+  const sideOf = (F) => { const w = B.waist + F.off; const h = B.hip + F.off - 1; const y0 = endOf(F.seam[F.seam.length - 1])[1]; return [[B.chest + 4 + F.off * 0.8, y0 + 22, w, 194, w, B.waistY], [w + 1, 232, h, 246, h, F.hem]]; };
+  function torso(F, neck) {
+    const h = B.hip + F.off - 1;
+    return [neck, ...F.seam, ...sideOf(F), [h - 20, F.hem + 4, 20, F.hem + 5, 0, F.hem + 5]];
+  }
+  // The shade side of the body, from under the right arm to the hem.
+  function shadeSide(F) {
+    const w = B.waist + F.off; const h = B.hip + F.off - 1; const p = endOf(F.seam[F.seam.length - 1]);
+    return one(1, [p, ...sideOf(F), [h - 14, F.hem + 2.5], [h - 13, F.hem - 40, w - 9, 212, w - 13, 192], [w - 17, 178, p[0] - 9, p[1] + 14, p[0], p[1]]], true);
+  }
+  function sleeve(c, y, k, F) {
+    const o = cutAt(push(OUT, k), y); const n = cutAt(push(INN, -Math.min(k, 7) * 0.7), y - 1);
+    const e = endOf(o[o.length - 1]); const g = endOf(n[n.length - 1]);
+    return { e, g, svg: both((d) => path(one(d, [...o, [e[0] - 8, y + 2.6, g[0] + 7, y + 2.4], g, ...rev(n).slice(1), [40, 99]], true), c)) + armShade(o, dark(c), 8, 0.6)
+      + both((d) => line(one(d, F.seam), fold(c), 1.300, 0.75)) };
+  }
+  const cuffLine = (r, c, up) => both((d) => line(one(d, [[r.e[0] - 0.300, r.e[1] - up], [r.e[0] - 8, r.e[1] + 3.5 - up, r.g[0] + 8, r.g[1] + 4 - up, r.g[0] + 0.300, r.g[1] - up]]), fold(c), 1, 0.6));
+  function creases(c, F, kind) {
+    if (kind === 'tight') return both((d) => line(one(d, [[50, 178], [36, 186, 20, 188, 8, 186]]), fold(c), 1.800, 0.8) + line(one(d, [[53, 206], [38, 214, 22, 216, 6, 213]]), fold(c), 1.800, 0.85) + line(one(d, [[54, 234], [40, 236, 26, 234, 14, 228]]), fold(c), 1.600, 0.7) + line(one(d, [[46, 144], [36, 152, 28, 152, 20, 148]]), fold(c), 1.600, 0.6));
+    if (kind === 'big') return both((d) => line(one(d, [[50, 160], [44, 200, 48, 240, 44, 288]]), fold(c), 1.800, 0.7) + line(one(d, [[30, 150], [28, 200, 32, 240, 26, 290]]), fold(c), 1.600, 0.55) + line(one(d, [[61, 180], [64, 216, 61, 250, 64, 288]]), fold(c), 1.600, 0.5));
+    return both((d) => line(one(d, [[49, 152], [42, 160, 36, 162, 30, 162]]), fold(c), 1.500, 0.55) + line(one(d, [[50, 232], [44, 242, 42, 252, 42, 262]]), fold(c), 1.300, 0.4));
+  }
+  // The hem stitch: a line just above the bottom edge.
+  const hemLine = (F, c, up) => { const h = B.hip + F.off - 1.5; return line(`M${f1(CX - h)} ${F.hem - up}C${f1(CX - h + 20)} ${F.hem + 4 - up} ${CX - 20} ${F.hem + 5 - up} ${CX} ${F.hem + 5 - up}S${f1(CX + h - 20)} ${F.hem + 4 - up} ${f1(CX + h)} ${F.hem - up}`, fold(c), 1, 0.5); };
+  function tee(c, o) {
+    const q = o || {}; const F = FIT[q.fit || 'right'];
+    const r = sleeve(c, F.y, F.arm, F);
+    return r.svg + cuffLine(r, c, 6) + path(sym(torso(F, [21, 95])), c) + path(shadeSide(F), dark(c), ' opacity=".6"') + both((d) => line(one(d, F.seam), fold(c), 1.300, 0.75)) + creases(c, F, q.fit) + hemLine(F, c, 6) + neckline(c, q.neck || 'crew');
+  }
+  // The hole for the neck is drawn in skin over the cloth, then the rib around it.
+  function neckline(c, kind, skin) {
+    const deep = kind === 'v' ? 122 : 108;
+    const d = kind === 'v' ? `M${CX - 21} 94Q${CX - 12} 106 ${CX} ${deep}Q${CX + 12} 106 ${CX + 21} 94` : `M${CX - 21} 94C${CX - 17} ${deep - 2} ${CX - 8} ${deep} ${CX} ${deep}S${CX + 17} ${deep - 2} ${CX + 21} 94`;
+    return `<path data-skin="1" d="${d}Q${CX + 14} 88 ${CX + 13} 78H${CX - 13}Q${CX - 14} 88 ${CX - 21} 94Z" fill="${skin || 'var(--w-skin)'}"/>` + path(`M${CX - 13} 78q13 11 26 0v5c-6 8-20 8-26 0z`, 'var(--w-shade)', ' opacity=".6"') + line(d, dark(c), 4.500) + line(d, fold(c), 1, 0.5);
+  }
+  const collar = (c, open) => both((d) => path(one(d, open ? [[15, 80], [23, 90], [26, 100], [15, 118], [2, 104], [10, 94]] : [[14, 80], [21, 88], [24, 97], [14, 112], [1, 98], [9, 92]], true), c) + line(one(d, open ? [[23, 90], [26, 100], [15, 118], [2, 104]] : [[21, 88], [24, 97], [14, 112], [1, 98]]), fold(c), 1.200, 0.8));
+  function shirt(c, o) {
+    const q = o || {}; const F = Object.assign({}, FIT.right, { off: 3, hem: q.tucked ? B.waistY - 2 : 266 });
+    const short = q.sleeve === 'short'; const rolled = q.sleeve === 'rolled';
+    const r = short ? sleeve(c, 180, 6, F) : sleeve(c, rolled ? 222 : 268, 4, F);
+    let s = r.svg + cuffLine(r, c, short ? 6 : rolled ? 14 : 11);
+    s += path(sym(torso(F, [20, 94])), c) + path(shadeSide(F), dark(c), ' opacity=".55"') + both((d) => line(one(d, F.seam), fold(c), 1.300, 0.75)) + creases(c, F);
+    if (q.stripe) { let l = ''; for (let x = -52; x <= 52; x += 8) if (x) l += `M${CX + x} ${Math.abs(x) < 24 ? 118 : 108}V${F.hem + 2}`; s += line(l, q.stripe, 1.100, 0.5); }
+    if (q.open) s += path(`M${CX - 14} 92L${CX} 124L${CX + 14} 92Q${CX} 100 ${CX - 14} 92Z`, 'var(--w-skin)') + path(`M${CX - 13} 86q13 13 26 0l-3 11q-10 8-20 0z`, 'var(--w-shade)', ' opacity=".55"');
+    s += line(`M${CX} ${q.open ? 122 : 104}V${F.hem + 3}`, fold(c), 1.300, 0.75);
+    for (let y = q.open ? 134 : 124; y < F.hem - 6; y += 24) s += `<circle cx="${CX + 0.1}" cy="${y}" r="1.900" fill="${fold(c)}"/>`;
+    if (!q.tucked) { const h = B.hip + F.off - 1; s += path(sym([[h, F.hem - 1], [h - 8, F.hem + 10, 22, F.hem + 13, 0, F.hem + 13], [0, F.hem - 2]]), c) + path(one(1, [[h, F.hem - 1], [h - 3, F.hem + 4, h - 9, F.hem + 7, h - 14, F.hem + 8.5], [h - 14, F.hem - 1]], true), dark(c), ' opacity=".55"') + line(`M${CX - h} ${F.hem}C${CX - h + 8} ${F.hem + 10} ${CX - 22} ${F.hem + 13} ${CX} ${F.hem + 13}S${CX + h - 8} ${F.hem + 10} ${CX + h} ${F.hem}`, fold(c), 1.100, 0.5); }
+    return s + collar(c, q.open);
+  }
+  function polo(c, o) {
+    let s = tee(c, o);
+    s += path(`M${CX - 14} 90L${CX} 122L${CX + 14} 90Q${CX} 100 ${CX - 14} 90Z`, 'var(--w-skin)') + path(`M${CX - 13} 84q13 13 26 0l-3 12q-10 8-20 0z`, 'var(--w-shade)', ' opacity=".55"');
+    s += line(`M${CX - 5} 118V146H${CX + 5}V118`, fold(c), 1.200, 0.7) + `<circle cx="${CX}" cy="130" r="1.800" fill="${fold(c)}"/><circle cx="${CX}" cy="140" r="1.800" fill="${fold(c)}"/>`;
+    return s + collar(c, true);
+  }
+  const tie = (c) => path(`M${CX - 6} 100h12l-2.500 12 7.500 74-11 15-11-15 7.500-74z`, c) + path(`M${CX - 6} 100h12l-2.500 12h-7z`, dark(c)) + line(`M${CX - 5} 128l10-7M${CX - 7} 146l13-9M${CX - 8} 164l15-10M${CX - 9} 182l16-11`, lite(c), 1.500, 0.55);
+
+  /* ---------- layers ---------- */
+  function jacket(c, o) {
+    const q = o || {}; const hem = 284; const v = 212; // the V closes at the top button, just above the belly's widest point
+    const SEAM = { seam: [[60, 101.5], [66, 116, 63, 136, 58, 150]] };
+    let s = sleeve(c, 262, 4.5, SEAM).svg + both((d) => line(one(d, [[62, 178], [68, 184, 74, 184, 80, 180]]), fold(c), 1.300, 0.45));
+    const side = [[18, 88], [30, 95, 46, 97, 60, 101.5], [66, 116, 63, 136, 58, 150], [B.chest + 4, 172, B.waist + 4, 194, B.waist + 4, 214], [B.waist + 6, 236, B.hip + 8, 258, B.hip + 8, hem], [44, hem + 5, 20, hem + 4, 9, hem - 6], [5, 262, 2, 240, 0, v], [9, 172, 14, 128, 18, 88]];
+    s += both((d) => path(one(d, side, true), c));
+    s += path(one(1, [[B.pit + 4, B.pitY + 2], [B.chest + 4, 172, B.waist + 4, 194, B.waist + 4, 214], [B.waist + 6, 236, B.hip + 8, 258, B.hip + 8, hem], [50, hem + 3], [50, 244, 44, 200, B.pit - 6, 172], [B.pit - 4, 162, B.pit, 156, B.pit + 4, B.pitY + 2]], true), dark(c), ' opacity=".7"');
+    s += line(`M${CX} ${v}C${CX + 1} 240 ${CX + 4} 262 ${CX + 9} ${hem - 6}`, dark(c), 2);
+    const L = mixc(c, lum(c) < 0.12 ? '#FFFFFF' : '#05070F', 0.1); // lapels, medium wide with a notch
+    s += both((d) => path(one(d, [[15, 82], [23, 88], [35, 112], [27, 116], [33, 126], [20, 164, 10, 192, 0, v], [7, 176, 11, 140, 15, 82]], true), L) + line(one(d, [[23, 88], [35, 112], [27, 116], [33, 126], [20, 164, 10, 192, 0, v]]), dark(c), 1.500, 0.95));
+    s += both((d) => line(one(d, [[25, 238], [48, 240]]), dark(c), 2.200, 0.95)) + line(one(-1, [[-30, 146], [-46, 144]]), dark(c), 2, 0.9);
+    s += `<circle cx="${CX + 4}" cy="${v + 5}" r="2.700" fill="${fold(c)}"/><circle cx="${CX + 6}" cy="${v + 30}" r="2.700" fill="${fold(c)}"/>`;
+    if (q.square) s += path(`M${CX + 31} 145l3-8 4 5 4-6 4 9z`, q.square);
+    return s;
+  }
+  // Worn open: two straight fronts that leave a column down the middle.
+  function overshirt(c, o) {
+    const q = o || {}; const hem = 278;
+    const SEAM = { seam: [[59, 102.5], [65, 117, 62, 136, 57, 150]] };
+    const r = sleeve(c, q.rolled ? 224 : 268, 6, SEAM);
+    let s = r.svg + cuffLine(r, c, q.rolled ? 13 : 11);
+    s += both((d) => path(one(d, [[18, 90], [30, 97, 46, 99, 59, 102.5], [65, 117, 62, 136, 57, 150], [B.chest + 4, 172, B.waist + 5, 194, B.waist + 5, 214], [B.waist + 7, 236, B.hip + 6, 256, B.hip + 6, hem], [44, hem + 4, 30, hem + 4, 22, hem + 2], [20, 220, 17, 160, 18, 90]], true), c));
+    s += path(one(1, [[B.pit + 4, B.pitY + 2], [B.chest + 4, 172, B.waist + 5, 194, B.waist + 5, 214], [B.waist + 7, 236, B.hip + 6, 256, B.hip + 6, hem], [50, hem + 3], [50, 244, 46, 200, B.pit - 5, 170], [B.pit - 3, 160, B.pit, 156, B.pit + 4, B.pitY + 2]], true), dark(c), ' opacity=".7"');
+    s += both((d) => line(one(d, [[22, hem + 1], [20, 220, 17, 160, 19, 100]]), fold(c), 1.400, 0.85) + line(one(d, [[26, hem + 1], [24, 220, 22, 160, 24, 112]]), fold(c), 1, 0.5));
+    s += both((d) => path(one(d, [[30, 148], [50, 148], [50, 170], [40, 175], [30, 170]], true), lite(c)) + line(one(d, [[30, 156], [50, 156]]), fold(c), 1.200, 0.8));
+    return s + both((d) => path(one(d, [[14, 80], [22, 86], [36, 108], [18, 122], [16, 104]], true), lite(c)) + line(one(d, [[22, 86], [36, 108], [18, 122]]), fold(c), 1.300, 0.85));
+  }
+  function kurta(c, o) {
+    const q = o || {}; const hem = q.hem || 376;
+    const SEAM = { seam: [[59, 103], [65, 118, 62, 136, 57, 150]] };
+    const r = sleeve(c, 262, 4.5, SEAM);
+    let s = r.svg;
+    if (q.trim) s += both((d) => line(one(d, [[r.e[0] - 1.200, r.e[1] - 5], [r.e[0] - 8, r.e[1] - 1.5, r.g[0] + 8, r.g[1] - 1, r.g[0] + 1.200, r.g[1] - 5]]), q.trim, 2.600));
+    s += path(sym([[17, 92], [30, 98, 46, 100, 59, 103], [65, 118, 62, 136, 57, 150], [B.chest + 3, 172, B.waist + 5, 196, B.waist + 5, 216], [B.waist + 6, 260, B.hip + 5, 320, B.hip + 6, hem], [44, hem + 5, 20, hem + 6, 0, hem + 6]]), c);
+    s += path(one(1, [[B.pit + 3, B.pitY + 2], [B.chest + 3, 172, B.waist + 5, 196, B.waist + 5, 216], [B.waist + 6, 260, B.hip + 5, 320, B.hip + 6, hem], [48, hem + 3], [48, 320, 50, 240, 46, 190], [47, 174, 50, 160, B.pit + 3, B.pitY + 2]], true), dark(c), ' opacity=".65"');
+    s += both((d) => line(one(d, [[B.hip + 5, 290], [B.hip + 3, 320, B.hip + 1, 350, B.hip, hem + 1]]), dark(c), 1.800, 0.9) + line(one(d, [[34, 250], [36, 300, 34, 340, 36, hem]]), fold(c), 1.400, 0.45) + line(one(d, [[14, 262], [15, 310, 13, 340, 14, hem + 2]]), fold(c), 1.300, 0.35));
+    s += path(`M${CX - 8} 98h16v82q-8 6-16 0z`, lite(c)) + line(`M${CX - 8} 98v82q8 6 16 0V98`, q.trim || fold(c), 1.500, 0.9);
+    for (let y = 116; y < 178; y += 15) s += `<circle cx="${CX}" cy="${y}" r="2" fill="${q.trim || fold(c)}"/>`;
+    s += path(sym([[0, 101], [9, 100, 15, 94, 17, 84], [21, 88], [20, 98, 12, 109, 0, 110]]), lite(c)) + line(one(1, [[0, 110], [12, 109, 20, 98, 21, 88]]) + one(-1, [[0, 110], [12, 109, 20, 98, 21, 88]]), q.trim || fold(c), 1.400, 0.9);
+    return s;
+  }
+  function nehru(c, o) {
+    const q = o || {}; const hem = 280;
+    let s = both((d) => path(one(d, [[15, 90], [28, 97, 42, 99, 54, 101.5], [56, 118, 53, 136, 57, 152], [B.chest + 5, 172, B.waist + 7, 194, B.waist + 7, 214], [B.waist + 8, 236, B.hip + 8, 258, B.hip + 8, hem], [44, hem + 4, 28, hem + 4, 15, hem + 2], [13, 220, 12, 150, 15, 90]], true), c));
+    s += path(one(1, [[B.pit + 4, B.pitY + 4], [B.chest + 5, 172, B.waist + 7, 194, B.waist + 7, 214], [B.waist + 8, 236, B.hip + 8, 258, B.hip + 8, hem], [50, hem + 3], [50, 244, 46, 200, B.pit - 5, 172], [B.pit - 3, 162, B.pit, 156, B.pit + 4, B.pitY + 4]], true), dark(c), ' opacity=".7"');
+    s += both((d) => line(one(d, [[15, hem + 1], [13, 220, 12, 150, 15, 96]]), fold(c), 1.500, 0.9) + line(one(d, [[30, 236], [50, 238]]), dark(c), 2, 0.9) + line(one(d, [[54, 101.5], [56, 118, 53, 136, 57, 152]]), fold(c), 1.500, 0.9));
+    s += both((d) => path(one(d, [[13, 82], [20, 84], [24, 98], [16, 108], [13, 98]], true), lite(c)) + line(one(d, [[20, 84], [24, 98], [16, 108]]), fold(c), 1.200, 0.8));
+    if (q.square) s += path(`M${CX + 30} 146l3-9 4 5 4-6 4 10z`, q.square);
+    return s;
+  }
+  // Bare chest, for the drawings that show where a lotion or a wash goes.
+  function bare(o) {
+    const F = { off: -1, hem: B.hipY, seam: [[52, 102], [58, 116, 57, 134, 54, 148]] }; const N = o.skinShade;
+    return path(sym(torso(F, [20, 94])), inkOf(o)('chest', o.skin)) + path(shadeSide(F), N, ' opacity=".35"') + both((d) => line(one(d, [[48, 150], [40, 162, 26, 164, 10, 158]]), N, 1.600, 0.6)) + line(`M${CX} 228v7`, N, 2, 0.7);
+  }
+  const PARTS = {
+    bare: (p, o) => bare(o), shoes: (p) => (SHOES[p.kind] || SHOES.sneaker)(p.c, p), trousers: (p) => trousers(p.c, p), jeans: (p) => trousers(p.c, Object.assign({ kind: 'jeans' }, p)), pyjama: (p) => trousers(p.c, Object.assign({ kind: 'pyjama', leg: -1 }, p)),
+    shorts: (p) => shorts(p.c, p), belt: (p) => belt(p.c), tee: (p) => tee(p.c, p), polo: (p) => polo(p.c, p), shirt: (p) => shirt(p.c, p), tie: (p) => tie(p.c),
+    jacket: (p) => jacket(p.c, p), overshirt: (p) => overshirt(p.c, p), kurta: (p) => kurta(p.c, p), nehru: (p) => nehru(p.c, p),
+  };
+  const PERSON = { skin: '#C9A27E', skinShade: '#A47C5B', hair: '#3A302B', moustache: false, glasses: false, beard: 0 };
+  /* The whole man in one outfit. person: how he looks. layers: [{ p: 'tee', c: '#1C5439', … }] from the feet up.
+     view: 'full' (default), 'top' (head to hips), 'legs' (waist to floor), or a viewBox of your own. */
+  const VIEW = { full: [20, 4, 200, 520], face: [70, 6, 100, 100], top: [22, 6, 196, 300], legs: [40, 196, 160, 330], tee: [24, 70, 192, 240] };
+  function draw(person, layers, opts) {
+    const q = opts || {}; const o = Object.assign({}, PERSON, person, { mark: q.mark });
+    const has = (k) => layers.some((l) => l.p === k);
+    const v = Array.isArray(q.view) ? q.view : VIEW[q.view || 'full'];
+    let s = q.shadow === false ? '' : `<ellipse cx="${CX}" cy="514" rx="74" ry="7" fill="#161A30" opacity=".16"/>`;
+    s += body(o, { legs: !has('trousers') && !has('jeans') && !has('pyjama'), feet: !has('shoes') });
+    s += layers.map((l) => (PARTS[l.p] ? PARTS[l.p](l, o) : '')).join('');
+    if (q.head !== false) s += head(o);
+    return `<svg viewBox="${v.join(' ')}"${q.slice ? ' preserveAspectRatio="xMidYMid slice"' : ''} style="--w-skin:${o.skin};--w-shade:${o.skinShade}" aria-hidden="true">${s}${q.over || ''}</svg>`;
+  }
+  return { draw, parts: Object.keys(PARTS), mix: mixc, lum, _b: B };
+})();
+
+/* ================= looks =================
+   Clothes, skin care, hair and posture, in one tab. Everything personal (the texts, photos, colours and products) comes from
+   the person's own looks plan: a private document in the synced app, an imported file on the phone. This file only knows how
+   to show such a plan, so it says nothing about anyone. Texts are escaped like everywhere else, and every picture, also a
+   drawing that came with the plan, is shown through <img>, so a plan can never run code. */
+const LOOKS = (() => {
+  const data = () => (S.looks && typeof S.looks === 'object' && S.looks.v ? S.looks : null);
+  const list = (a) => (Array.isArray(a) ? a : []);
+  const okHex = (c, d) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c) : d || '#8E96C6');
+  const mine = () => (S.profile && S.profile.looks) || {};
+  const saveMine = (patch) => saveProfile({ looks: Object.assign({}, mine(), patch) });
+
+  /* ---------- pictures ---------- */
+  const urls = new Map();
+  function toBlobUrl(src) {
+    const m = /^data:(image\/[a-z0-9.+-]+);base64,(.*)$/i.exec(src);
+    if (!m) return '';
+    const bin = atob(m[2]); const a = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([a], { type: m[1] }));
+  }
+  // A picture by its name: a drawing kept inside the plan, a photo kept next to it (synced app), or a photo inside the imported file (phone).
+  function picUrl(name) {
+    const d = data();
+    if (!d || !name) return '';
+    const key = `${d.generated}|${name}`;
+    const a = d.art && d.art[name];
+    if (typeof a === 'string') { if (!urls.has(key)) urls.set(key, 'data:image/svg+xml,' + encodeURIComponent(a)); return urls.get(key); }
+    const p = d.photos && d.photos[name];
+    if (!p) return '';
+    if (typeof p.src === 'string') { if (!urls.has(key)) { try { urls.set(key, toBlobUrl(p.src)); } catch (e) { urls.set(key, ''); } } return urls.get(key); }
+    return /^[\w.-]+$/.test(p.id || '') ? '/_blob/' + p.id : '';
+  }
+  const posOf = (s) => (/^[\d.]+% [\d.]+%$/.test(s || '') ? s : '50% 50%');
+  function pic(name, cls, alt, pos) {
+    const u = picUrl(name);
+    return u ? html`<img class="${cls || ''}" src="${u}" alt="${alt || ''}" decoding="async"${pos ? raw(` style="object-position:${posOf(pos)}"`) : ''}>` : html`<span class="${cls || ''} nopic"></span>`;
+  }
+  // A photo at its own shape, with lines drawn over it, a label, and numbered marks.
+  function photo(name, o) {
+    const q = o || {}; const p = (data().photos || {})[name] || {};
+    const ratio = p.w && p.h ? `${+p.w} / ${+p.h}` : '4 / 5';
+    return html`<div class="ph" style="aspect-ratio:${ratio}">${pic(name, '', q.alt)}${q.over ? pic(q.over, 'over') : ''}${q.tag ? html`<span class="ph-tag" style="left:${+q.tag[1]}%;top:${+q.tag[2]}%">${q.tag[0]}</span>` : ''}${list(q.marks).map(mark)}</div>`;
+  }
+  const mark = ([n, x, y]) => html`<b class="ph-n" style="left:${+x}%;top:${+y}%">${n}</b>`;
+  // A drawing is filled in after the render pass (fillArt), so a re-render never parses it again.
+  const art = (key, cls) => html`<span class="art${cls ? ' ' + cls : ''}" data-art="${key}|${data().generated}" aria-hidden="true"></span>`;
+
+  /* ---------- the drawn man and his clothes ---------- */
+  const man = (extra) => { const p = data().person || {}; return Object.assign({ skin: okHex(p.skin, '#C9A27E'), skinShade: okHex(p.skinShade, '#A47C5B'), hair: okHex(p.hair, '#3A302B'), moustache: !!p.moustache, glasses: !!p.glasses, beard: clamp(+p.beard || 0, 0, 1) }, extra); };
+  const WORDS = ['kind', 'neck', 'fit', 'sleeve']; const COLOURS = ['c', 'square', 'trim', 'stripe', 'sole']; const FLAGS = ['tucked', 'open', 'rolled']; const NUMS = ['hem', 'top', 'leg'];
+  function layers(ls, colours) {
+    return list(ls).filter((l) => l && WEAR.parts.includes(l.p)).map((l, i) => {
+      const o = { p: l.p };
+      for (const k of WORDS) if (/^[a-z]{1,12}$/.test(l[k] || '')) o[k] = l[k];
+      for (const k of COLOURS) if (l[k]) o[k] = okHex(l[k]);
+      for (const k of FLAGS) if (l[k] === true) o[k] = true;
+      for (const k of NUMS) if (Number.isFinite(l[k])) o[k] = l[k];
+      if (colours && colours[i]) o.c = okHex(colours[i]);
+      if (!o.c) o.c = '#8E96C6';
+      return o;
+    });
+  }
+  const viewOf = (v) => (Array.isArray(v) && v.length === 4 && v.every(Number.isFinite) ? v : /^[a-z]+$/.test(v || '') ? v : 'full');
+  const outfit = (id) => list(data() && data().clothes && data().clothes.outfits).find((o) => o.id === id);
+  const garment = (id) => list(data().clothes.garments).find((g) => g.id === id);
+  const altOf = (o) => clamp((U.looks.alt[o.id] || 0), 0, Math.max(0, list(o.alts).length - 1));
+  const dressed = (o, n) => layers(o.layers, (list(o.alts)[n] || {}).c);
+  function draw(key) {
+    if (!data()) return '';
+    const [k, id, n] = String(key).split('|');
+    if (k === 'fit') { const o = outfit(id); return o ? WEAR.draw(man(), dressed(o, +n || 0)) : ''; }
+    if (k === 'cut') { const g = garment(id); const p = g && list(g.pics)[+n]; return p ? WEAR.draw(man(), layers(p.layers), { view: viewOf(p.view), shadow: false }) : ''; }
+    if (k === 'waist') { const w = data().clothes.build.waist; return WEAR.draw(man(), layers(w.layers), { view: viewOf(w.view), shadow: false, slice: true, over: '<path d="M62 206H178M62 197v18M178 197v18" fill="none" stroke="#161A30" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/><path d="M62 206H178M62 197v18M178 197v18" fill="none" stroke="#FFC21A" stroke-width="2.600" stroke-linecap="round"/>' }); }
+    if (k === 'zone') {
+      const z = String(id).split('-'); const face = z.length === 1 && !['hands', 'elbows'].includes(z[0]);
+      return face ? WEAR.draw(man({ glasses: false }), [{ p: 'tee', c: '#22335A' }], { view: 'face', mark: z, shadow: false, slice: true }) : WEAR.draw(man({ glasses: false }), [{ p: 'bare', c: '#22335A' }, { p: 'shorts', c: '#22335A' }], { mark: z });
+    }
+    return '';
+  }
+
+  /* ================= clothes ================= */
+  const GROUNDS = ['haldi', 'cotton', 'sky', 'rose'];
+  function viewClothes(d) {
+    const c = d.clothes; const b = c.build;
+    return html`<div class="lookbook" role="group" aria-label="Outfits">${list(c.outfits).map((o) => {
+      const n = altOf(o);
+      return html`<button type="button" class="look" data-ground="${GROUNDS.includes(o.bg) ? o.bg : 'haldi'}" data-act="openOutfit" data-id="${o.id}" data-key="look-${o.id}"><span class="look-h"><b>${o.name}</b><span>${o.line}</span></span>${art(`fit|${o.id}|${n}`)}</button>`;
+    })}</div>
+    <h2 class="sec-h"><span>What suits your build</span></h2>
+    <section class="group build">
+      <div class="build-pics">${tryOn(okHex(b.tee), html`${pic(b.over, 'over')}${list(b.marks).map(mark)}`)}<div class="build-w">${art('waist')}${b.waist && b.waist.mark ? mark(b.waist.mark) : ''}</div></div>
+      <div class="pad stack"><p class="lead">${b.title}</p><p class="small muted">${b.text}</p>
+      <ol class="rules">${list(b.rules).map(([h, t], i) => html`<li><b class="n">${i + 1}</b><span><b>${h}</b><span class="small muted">${t}</span></span></li>`)}</ol></div>
+    </section>
+    <h2 class="sec-h"><span>Your colours</span><button type="button" class="btn-link" data-act="openColour" data-i="0">Try them on</button></h2>
+    <div class="group pad">${swatches(c.colours.wear, 0, 'openColour', -1)}</div>
+    <div class="tiles mt12">
+      <button type="button" class="tile" data-act="openGarment" data-id="tee"><span class="tile-p trio">${[0, 1, 2].map((n) => art(`cut|tee|${n}`))}</span><span class="tile-t"><b>How each piece fits</b><span>Tees, shirts, trousers, suits</span></span></button>
+      <button type="button" class="tile" data-act="openSizes"><span class="tile-p">${tape()}</span><span class="tile-t"><b>Sizes and shopping</b><span>What to buy now, and later</span></span></button>
+    </div>`;
+  }
+  // A tape measure, drawn: the picture for the sizes card.
+  const tape = () => raw('<svg class="tape" viewBox="0 0 160 110" aria-hidden="true"><path d="M58 88H150V62H96" fill="none" stroke="#C98F00" stroke-width="0"/><path d="M56 62h96v26H56z" fill="#F4BE45"/><path d="M56 62h96v5H56z" fill="#FFD77A"/><path d="M68 88V77M80 88V73M92 88V77M104 88V73M116 88V77M128 88V73M140 88V77" stroke="#161A30" stroke-width="2.500" stroke-linecap="round"/><path d="M150 58h5v34h-5z" fill="#6B7190"/><circle cx="50" cy="55" r="37" fill="#2D3E9A"/><path d="M50 18a37 37 0 0 1 0 74c12-6 20-20 20-37s-8-31-20-37z" fill="#22307C"/><circle cx="50" cy="55" r="22" fill="#F6F1E7"/><circle cx="50" cy="55" r="8" fill="#B4412E"/></svg>');
+  const swatches = (cols, from, act, on) => html`<div class="sws">${list(cols).map(([name, c], i) => html`<button type="button" class="sw" data-act="${act}" data-i="${from + i}"${on === -1 ? '' : raw(` aria-pressed="${on === from + i ? 'true' : 'false'}"`)}><i style="background:${okHex(c)}"></i>${name}</button>`)}</div>`;
+  /* Trying a colour needs no pixel work: the colour lies at the back, the folds of the cloth are multiplied over it, and the
+     photo with the shirt cut out goes on top. Light cloth gets softer folds, or it looks grey. */
+  function tryOn(colour, on) {
+    const l = WEAR.lum(colour); const folds = l > 0.6 ? 0.62 : l > 0.35 ? 0.85 : 1;
+    return html`<div class="try" style="--c:${colour};--f:${folds}">${pic('tryFolds', 'folds')}${pic('tryHole', 'hole', 'Your photo with this shirt colour')}${on || ''}</div>`;
+  }
+  const colourAt = (i) => { const c = data().clothes.colours; const all = list(c.wear).concat(list(c.skip)); const hit = all[i]; return hit ? { name: hit[0], c: okHex(hit[1]), why: hit[2], ok: i < list(c.wear).length } : { name: 'Your own pick', c: okHex(U.looks.any, '#7A3B8F'), why: c.any, own: true }; };
+  function colourSheet() {
+    const c = data().clothes.colours; const i = U.looks.colour; const now = colourAt(i);
+    return html`<div class="try-top">${tryOn(now.c)}</div>
+    <div class="try-say" aria-live="polite"><div class="spread"><p class="lead">${now.name}</p>${now.own ? '' : html`<span class="tag ${now.ok ? 'good' : 'warn'}">${now.ok ? 'Wear it' : 'Skip it'}</span>`}</div><p class="small muted">${now.why}</p></div>
+    <h4 class="sub-h">Wear these</h4>
+    <div class="group pad">${swatches(c.wear, 0, 'colour', i)}</div>
+    <h4 class="sub-h">Skip these</h4>
+    <div class="group pad stack">${swatches(c.skip, list(c.wear).length, 'colour', i)}</div>
+    <div class="group"><label class="row"><input type="color" class="anyc" value="${okHex(U.looks.any, '#7A3B8F')}" data-input="anyColour" aria-label="Any other colour"><span class="grow"><span class="title">Try any other colour</span><span class="meta">Pick the colour of a shirt you are looking at</span></span></label></div>
+    ${c.note ? html`<p class="small muted px4">${c.note}</p>` : ''}`;
+  }
+  function outfitSheet(sh) {
+    const o = outfit(sh.id);
+    if (!o) return html`<div class="group empty">This outfit isn't in your plan any more.</div>`;
+    const n = altOf(o); const alts = list(o.alts); const a = alts[n] || {}; const ls = dressed(o, n);
+    return html`<div class="fit-stage" data-ground="${GROUNDS.includes(o.bg) ? o.bg : 'haldi'}">${art(`fit|${o.id}|${n}`)}
+      ${a.tag ? html`<span class="tag fit-tag">${a.tag}</span>` : ''}</div>
+    ${alts.length > 1 ? html`<div class="chips fit-alts" role="group" aria-label="Colours">${alts.map((x, i) => html`<button type="button" class="chip" data-act="outfitAlt" data-id="${o.id}" data-i="${i}" aria-pressed="${i === n ? 'true' : 'false'}"><span class="duo">${Object.entries(x.c || {}).sort((p, q) => q[0] - p[0]).map(([, c]) => okHex(c)).filter((c, k, all) => all.indexOf(c) === k).slice(0, 2).map((c) => html`<i style="background:${c}"></i>`)}</span>${x.name}</button>`)}</div>` : ''}
+    <p class="px4">${o.why}</p>
+    <h4 class="sub-h">What to wear</h4>
+    <div class="group">${list(o.pieces).map((p) => html`<div class="row"><i class="cdot" style="background:${okHex((ls[p.layer] || {}).c)}"></i><span class="grow"><span class="title">${p.name}${p.own ? html` <span class="tag good">You have it</span>` : ''}</span><span class="meta">${p.text}</span></span></div>`)}</div>
+    <div class="group"><button type="button" class="row" data-act="openGarment" data-id="tee"><span class="grow"><span class="title">How each piece should fit</span></span>${icon('right')}</button><button type="button" class="row" data-act="openSizes"><span class="grow"><span class="title">Sizes and shopping</span></span>${icon('right')}</button></div>`;
+  }
+  function garmentSheet() {
+    const all = list(data().clothes.garments); const g = garment(U.looks.garment) || all[0];
+    if (!g) return '';
+    const pics = list(g.pics);
+    return html`<div class="chips" role="group" aria-label="Clothes">${all.map((x) => html`<button type="button" class="chip" data-act="garment" data-id="${x.id}" aria-pressed="${x === g ? 'true' : 'false'}">${x.name}</button>`)}</div>
+    <div class="cuts n${pics.length}" data-key="cuts-${g.id}">${pics.map((p, i) => html`<figure class="cut${p.ok ? ' ok' : ''}">${art(`cut|${g.id}|${i}`)}<figcaption>${p.ok ? icon('check') : icon('close')}${p.label}</figcaption></figure>`)}</div>
+    <h4 class="sub-h">Look for</h4>
+    <div class="group pad"><ul class="yn yes">${list(g.yes).map((t) => html`<li>${icon('check')}<span>${t}</span></li>`)}</ul></div>
+    <h4 class="sub-h">Skip</h4>
+    <div class="group pad"><ul class="yn no">${list(g.no).map((t) => html`<li>${icon('close')}<span>${t}</span></li>`)}</ul></div>`;
+  }
+  function sizesSheet() {
+    const z = data().clothes.sizes; const m = mine().sizes || {};
+    const waist = num(m.waist); const chest = num(m.chest);
+    const out = [waist ? ['Trousers and jeans', `${Math.round(waist)} cm, or ${Math.round(waist / 2.54)} inch`, 'Go by the tape, not by the size you used to buy.'] : null, chest ? ['Tees and shirts', `About ${Math.round(chest + (z.ease || 12))} cm around the chest`, 'That is the size of the shirt itself. Shops list it as garment chest.'] : null, num(m.leg) ? ['Leg length', `${Math.round(num(m.leg))} cm, or ${Math.round(num(m.leg) / 2.54)} inch`, 'The L number on jeans.'] : null, num(m.neck) ? ['Shirt collar', `${Math.round(num(m.neck))} cm`, ''] : null].filter(Boolean);
+    return html`<div class="group">${list(z.fields).map(([k, name, how]) => html`<label class="row size"><span class="grow"><span class="title">${name}</span><span class="meta">${how}</span></span><span class="size-in"><input type="text" inputmode="decimal" autocomplete="off" id="size-${k}" value="${m[k] || ''}" placeholder="–" data-change="size" data-k="${k}" aria-label="${name} in centimetres"><small>cm</small></span></label>`)}</div>
+    <p class="small muted px4">${z.scan}</p>
+    ${out.length ? html`<h4 class="sub-h">In the shop, ask for</h4><div class="group">${out.map(([a, b, t]) => html`<div class="row"><span class="grow"><span class="title">${a}</span>${t ? html`<span class="meta">${t}</span>` : ''}</span><b class="right num">${b}</b></div>`)}</div>` : ''}
+    <h4 class="sub-h">Buy now</h4>
+    <div class="group">${list(z.now).map(([a, t]) => html`<div class="row"><span class="grow"><span class="title">${a}</span><span class="meta">${t}</span></span></div>`)}</div>
+    <p class="small muted px4">${z.nowNote}</p>
+    <h4 class="sub-h">Buy later</h4>
+    <div class="group">${list(z.later).map(([a, t]) => html`<div class="row"><span class="grow"><span class="title">${a}</span><span class="meta">${t}</span></span></div>`)}</div>
+    <p class="small muted px4">${z.laterNote}</p>
+    ${list(z.shops).length ? html`<h4 class="sub-h">Where</h4><div class="group">${z.shops.map(([a, t, u]) => html`<a class="row" href="${webUrl(u)}" target="_blank" rel="noopener"><span class="grow"><span class="title">${a}</span><span class="meta">${t}</span></span>${icon('out')}</a>`)}</div>` : ''}`;
+  }
+  const webUrl = (u) => (/^https:\/\//.test(u || '') ? u : '#');
+
+  /* ================= skin care =================
+     A care day starts in the afternoon and ends the next afternoon, so a late night still counts as the same day. Each tick is saved
+     in the log under that day: care['part.step'] = when. Everything else (what is due, the first week, twice a week) is
+     worked out from those ticks. */
+  const care = () => (data() && data().care) || null;
+  const startHour = () => clamp(num(care().start) || 0, 0, 23);
+  const careDate = () => { const n = new Date(); const t = ymd(n); return n.getHours() < startHour() ? addDays(t, -1) : t; };
+  let CX = null; let CX_FOR = null;
+  // For every step, the days it was ticked, in order. Rebuilt only when the log changes.
+  function careIx() {
+    if (CX && CX_FOR === S.days) return CX;
+    CX = new Map(); CX_FOR = S.days;
+    for (const d of Object.keys(S.days).sort()) for (const k of Object.keys((S.days[d] && S.days[d].care) || {})) { if (!CX.has(k)) CX.set(k, []); CX.get(k).push(d); }
+    return CX;
+  }
+  const ticked = (date, key) => !!(S.days[date] && S.days[date].care && S.days[date].care[key]);
+  const keyFor = (part, st) => `${part.id}.${st.id}`;
+  // Is this step for today? { due } or { wait: why it is not }.
+  function stepState(part, st, date) {
+    const key = keyFor(part, st);
+    if (ticked(date, key)) return { due: true };
+    if (st.after) {
+      const first = (careIx().get(st.after.step) || [])[0];
+      const from = first ? addDays(first, +st.after.days || 7) : '';
+      if (!first || date < from) return { wait: from ? `from ${fmtDate(from)}` : `from a week after your first night of it` };
+    }
+    if (st.unless && ticked(date, st.unless)) return { wait: 'not right after a trim' };
+    if (st.every) {
+      const past = (careIx().get(key) || []).filter((d) => d < date);
+      if (past.length) {
+        const slow = st.every.slow; const gap = slow && daysBetween(past[0], date) >= +slow.days ? +slow.gap : +st.every.gap;
+        const next = addDays(past[past.length - 1], gap || 3);
+        if (date < next) return { wait: `next ${fmtDate(next)}` };
+      }
+    }
+    return { due: true };
+  }
+  const dueSteps = (part, date) => list(part.steps).filter((s) => stepState(part, s, date).due);
+  const partDone = (part, date) => { const s = dueSteps(part, date); return s.length > 0 && s.every((x) => ticked(date, keyFor(part, x))); };
+  const partIndex = (p) => list(care().parts).indexOf(p);
+  const nextPart = (p) => { const ps = list(care().parts); return ps[(partIndex(p) + 1) % ps.length]; };
+  // The part of the day you are up to. Two parts can start at the same hour (shower, dry off): then it is the first one not finished.
+  function partNow() {
+    const n = new Date(); const rel = (h) => (h - startHour() + 24) % 24; const t = rel(n.getHours() + n.getMinutes() / 60);
+    const ps = list(care().parts); const from = Math.max(...ps.map((p) => rel(+p.from)).filter((h) => h <= t), 0);
+    const same = ps.filter((p) => rel(+p.from) === from); const date = careDate();
+    return same.find((p) => !partDone(p, date)) || same[same.length - 1] || ps[0];
+  }
+  const partShown = () => list(care().parts).find((p) => p.id === U.looks.part) || partNow();
+  // How much of a day's routine was done, from 0 to 1. Steps that only count when you go out are left aside.
+  function dayShare(date) {
+    let due = 0; let done = 0;
+    for (const p of list(care().parts)) for (const s of dueSteps(p, date)) if (!s.optional) { due++; if (ticked(date, keyFor(p, s))) done++; }
+    return due ? done / due : 0;
+  }
+  function viewCare(d) {
+    const c = d.care; const date = careDate(); const p = partShown(); const now = partNow();
+    const steps = list(p.steps); const waits = steps.map((s) => [s, stepState(p, s, date)]).filter(([, x]) => !x.due);
+    const left = list(c.buy).filter(([k]) => !(mine().bought || {})[k]); const cost = left.reduce((a, b) => a + (+b[4] || 0), 0);
+    const mon = mondayOf(date);
+    return html`<section class="session care" aria-labelledby="care-h">
+      <h2 id="care-h">${p.name}</h2>
+      <p class="focus">About ${p.at}${p === now ? '' : html` · <button type="button" class="btn-link on-hero" data-act="carePart" data-id="">Back to now</button>`}</p>
+      <p class="meta">${p.line}</p>
+      <div class="stops" role="group" aria-label="Parts of your day">${list(c.parts).map((x) => html`<button type="button" class="stop" data-act="carePart" data-id="${x.id}" aria-pressed="${x === p ? 'true' : 'false'}" data-done="${partDone(x, date) ? 1 : 0}"><span class="stop-p">${pic(x.pic)}<i>${icon('check')}</i></span>${x.name}</button>`)}</div>
+      <div class="session-body care-body">
+        ${steps.filter((s) => stepState(p, s, date).due).map((s) => stepRow(p, s, date))}
+        ${waits.length ? html`<p class="small muted care-wait">Not today: ${waits.map(([s, x]) => `${s.label || s.name.toLowerCase()} (${x.wait})`).join(', ')}.</p>` : ''}
+        ${list(p.tips).map(([pn, t, w]) => html`<div class="care-tip">${pic(pn, 'care-pic sm')}<span><b>${t}</b><span class="small muted">${w}</span></span></div>`)}
+      </div>
+    </section>
+    <h2 class="sec-h"><span>This week</span></h2>
+    <div class="week care-week">${DOW_ORDER.map((k, i) => { const x = addDays(mon, i); const f = x > date ? 0 : dayShare(x); return html`<div class="wday" data-today="${x === date ? 1 : 0}"><b>${DOW_SHORT[k]}</b><span class="k ring${f >= 1 ? ' full' : ''}" style="--f:${f.toFixed(2)}" role="img" aria-label="${Math.round(f * 100)}% done">${f >= 1 ? icon('check') : ''}</span></div>`; })}</div>
+    <div class="tiles mt16">
+      <button type="button" class="tile" data-act="openFace" data-i="0"><span class="tile-p">${pic(c.map.views.front.photo, 'fill', '', '50% 60%')}${faceDots('front', true)}</span><span class="tile-t"><b>Your skin, up close</b><span>${plural(list(c.map.spots).length, 'spot')}, and what to do</span></span></button>
+      <button type="button" class="tile" data-act="openProducts"><span class="tile-p shelf">${(left.length ? left : list(c.buy)).slice(0, 4).map((b) => pic(b[1]))}</span><span class="tile-t"><b>Your products</b><span>${left.length ? `${left.length} to buy, $${cost.toFixed(2)}` : 'You have everything'}</span></span></button>
+    </div>
+    <div class="group mt12">
+      <button type="button" class="row" data-act="openCareInfo" data-k="time"><span class="grow"><span class="title">What changes, and when</span></span>${icon('right')}</button>
+      <button type="button" class="row" data-act="openCareInfo" data-k="stop"><span class="grow"><span class="title">${c.stop.title}</span></span>${icon('right')}</button>
+    </div>
+    ${c.note ? html`<p class="foot-note">${c.note}</p>` : ''}`;
+  }
+  function stepRow(p, s, date) {
+    const on = ticked(date, keyFor(p, s));
+    return html`<div class="care-row${on ? ' on' : ''}" data-key="cr-${p.id}-${s.id}"><button type="button" class="care-main" data-act="openStep" data-part="${p.id}" data-id="${s.id}">${pic(s.pic, 'care-pic')}<span class="grow"><b>${s.name}</b><span class="small muted">${s.how}</span></span></button><button type="button" class="check" data-act="careTick" data-part="${p.id}" data-id="${s.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}, done">${icon('check')}</button></div>`;
+  }
+  // Today's card: only the part you are up to, as pictures you tap when done.
+  function todayCard() {
+    const c = care();
+    if (!c || !list(c.parts).length) return '';
+    const date = careDate(); const p = partNow(); const steps = dueSteps(p, date); const done = partDone(p, date); const nx = nextPart(p);
+    return html`<section class="group care-card mt12" data-key="care-card" aria-label="Skin care">
+      <button type="button" class="row" data-act="goCare"><span class="grow"><span class="title">Skin care: ${p.name.toLowerCase()}</span><span class="meta">${done ? html`<span class="ok-line">${icon('check')}Done</span> · next: ${nx.name.toLowerCase()}, ${nx.at}` : `About ${p.at} · ${p.line.toLowerCase()}`}</span></span>${icon('right')}</button>
+      <div class="care-dots">${steps.map((s) => { const on = ticked(date, keyFor(p, s)); return html`<button type="button" class="care-dot" data-act="careTick" data-part="${p.id}" data-id="${s.id}" data-key="cd-${p.id}-${s.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}">${pic(s.pic)}<i>${icon('check')}</i><span>${s.short || s.name}</span></button>`; })}</div>
+    </section>`;
+  }
+  const findStep = (part, id) => { const p = list(care().parts).find((x) => x.id === part); return [p, p && list(p.steps).find((x) => x.id === id)]; };
+  function stepSheet(sh) {
+    const [p, s] = findStep(sh.part, sh.id);
+    if (!s) return '';
+    const item = s.buy && list(care().buy).find((b) => b[0] === s.buy); const need = item && !(mine().bought || {})[s.buy];
+    return html`<div class="where">${pic(s.pic, 'where-p')}<span class="where-a">${icon('right')}</span>${art(`zone|${/^[a-z-]+$/.test(s.zone || '') ? s.zone : 'face'}`, 'where-z')}</div>
+    <div class="group pad stack"><p><b>${s.how}</b></p>${s.more ? html`<p class="muted">${s.more}</p>` : ''}</div>
+    ${need ? html`<div class="group"><a class="row" href="${webUrl(item[5])}" target="_blank" rel="noopener">${pic(item[1], 'care-pic sm')}<span class="grow"><span class="title">Still to buy: ${item[2]}</span><span class="meta">$${(+item[4]).toFixed(2)}</span></span>${icon('out')}</a></div>` : ''}`;
+  }
+  function stepFoot(sh) { const [p, s] = findStep(sh.part, sh.id); if (!s) return ''; const on = ticked(careDate(), keyFor(p, s)); return html`<button type="button" class="btn block${on ? '' : ' primary'}" data-act="careTick" data-part="${p.id}" data-id="${s.id}" data-close="1">${on ? 'Not done yet' : 'Done'}</button>`; }
+  // The numbered dots on a photo of the face. Small and still on the card, tappable in the sheet.
+  function faceDots(view, still) {
+    const v = care().map.views[view]; const [x, y, w, h] = v.box; const cur = U.looks.spot;
+    return list(care().map.spots).map((q, i) => list((q.at || {})[view]).map(([a, b]) => { const st = `left:${((a - x) / w * 100).toFixed(1)}%;top:${((b - y) / h * 100).toFixed(1)}%`; return still ? '' : html`<button type="button" class="fdot" style="${st}" data-act="faceSpot" data-i="${i}" aria-pressed="${i === cur ? 'true' : 'false'}" aria-label="${i + 1}. ${q.n}"><b>${i + 1}</b></button>`; }));
+  }
+  function faceSheet() {
+    const m = care().map; const spots = list(m.spots); const i = clamp(U.looks.spot, 0, spots.length - 1); const s = spots[i]; const view = m.views[U.looks.view] ? U.looks.view : s.view; const v = m.views[view];
+    return html`<div class="seg" role="group" aria-label="Side">${Object.entries(m.views).map(([k, x]) => html`<button type="button" data-act="faceView" data-v="${k}" aria-pressed="${k === view ? 'true' : 'false'}">${x.name}</button>`)}</div>
+    <div class="ph face" style="aspect-ratio:${+v.box[2]} / ${+v.box[3]};width:min(100%,${(45 * v.box[2] / v.box[3]).toFixed(1)}vh)" data-key="face-${view}">${pic(v.photo, '', `Your face, ${v.name.toLowerCase()}`)}${faceDots(view)}</div>
+    <div class="group" aria-live="polite" data-key="face-info">
+      <div class="pad stack"><div class="spread"><p class="lead">${i + 1}. ${s.n}</p><span class="tag ${s.tone === 'good' ? 'good' : s.tone === 'bad' ? 'warn' : ''}">${s.flag}</span></div>
+      <dl class="kv"><dt>I see</dt><dd>${s.see}</dd><dt>Do</dt><dd>${s.fix}</dd></dl></div>
+      ${s.zoom ? html`<div class="zoom">${pic(s.zoom, '', 'Close-up: ' + s.n)}${s.rings ? pic(s.rings, 'over') : ''}</div>` : ''}</div>`;
+  }
+  function faceFoot() {
+    const spots = list(care().map.spots); const i = clamp(U.looks.spot, 0, spots.length - 1);
+    return html`<div class="actions two"><button type="button" class="btn" data-act="faceSpot" data-i="${(i + spots.length - 1) % spots.length}" data-go="1">Back</button><button type="button" class="btn primary" data-act="faceSpot" data-i="${(i + 1) % spots.length}" data-go="1">Next: ${spots[(i + 1) % spots.length].n}</button></div>`;
+  }
+  function productsSheet() {
+    const c = care(); const b = mine().bought || {}; const left = list(c.buy).reduce((a, x) => a + (b[x[0]] ? 0 : +x[4] || 0), 0);
+    return html`<h4 class="sub-h spread"><span>To buy</span><b class="num">${left > 0.005 ? `$${left.toFixed(2)} left` : 'All done'}</b></h4>
+    <div class="group">${list(c.buy).map(([k, pn, n, w, pr, u]) => { const on = !!b[k]; return html`<div class="row" data-key="buy-${k}"><button type="button" class="plain pick-main" data-act="buyTick" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span>${pic(pn, 'care-pic sm')}<span class="grow"><span class="title${on ? ' struck' : ''}">${n}</span><span class="meta">${w}</span></span></button><a class="price num" href="${webUrl(u)}" target="_blank" rel="noopener" aria-label="${n}, $${(+pr).toFixed(2)}. See it in the shop">$${(+pr).toFixed(2)}</a></div>`; })}</div>
+    <p class="tiny faint px4">${c.priced} Tap a price to see it in the shop.</p>
+    <h4 class="sub-h">What you have</h4>
+    <div class="group">${list(c.own).map(([pn, n, v, tone, w]) => html`<div class="row">${pic(pn, 'care-pic sm')}<span class="grow"><span class="title">${n} <span class="tag ${tone === 'good' ? 'good' : tone === 'bad' ? 'warn' : ''}">${v}</span></span><span class="meta">${w}</span></span></div>`)}</div>
+    <h4 class="sub-h">Only if you need it</h4>
+    <div class="group">${list(c.maybe).map(([n, w, pr, u]) => html`<a class="row" href="${webUrl(u)}" target="_blank" rel="noopener"><span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span><span class="right num">$${(+pr).toFixed(2)}</span></a>`)}</div>`;
+  }
+  function careInfoSheet(sh) {
+    const c = care();
+    if (sh.id === 'stop') return html`<div class="group pad"><ul class="tips-list">${list(c.stop.items).map((t) => html`<li>${t}</li>`)}</ul></div>`;
+    return html`<div class="group pad"><ol class="line">${list(c.timeline).map(([w, t]) => html`<li><b>${w}</b><span>${t}</span></li>`)}</ol></div><p class="small muted px4">${c.timelineNote}</p>`;
+  }
+
+  /* ================= hair, beard, posture ================= */
+  const more = () => (data() && data().more) || {};
+  const TILES = [['hair', 'openHair'], ['beard', 'openBeard'], ['posture', 'openPosture'], ['barber', 'openBarber']];
+  function viewMore(d) {
+    const m = d.more; const done = mine().todo || {}; const t = today();
+    const todo = list(m.todo).filter((x) => !x.from || x.from <= t || done[x.id]);
+    const later = list(m.todo).filter((x) => x.from && x.from > t && !done[x.id]);
+    return html`<div class="tiles mt12">${TILES.filter(([k]) => m[k]).map(([k, act]) => html`<button type="button" class="tile tall" data-act="${act}"><span class="tile-p">${pic(m[k].tile, 'fill', '', m[k].tilePos)}</span><span class="tile-t"><b>${m[k].name}</b><span>${m[k].line}</span></span></button>`)}</div>
+    ${todo.length || later.length ? html`<h2 class="sec-h"><span>To do once</span></h2><div class="group">${todo.map((x) => { const on = !!done[x.id]; return html`<div class="row" data-key="todo-${x.id}"><button type="button" class="plain pick-main" data-act="todoTick" data-id="${x.id}" aria-pressed="${on ? 'true' : 'false'}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span><span class="grow"><span class="title${on ? ' struck' : ''}">${x.name}</span><span class="meta">${x.text}</span></span></button>${x.act && ['openBarber', 'openFace'].includes(x.act) && !on ? html`<button type="button" class="btn sm" data-act="${x.act}" data-i="${+x.arg || 0}">${x.label}</button>` : ''}</div>`; })}
+      ${later.map((x) => html`<div class="row"><span class="grow"><span class="title">${x.name}</span><span class="meta">${x.text}</span></span></div>`)}</div>` : ''}
+    ${d.made ? html`<p class="foot-note">${d.made}</p>` : ''}`;
+  }
+  // Two photos in one frame, with a line you drag between them.
+  function compare(id, a, b) {
+    const p = (data().photos || {})[a] || {}; const v = U.looks.cmp[id] == null ? 50 : U.looks.cmp[id];
+    return html`<div class="ph cmp" data-cmp="${id}" data-key="cmp-${id}" style="aspect-ratio:${+p.w || 4} / ${+p.h || 5};--p:${v}%">${pic(b, '', 'After')}${pic(a, 'top', 'Now')}<span class="cmp-l">Now</span><span class="cmp-l r">After</span><i></i><input type="range" min="0" max="100" value="${v}" data-input="cmp" data-id="${id}" aria-label="Slide between now and after"></div>`;
+  }
+  const facts = (rows) => html`<div class="group">${list(rows).map(([h, t]) => html`<div class="row fact"><span class="grow"><span class="title">${h}</span><span class="meta">${t}</span></span></div>`)}</div>`;
+  function hairSheet() {
+    const h = more().hair;
+    return html`${compare('hair', h.before, h.after)}<p class="tiny faint px4">${h.note}</p>
+    <div class="px4 stack"><p class="lead">${h.title}</p><p>${h.text}</p></div>
+    <button type="button" class="btn primary block" data-act="openBarber">Show my barber</button>
+    <h4 class="sub-h">Up close</h4>
+    <div class="strip">${list(h.close).map(([pn, ov, t, w]) => html`<figure>${photo(pn, { over: ov, alt: t })}<figcaption><b>${t}</b><span class="small muted">${w}</span></figcaption></figure>`)}</div>
+    <h4 class="sub-h">Good to know</h4>${facts(h.facts)}`;
+  }
+  function beardSheet() {
+    const b = more().beard; const all = list(b.views); const v = all.find((x) => x[0] === U.looks.beard) || all[0];
+    return html`<div class="seg" role="group" aria-label="Beard">${all.map(([k, l]) => html`<button type="button" data-act="beardView" data-v="${k}" aria-pressed="${k === v[0] ? 'true' : 'false'}">${l}</button>`)}</div>
+    <div data-key="beard-${v[0]}">${photo(v[2], { over: v[3], alt: v[1] })}</div>
+    ${v[3] ? html`<p class="legend">${list(b.key).map(([c, l]) => html`<span><i class="sq" style="background:${okHex(c)}"></i>${l}</span>`)}</p>` : ''}
+    <p class="px4" aria-live="polite">${v[4]}</p>
+    <h4 class="sub-h">How to keep it neat</h4>${facts(b.facts)}`;
+  }
+  function postureSheet() {
+    const p = more().posture; const plan = planExercises(); const inPlan = (n) => plan.has(normName(n));
+    return html`<div class="px4 stack"><p class="lead">${p.title}</p><p>${p.text}</p></div>
+    ${list(p.finds).some((f) => list(f.gym).some(inPlan)) ? html`<div class="note">${icon('train')}<div class="grow">${p.gym}</div></div>` : ''}
+    ${list(p.finds).map((f) => html`<section class="group find" data-key="find-${f.name}">${photo(f.photo, { over: f.over, tag: f.tag, alt: f.name })}
+      <div class="pad stack"><p class="lead">${f.name}</p><p class="small muted">${f.text}</p></div>
+      ${list(f.moves).map(([pn, n, w]) => html`<div class="row">${pic(pn, 'move-pic')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></div>`)}
+      ${list(f.gym).filter(inPlan).length ? html`<div class="gym-box"><p class="sub-h">In your gym plan</p>${list(f.gym).filter(inPlan).map((n) => html`<button type="button" class="row" data-act="openDemo" data-name="${n}">${thumbOf(moveOf(n), 'sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${fmtTarget(plan.get(normName(n)))}</span></span>${icon('right')}</button>`)}</div>` : ''}
+    </section>`)}
+    <h4 class="sub-h">Good to know</h4>${facts(p.facts)}`;
+  }
+  function barberSheet() {
+    const b = more().barber;
+    return html`${list(b.shots).map((s) => photo(s.photo, { over: s.over, marks: s.marks }))}
+    <ol class="asks">${list(b.asks).map(([h, t], i) => html`<li>${i < 4 ? html`<b class="n">${i + 1}</b>` : html`<b class="n none"></b>`}<span><b>${h}</b><span>${t}</span></span></li>`)}</ol>`;
+  }
+
+  /* ================= the tab ================= */
+  const SEGS = [['clothes', 'Clothes'], ['care', 'Skin care'], ['more', 'Hair & posture']];
+  const SUBS = { clothes: 'What suits you, and why', care: 'Your day in five parts', more: 'Your cut, your beard, how you stand' };
+  function view() {
+    const d = data();
+    if (!d) {
+      return html`<main data-key="looks">${topbar('Looks', 'Clothes, skin care, hair and posture')}
+        <div class="session"><h2>Not here yet</h2><p class="meta">${S.mode === 'boot' ? 'Loading your looks plan…' : 'Your looks plan is a private file. Import it in the You tab and it shows here.'}</p><div class="actions"><button type="button" class="btn primary" data-act="goYou">Open You</button></div></div></main>`;
+    }
+    const seg = SEGS.some(([k]) => k === U.looks.seg) ? U.looks.seg : 'clothes';
+    return html`<main data-key="looks">${topbar('Looks', SUBS[seg])}
+    <div class="seg" role="group" aria-label="Looks view">${SEGS.map(([k, l]) => html`<button type="button" data-act="looksSeg" data-v="${k}" aria-pressed="${seg === k ? 'true' : 'false'}">${l}</button>`)}</div>
+    <div class="pv lk" data-key="lk-${seg}">${seg === 'care' ? viewCare(d) : seg === 'more' ? viewMore(d) : viewClothes(d)}</div></main>`;
+  }
+  const sheets = (sh) => {
+    if (!data()) return {};
+    const o = sh.kind === 'outfit' && outfit(sh.id); const st = sh.kind === 'careStep' && findStep(sh.part, sh.id)[1];
+    return {
+      outfit: [o ? o.name : 'Outfit', outfitSheet], garment: ['How each piece fits', garmentSheet], colour: ['Try a colour', colourSheet], sizes: ['Sizes and shopping', sizesSheet],
+      careStep: [st ? st.name : 'Skin care', stepSheet, stepFoot], face: ['Your skin, up close', faceSheet, faceFoot], products: ['Your products', productsSheet], careInfo: [sh.id === 'stop' ? care().stop.title : 'What changes, and when', careInfoSheet],
+      hair: ['Hair', hairSheet], beard: ['Beard', beardSheet], posture: ['Posture', postureSheet], barber: ['For my barber', barberSheet],
+    };
+  };
+
+  /* ================= actions ================= */
+  const from = (...kinds) => (U.sheet && kinds.includes(U.sheet.kind) ? U.sheet : null);
+  const open = (kind, more) => { openSheet(Object.assign({ kind }, more)); const b = document.querySelector('.sheet-body'); if (b) b.scrollTop = 0; };
+  const ACTS = {
+    looksSeg: (el) => { U.looks.seg = el.dataset.v; U.looks.part = null; saveUi(); render(); window.scrollTo(0, 0); },
+    goCare: () => { U.looks.seg = 'care'; U.looks.part = null; saveUi(); setTab('looks'); },
+    goYou: () => setTab('you'),
+    openOutfit: (el) => { const o = outfit(el.dataset.id); if (o) open('outfit', { id: o.id, sub: o.line }); },
+    outfitAlt: (el) => { U.looks.alt = Object.assign({}, U.looks.alt, { [el.dataset.id]: +el.dataset.i }); render(); },
+    openGarment: (el) => { U.looks.garment = el.dataset.id || 'tee'; open('garment', { from: from('outfit') }); },
+    garment: (el) => { U.looks.garment = el.dataset.id; render(); },
+    openColour: (el) => { U.looks.colour = +el.dataset.i || 0; open('colour'); },
+    colour: (el) => { U.looks.colour = +el.dataset.i; render(); },
+    openSizes: () => open('sizes', { from: from('outfit') }),
+    carePart: (el) => { U.looks.part = el.dataset.id || null; render(); },
+    openStep: (el) => open('careStep', { part: el.dataset.part, id: el.dataset.id }),
+    careTick: (el) => {
+      const [p, s] = findStep(el.dataset.part, el.dataset.id);
+      if (!s) return;
+      const date = careDate(); const key = keyFor(p, s); const on = !ticked(date, key);
+      mutateDay(date, (d) => { const c = Object.assign({}, d.care); if (on) c[key] = new Date().toISOString(); else delete c[key]; if (Object.keys(c).length) d.care = c; else delete d.care; });
+      if (el.dataset.close) closeSheet();
+      if (on && partDone(p, date)) { const nx = nextPart(p); toast(`${p.name} done. Next: ${nx.name.toLowerCase()}, ${nx.at}`); }
+    },
+    openFace: (el) => { const i = +el.dataset.i || 0; const s = list(care().map.spots)[i]; U.looks.spot = i; U.looks.view = s ? s.view : 'front'; open('face'); },
+    faceSpot: (el) => { const i = +el.dataset.i; const s = list(care().map.spots)[i]; if (!s) return; U.looks.spot = i; if (el.dataset.go || !(s.at || {})[U.looks.view]) U.looks.view = s.view; render(); },
+    faceView: (el) => { const v = el.dataset.v; const spots = list(care().map.spots); U.looks.view = v; if (!(spots[U.looks.spot].at || {})[v]) U.looks.spot = Math.max(0, spots.findIndex((s) => s.view === v)); render(); },
+    openProducts: () => open('products'),
+    buyTick: (el) => { const b = Object.assign({}, mine().bought); const k = el.dataset.k; if (b[k]) delete b[k]; else b[k] = today(); saveMine({ bought: b }); },
+    openCareInfo: (el) => open('careInfo', { id: el.dataset.k }),
+    todoTick: (el) => { const t = Object.assign({}, mine().todo); const k = el.dataset.id; if (t[k]) delete t[k]; else t[k] = today(); saveMine({ todo: t }); },
+    openHair: () => open('hair'), openBeard: () => open('beard'), openPosture: () => open('posture'),
+    openBarber: () => open('barber', { from: from('hair') }),
+    beardView: (el) => { U.looks.beard = el.dataset.v; render(); },
+  };
+  const setCmp = (box, v) => { const n = clamp(Math.round(v), 0, 100); U.looks.cmp[box.dataset.cmp] = n; box.style.setProperty('--p', n + '%'); const r = box.querySelector('input'); if (r) r.value = n; };
+  const INPUTS = {
+    anyColour: (el) => { U.looks.any = okHex(el.value, '#7A3B8F'); U.looks.colour = -1; render(); },
+    cmp: (el) => setCmp(el.closest('.cmp'), +el.value),
+  };
+  const CHANGES = {
+    size: (el) => { const v = cleanNum(el.value); const z = Object.assign({}, mine().sizes); if (num(v) > 0) z[el.dataset.k] = v; else delete z[el.dataset.k]; saveMine({ sizes: z }); },
+  };
+  // Dragging anywhere on the photo moves the line. A range input alone only follows its own thumb on an iPhone.
+  let drag = null;
+  document.addEventListener('pointerdown', (e) => { const box = e.target.closest && e.target.closest('.cmp'); if (!box) return; drag = box; try { box.setPointerCapture(e.pointerId); } catch (x) { /* already released */ } const r = box.getBoundingClientRect(); setCmp(box, (e.clientX - r.left) / r.width * 100); });
+  document.addEventListener('pointermove', (e) => { if (!drag) return; const r = drag.getBoundingClientRect(); setCmp(drag, (e.clientX - r.left) / r.width * 100); }, { passive: true });
+  for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => { drag = null; });
+  // A picture that can't load leaves a plain tile instead of a broken-image mark.
+  document.addEventListener('error', (e) => { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('gone'); }, true);
+
+  return { view, todayCard, sheets, draw, act: ACTS, inp: INPUTS, chg: CHANGES, has: () => !!data() };
+})();
+
 'use strict';
 /* ================= reference data ================= */
-const TIMED = /plank|hold|carry|hang\b/i;
+const TIMED = /plank|hold|carry|stretch|hang\b/i;
 const CARDIO_KINDS = [['walk', 'Outdoor walk'], ['incline', 'Incline treadmill walk'], ['run', 'Run / walk-jog'], ['bike', 'Bike'], ['elliptical', 'Cross trainer'], ['row', 'Rowing machine'], ['stairs', 'Stair climber'], ['swim', 'Swim'], ['studio', 'Studio class']];
 const CARDIO_NAME = Object.fromEntries(CARDIO_KINDS);
 CARDIO_NAME.cardio = 'Cardio';
@@ -3133,6 +4093,7 @@ const ICON = {
   today: I('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   train: I('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),
   moves: I('<circle cx="13" cy="4.5" r="1.8"/><path d="M8 21l3.5-6.5L14 16v5"/><path d="M11.5 14.5l1-5.5-4 1.5-1.5 3"/><path d="M12.5 9l3 3 3.5-1"/>'),
+  looks: I('<path d="M8.5 4L3.500 6.500l2 4.500 2.500-1V20h8V10l2.500 1 2-4.500L15.500 4c-.7 1.700-1.900 2.500-3.500 2.500S9.200 5.700 8.500 4z"/>'),
   progress: I('<path d="M3 20h18"/><path d="M5 16l4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/>'),
   you: I('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4.1-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/>'),
   plus: I('<path d="M12 5v14M5 12h14"/>'),
@@ -3246,7 +4207,7 @@ function selectedValue(sel) {
 function patchNode(a, b) {
   if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
   const isDetails = a.nodeName === 'DETAILS';
-  const was = a.getAttribute('data-thumb');
+  const was = a.getAttribute('data-thumb') || a.getAttribute('data-art');
   for (let i = a.attributes.length - 1; i >= 0; i--) {
     const n = a.attributes[i].name;
     if (n === 'inert' || (isDetails && n === 'open')) continue; // inert is owned by syncSheetFocus
@@ -3258,8 +4219,9 @@ function patchNode(a, b) {
   }
   // A demo stage draws its own children every frame; the render pass leaves them alone.
   if (a.hasAttribute('data-own')) return;
-  // A thumbnail never changes for the same move: keep its drawing, or empty it when the node now shows another move.
-  if (a.hasAttribute('data-thumb')) { if (was !== a.getAttribute('data-thumb')) a.textContent = ''; return; }
+  // A thumbnail (or a drawing) never changes for the same key: keep it, or empty it when the node now shows another one.
+  const own = a.getAttribute('data-thumb') || a.getAttribute('data-art');
+  if (own) { if (was !== own) a.textContent = ''; return; }
   const tag = a.nodeName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
     const focused = document.activeElement === a;
@@ -3307,6 +4269,7 @@ const S = {
   readOnly: false,
   profile: null,
   plan: null,
+  looks: null, // the private looks plan: clothes, skin care, hair, posture
   days: {},
   pending: new Set(),
   outbox: {},
@@ -3316,17 +4279,19 @@ const U = {
   tables: {}, toast: null, rest: null, exSel: '', progView: 'overview', calMonth: '', bestsAll: false, histN: 12, confirm: null, cw: 0,
   movesOpen: '', startOpen: null, todayList: false, movesQ: '', exQ: '', planPhase: null,
   exOpen: null, act: {}, editNote: null, hold: null, celebrate: null, scrollTo: null,
+  looks: { seg: 'clothes', part: null, alt: {}, garment: 'tee', colour: 0, any: '', spot: 0, view: 'left', beard: 'mo', cmp: {} },
 };
 let DB = null;
 let DOWNLOADS = null;
 
 function exportState() {
-  return { app: 'kasrat', version: 2, exported: new Date().toISOString(), profile: S.profile, plan: S.plan, days: S.days };
+  return { app: 'kasrat', version: 2, exported: new Date().toISOString(), profile: S.profile, plan: S.plan, looks: S.looks, days: S.days };
 }
 function applyAll(d) {
   if (!d || typeof d !== 'object') return;
   S.profile = d.profile && typeof d.profile === 'object' ? d.profile : null;
   S.plan = d.plan && typeof d.plan === 'object' ? d.plan : null;
+  S.looks = d.looks && typeof d.looks === 'object' ? d.looks : null;
   S.days = {};
   const days = Array.isArray(d.days) ? d.days : Object.values(d.days || {});
   for (const x of days) if (x && isYmd(x.date)) S.days[x.date] = x;
@@ -3337,13 +4302,43 @@ let localTimer = 0;
 function saveLocalSoon() {
   clearTimeout(localTimer);
   localTimer = setTimeout(() => {
-    if (!LS.set(KEY_LOCAL, exportState())) toast("Couldn't save on this device. Download a backup from the You tab.", 'bad');
+    // The looks plan holds photos, so on the phone it has a store of its own (saveLooks).
+    if (!LS.set(KEY_LOCAL, Object.assign(exportState(), { looks: undefined }))) toast("Couldn't save on this device. Download a backup from the You tab.", 'bad');
   }, 250);
 }
 let cacheTimer = 0;
 function cacheSoon() {
   clearTimeout(cacheTimer);
   cacheTimer = setTimeout(() => LS.set(KEY_CACHE, exportState()), 1200);
+}
+/* A bigger store on the phone, for the looks plan with its photos. */
+function idb(mode, fn) {
+  return new Promise((res, rej) => {
+    const open = indexedDB.open('kasrat', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('files');
+    open.onerror = () => rej(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('files', mode);
+      const rq = fn(tx.objectStore('files'));
+      tx.oncomplete = () => { db.close(); res(rq.result); };
+      tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
+    };
+  });
+}
+// Keeps a looks plan that came in a file. The phone stores it whole; the synced log has no room for photos, so there it only
+// fills an empty place, without them.
+async function saveLooks(looks) {
+  if (S.mode === 'local') {
+    try { await idb('readwrite', (st) => st.put(looks, 'looks')); } catch (e) { toast("Couldn't save the photos on this device", 'bad'); return false; }
+    S.looks = looks; render();
+    return true;
+  }
+  if (S.looks) return false;
+  const photos = Object.fromEntries(Object.entries(looks.photos || {}).map(([k, p]) => [k, { w: p.w, h: p.h, id: p.id || '' }]));
+  S.looks = Object.assign({}, looks, { photos });
+  put('plan/looks', S.looks); render();
+  return true;
 }
 const Q = {};
 function put(path, data) {
@@ -3428,6 +4423,7 @@ function startLocal() {
   if (typeof DEFAULT_PLAN !== 'undefined' && (!S.plan || String(S.plan.generated || '') < DEFAULT_PLAN.generated)) { S.plan = clone(DEFAULT_PLAN); saveLocalSoon(); }
   S.ready = true;
   render();
+  if (window.indexedDB) idb('readonly', (st) => st.get('looks')).then((l) => { if (l && l.v) { S.looks = l; render(); } }, () => { /* no looks plan on this phone */ });
 }
 function startCloud(db) {
   DB = db;
@@ -3441,9 +4437,10 @@ function startCloud(db) {
     if (col === 'days') { const next = Object.assign({}, S.days); if (val) next[id] = val; else delete next[id]; S.days = next; }
     else if (path === 'profile/main') S.profile = val;
     else if (path === 'plan/training') S.plan = val;
+    else if (path === 'plan/looks') S.looks = val;
   }
   const fresh = new Set();
-  const need = 3;
+  const need = 4;
   const staleTimer = setTimeout(() => { if (fresh.size < need) { S.stale = true; render(); } }, 10000);
   const mark = (k, meta) => {
     if (meta && meta.fromCache === false) fresh.add(k);
@@ -3458,6 +4455,7 @@ function startCloud(db) {
   }, fail());
   docSub('profile/main', 'profile', 'profile');
   docSub('plan/training', 'plan', 'plan');
+  docSub('plan/looks', 'looks', 'looks');
   db.collection('days').onSnapshot((qs) => {
     const next = {};
     for (const d of qs.docs) if (d.exists) next[d.id] = d.data();
@@ -3483,7 +4481,10 @@ function checkMigration() {
 }
 async function boot() {
   const ui = LS.get(KEY_UI, null);
-  if (ui && typeof ui === 'object') { if (ui.trainView === 'today' || ui.trainView === 'week') U.trainView = ui.trainView; }
+  if (ui && typeof ui === 'object') {
+    if (['today', 'week', 'moves'].includes(ui.trainView)) U.trainView = ui.trainView;
+    if (['clothes', 'care', 'more'].includes(ui.looks)) U.looks.seg = ui.looks;
+  }
   onHash();
   window.addEventListener('hashchange', onHash);
   const host = HOSTED ? window.claude : null;
@@ -3601,18 +4602,22 @@ function fitDay(d) {
   const pf = prefs();
   const idOf = (e) => { const m = moveOf(e.name); return m ? m.id : ''; };
   const areaOf = (e) => { const m = moveOf(e.name); return m ? GUIDE.area(m) : ''; };
-  let exs = (d.exercises || []).map((e) => Object.assign({}, e));
+  const given = (d.exercises || []).map((e) => Object.assign({}, e));
+  // posture work sits outside the session length: it is short, and it is never the part that gets cut
+  let exs = given.filter((e) => !e.posture);
+  const post = given.filter((e) => e.posture);
+  const planned = exs.length;
   // gentler swaps for the sore spots you chose
-  for (const kind of pf.easy) {
-    for (let i = 0; i < exs.length; i++) {
-      const opts = GUIDE.easy(kind, idOf(exs[i]));
+  for (const kind of pf.easy) for (const part of [exs, post]) {
+    for (let i = 0; i < part.length; i++) {
+      const opts = GUIDE.easy(kind, idOf(part[i]));
       if (!opts) continue;
-      const have = new Set(exs.map(idOf));
+      const have = new Set(exs.concat(post).map(idOf));
       const pick = opts.find((id) => !have.has(id));
-      if (!pick) { exs.splice(i--, 1); continue; }
+      if (!pick) { part.splice(i--, 1); continue; }
       const m = DEMO.byId(pick);
       const timed = TIMED.test(m.name);
-      exs[i] = Object.assign({}, exs[i], { name: m.name, alt: '', notes: '', unit: timed ? 'sec' : 'reps', reps: timed ? '20-40' : exs[i].reps });
+      part[i] = Object.assign({}, part[i], { name: m.name, alt: '', notes: '', unit: timed ? 'sec' : 'reps', reps: timed ? '20-40' : part[i].reps });
     }
   }
   // a short session keeps the opening lift and the areas you chose; a long one adds more of those areas
@@ -3622,12 +4627,12 @@ function fitDay(d) {
     const keep = new Set(exs.map((e, i) => [e, i]).sort((a, b) => score(a[0], a[1]) - score(b[0], b[1]) || a[1] - b[1]).slice(0, cap).map((x) => x[0]));
     exs = exs.filter((e) => keep.has(e));
   } else if (pf.minutes === 90) {
-    const fits = /upper/i.test(d.title) ? ['Chest', 'Arms', 'Shoulders', 'Back'] : /lower/i.test(d.title) ? ['Legs', 'Core'] : GUIDE.areas.filter((a) => a !== 'Cardio');
+    const fits = /upper/i.test(d.title) ? ['Chest', 'Arms', 'Shoulders', 'Back'] : /lower/i.test(d.title) ? ['Legs', 'Core'] : GUIDE.muscles;
     const sets = Math.min(...exs.map((e) => +e.sets || 3), 3);
     const avoid = GUIDE.avoid(pf.easy);
     for (const a of pf.focus.filter((x) => fits.includes(x)).concat(fits)) {
       if (exs.length >= cap) break;
-      const id = GUIDE.bonus(a).find((x) => !avoid.has(x) && !exs.some((e) => idOf(e) === x));
+      const id = GUIDE.bonus(a).find((x) => !avoid.has(x) && !exs.concat(post).some((e) => idOf(e) === x));
       if (!id) continue;
       const m = DEMO.byId(id);
       const timed = TIMED.test(m.name);
@@ -3635,8 +4640,8 @@ function fitDay(d) {
     }
   }
   const cardio = fitCardio(d.cardio);
-  const out = Object.assign({}, d, { exercises: exs, cardio });
-  if (exs.length !== (d.exercises || []).length || (cardio && d.cardio && cardio.minutes !== d.cardio.minutes)) out.durationMin = Math.round((8 + exs.length * 7 + (num(cardio && cardio.minutes) || 0)) / 5) * 5;
+  const out = Object.assign({}, d, { exercises: exs.concat(post), cardio });
+  if (exs.length !== planned || (cardio && d.cardio && cardio.minutes !== d.cardio.minutes)) out.durationMin = Math.round((8 + exs.length * 7 + post.length * 3 + (num(cardio && cardio.minutes) || 0)) / 5) * 5;
   return out;
 }
 function prefSummary() {
@@ -3755,7 +4760,7 @@ function workoutBests(date, w) {
   }
   return out;
 }
-const BODYWEIGHT_IDS = new Set(['pushup', 'inclinepush', 'pullup', 'bridge', 'sideplank', 'plank', 'deadbug', 'birddog', 'kneeraise', 'abwheel']);
+const BODYWEIGHT_IDS = new Set(['pushup', 'inclinepush', 'pullup', 'bridge', 'sideplank', 'plank', 'deadbug', 'birddog', 'kneeraise', 'abwheel', 'chintuck', 'doorstretch', 'backext']);
 // Does this lift take a weight? Bodyweight moves hide the weight stepper unless you add one.
 function usesWeight(ex, last) {
   if (ex.weighted || (ex.sets || []).some((s) => num(s.kg) > 0) || (last && last.sets.some((s) => num(s.kg) > 0))) return true;
@@ -3832,7 +4837,7 @@ function newWorkout(date, pd) {
     exercises: ((pd && pd.exercises) || []).filter((ex) => ex && ex.name).map((ex) => ({
       key: uid('x'), name: String(ex.name),
       target: { sets: ex.sets, reps: ex.reps, restSec: ex.restSec, unit: ex.unit || (TIMED.test(ex.name) ? 'sec' : 'reps') },
-      notes: ex.notes || '', alt: ex.alt || '',
+      notes: ex.notes || '', alt: ex.alt || '', ...(ex.posture ? { posture: true } : {}),
       sets: Array.from({ length: setCount(ex.sets, deload) }, (_, j) => ({ kg: deloadKg(prefillKg(ex.name, j, date), deload), reps: '', done: false })),
     })),
     cardio: [],
@@ -3988,7 +4993,7 @@ function toast(msg, kind, undo) {
 }
 
 /* ================= views ================= */
-const TABS = [['today', 'Today'], ['train', 'Train'], ['moves', 'Moves'], ['progress', 'Progress'], ['you', 'You']];
+const TABS = [['today', 'Today'], ['train', 'Train'], ['looks', 'Looks'], ['progress', 'Progress'], ['you', 'You']];
 const TAB_KEYS = TABS.map((t) => t[0]);
 const fmtClock = (s) => `${Math.floor(s / 60)}:${pad2(s % 60)}`;
 const kindIcon = (kind) => (kind === 'gym' ? 'dumbbell' : kind === 'rest' ? 'moon' : kind === 'mobility' ? 'stretch' : 'walk');
@@ -4015,7 +5020,7 @@ function view() {
     return html`<main data-key="private"><header class="topbar"><h1 class="screen-title">Kasrat</h1></header>
       <div class="note">${icon('info')}<div class="grow">This tracker is private. Only its owner can see and log sessions.</div></div></main>`;
   }
-  const screens = { today: viewToday, train: viewTrain, moves: viewMoves, progress: viewProgress, you: viewYou };
+  const screens = { today: viewToday, train: viewTrain, looks: LOOKS.view, progress: viewProgress, you: viewYou };
   return html`${(screens[U.tab] || viewToday)()}${tabbar()}${sheetView()}${restView()}${toastView()}`;
 }
 function topbar(title, sub) {
@@ -4068,6 +5073,7 @@ function viewToday() {
   ${topbar('Today', fmtLong(t) + (wk ? ` · Week ${wk}` : ''))}
   ${banners()}
   ${sessionCard(t, suggestedDay(t), day.workout, true)}
+  ${LOOKS.todayCard()}
   ${gettingStarted()}
   <h2 class="sec-h"><span>This week</span><span class="meta-r">${a.gym} of ${a.planned || 3} gym days</span></h2>
   ${weekStrip(t)}
@@ -4094,11 +5100,13 @@ function gettingStarted() {
   </div>`;
 }
 // The planned exercises as rows with their demo thumbnail; tapping one opens the demo.
+// The posture exercises come last in a session, under their own small heading.
+const postureHead = (exs, i) => (exs[i].posture && !(i && exs[i - 1].posture) ? html`<h4 class="sub-h post-h">For your posture</h4>` : '');
 function planRows(pd, date) {
   const exs = (pd && pd.exercises) || [];
   const rows = exs.map((ex, i) => {
     const m = moveOf(ex.name);
-    return html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pr-${date}-${i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}</span></span>${icon('right')}</button>`;
+    return html`${postureHead(exs, i)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pr-${date}-${i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}</span></span>${icon('right')}</button>`;
   });
   const c = pd && pd.cardio;
   if (c && (c.minutes || c.kind)) {
@@ -4111,9 +5119,9 @@ function planRows(pd, date) {
 function focusOf(exs) {
   const seen = [];
   for (const ex of exs || []) {
-    const m = moveOf(ex.name);
+    const m = ex.posture ? null : moveOf(ex.name);
     const a = m && GUIDE.area(m);
-    if (a && a !== 'Cardio' && !seen.includes(a)) seen.push(a);
+    if (GUIDE.muscles.includes(a) && !seen.includes(a)) seen.push(a);
   }
   return seen.slice(0, 4).join(' · ');
 }
@@ -4140,7 +5148,8 @@ function sessionCard(date, pd, w, compact) {
     } else {
       const exs = (pd && pd.exercises) || [];
       const last = lastGym(date);
-      status = [exs.length ? plural(exs.length, 'exercise') : '', pd.durationMin ? `about ${pd.durationMin} min` : '', last && !compact ? `last gym day ${agoText(last.date, date)}` : ''].filter(Boolean).join(' · ');
+      const post = exs.filter((e) => e.posture).length;
+      status = [exs.length ? `${plural(exs.length - post, 'exercise')}${post ? ` + ${post} for posture` : ''}` : '', pd.durationMin ? `about ${pd.durationMin} min` : '', last && !compact ? `last gym day ${agoText(last.date, date)}` : ''].filter(Boolean).join(' · ');
       actions = html`<button type="button" class="btn primary" data-act="startSession" data-date="${date}">Start session</button><button type="button" class="btn" data-act="openPick" data-date="${date}">Change workout</button>`;
     }
   } else {
@@ -4186,12 +5195,12 @@ function weekStrip(t) {
 
 /* ---------- Train ---------- */
 function viewTrain() {
-  const views = [['today', 'Session'], ['week', 'Plan']];
-  const sub = U.trainView === 'today' ? fmtLong(U.date) : (S.plan && S.plan.title) || 'Your plan';
+  const views = [['today', 'Session'], ['week', 'Plan'], ['moves', 'Moves']];
+  const sub = U.trainView === 'today' ? fmtLong(U.date) : U.trainView === 'moves' ? 'How to do each exercise' : (S.plan && S.plan.title) || 'Your plan';
   return html`<main data-key="train">
   ${topbar('Train', sub)}
   <div class="seg" role="group" aria-label="Train view">${views.map(([k, l]) => html`<button type="button" data-act="trainView" data-v="${k}" aria-pressed="${U.trainView === k ? 'true' : 'false'}">${l}</button>`)}</div>
-  ${U.trainView === 'today' ? trainSession() : trainPlan()}
+  ${U.trainView === 'today' ? trainSession() : U.trainView === 'moves' ? viewMoves() : trainPlan()}
   </main>`;
 }
 function trainSession() {
@@ -4215,7 +5224,7 @@ function trainSession() {
     ${w.deload ? html`<div class="note warn">${icon('info')}<div class="grow">${w.deload === 'taper' ? 'Taper week: half the sets at your usual weights.' : 'Deload week: sets halved and weights about 10% lighter.'}</div></div>` : ''}
     ${w.warmup && !cs.done ? html`<p class="small muted">Warm-up: ${w.warmup}</p>` : ''}
   </div>`}
-  ${exs.length ? html`<div class="stack mt12">${exs.map((ex, i) => exCard(ex, i, d, open))}</div>` : ''}
+  ${[false, true].map((post) => { const part = exs.map((ex, i) => [ex, i]).filter(([ex]) => !!ex.posture === post); return part.length ? html`${post ? html`<h2 class="sec-h"><span>Posture</span></h2>` : ''}<div class="stack${post ? '' : ' mt12'}">${part.map(([ex, i]) => exCard(ex, i, d, open))}</div>` : ''; })}
   ${[['Cardio', false], ['The Studio', true]].map(([h, st]) => ((w.cardio || []).some((c) => isStudio(c) === st) ? html`<h2 class="sec-h"><span>${h}</span></h2><div class="stack">${w.cardio.map((c, k) => (isStudio(c) === st ? cardioCard(c, k, d, open) : ''))}</div>` : ''))}
   <div class="row-flex mt12">${exs.length ? '' : html`<button type="button" class="btn soft" data-act="openPick" data-date="${d}">${icon('plus')}Gym session</button>`}<button type="button" class="btn soft" data-act="openExPick" data-mode="add">${icon('plus')}Exercise</button><button type="button" class="btn soft" data-act="addCardio">${icon('plus')}Cardio</button><button type="button" class="btn soft" data-act="openStudio" data-date="${d}">${icon('plus')}Studio</button></div>
   <div class="mt16">${U.confirm === 'delSession'
@@ -4409,7 +5418,7 @@ function planSessionDetails(d, ph, i) {
   const cm = c ? cardioMove(c) : null;
   return html`<details class="plan-day" data-kind="gym" data-key="pd-${ph.name}-${i}"><summary><span class="day-tag n">${i + 1}</span><span class="grow"><b>${d.title || 'Session'}</b><span class="small muted"> · ${plural(exs.length, 'exercise')}${d.durationMin ? ` · ${d.durationMin} min` : ''}</span></span>${icon('down')}</summary>
   <div class="body">${d.warmup ? html`<div>Warm-up: ${d.warmup}</div>` : ''}
-    ${exs.map((ex, k) => { const m = moveOf(ex.name); return html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pdx-${i}-${k}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}${ex.alt ? ` · swap: ${ex.alt}` : ''}</span></span></button>`; })}
+    ${exs.map((ex, k) => { const m = moveOf(ex.name); return html`${postureHead(exs, k)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pdx-${i}-${k}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}${ex.alt ? ` · swap: ${ex.alt}` : ''}</span></span></button>`; })}
     ${c ? html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${CARDIO_NAME[c.kind] || 'Cardio'}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${c.notes || ''}</span></span></button>` : ''}
     ${d.notes ? html`<div>${d.notes}</div>` : ''}</div></details>`;
 }
@@ -4417,7 +5426,7 @@ function planSessionDetails(d, ph, i) {
 /* ---------- Moves: every exercise with its demo ---------- */
 // The demos grouped by the muscle they work, each list in name order. Built once.
 // The one exercise whose figure stands for each muscle area on its card.
-const AREA_FACE = { Chest: 'chestpress', Back: 'pulldown', Shoulders: 'machinepress', Arms: 'cablecurl', Legs: 'legpress', Core: 'cablecrunch', Cardio: 'bike' };
+const AREA_FACE = { Chest: 'chestpress', Back: 'pulldown', Shoulders: 'machinepress', Arms: 'cablecurl', Legs: 'legpress', Core: 'cablecrunch', Posture: 'chintuck', Cardio: 'bike' };
 let BYAREA = null;
 const movesByArea = () => BYAREA || (BYAREA = GUIDE.areas.map((a) => [a, DEMO.list().filter((m) => GUIDE.area(m) === a).sort((x, y) => x.name.localeCompare(y.name))]));
 function viewMoves() {
@@ -4431,8 +5440,7 @@ function viewMoves() {
     const on = U.movesOpen === k;
     return html`<div class="group acc" data-key="acc-${k}"><button type="button" class="row acc-h" data-act="movesOpen" data-k="${k}" aria-expanded="${on ? 'true' : 'false'}">${face}<span class="grow"><span class="title">${label}</span>${meta ? html`<span class="meta">${meta}</span>` : ''}</span><span class="small muted num">${n}</span>${icon(on ? 'up' : 'down')}</button>${on ? html`<div class="acc-body">${rows}</div>` : ''}</div>`;
   };
-  return html`<main data-key="moves">
-  ${topbar('Moves', 'How to do each exercise, and on which machine')}
+  return html`<div class="pv mt12" data-key="pv-moves">
   <input type="search" id="moves-q" data-input="movesQ" placeholder="Search" value="${U.movesQ}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search exercises">
   ${q
     ? (secs.length ? secs.map(([name, list]) => html`<h2 class="sec-h"><span>${name}</span><span class="meta-r">${list.length}</span></h2><div class="group">${list.map(row)}</div>`) : html`<div class="group empty mt12">No exercise matches “${U.movesQ.trim()}”.</div>`)
@@ -4442,7 +5450,7 @@ function viewMoves() {
     </div>`}
   <p class="foot-note">The demos show the movement, not your exact machine. Ask the gym staff to check your setup the first time you use one.</p>
   <button type="button" class="btn-link" data-act="openBasics">New to the gym? Read the basics</button>
-  </main>`;
+  </div>`;
 }
 
 /* ================= charts (inline SVG; hover data kept in CH for the pointer handlers) ================= */
@@ -4647,7 +5655,7 @@ function weekMuscles(mon) {
       const n = (ex.sets || []).filter((s) => s.done).length;
       const m = n ? moveOf(ex.name) : null;
       const a = m ? GUIDE.area(m) : '';
-      if (a && a !== 'Cardio') out[a] = (out[a] || 0) + n;
+      if (GUIDE.muscles.includes(a)) out[a] = (out[a] || 0) + n;
     }
   }
   return out;
@@ -4677,7 +5685,7 @@ function progOverview() {
   const cur = weekMuscles(mon);
   const prev = weekMuscles(addDays(mon, -7));
   const focus = prefs().focus;
-  const areas = GUIDE.areas.filter((x) => x !== 'Cardio');
+  const areas = GUIDE.muscles;
   const order = areas.filter((x) => focus.includes(x)).concat(areas.filter((x) => !focus.includes(x)));
   const max = Math.max(8, ...order.map((x) => cur[x] || 0));
   const sub = [a.sets ? plural(a.sets, 'set') : '', a.vol ? `${n0(a.vol)} kg lifted` : '', a.cmin ? `${n0(a.cmin)} min cardio` : '', a.smin ? `${n0(a.smin)} min Studio` : ''].filter(Boolean).join(' · ');
@@ -4835,7 +5843,7 @@ function sheetView() {
     exMenu: ['Exercise options', exMenuSheet],
     sync: ['Saving and sync', syncSheet],
   };
-  const d = defs[sh.kind];
+  const d = defs[sh.kind] || LOOKS.sheets(sh)[sh.kind];
   if (!d) return '';
   return html`<div class="scrim" data-act="scrim" data-key="sheet-${sh.kind}"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
     <div class="sheet-head"><div class="tb-title"><h3 id="sheet-title">${d[0]}</h3>${sh.sub ? html`<p class="small muted">${sh.sub}</p>` : ''}</div><button type="button" class="icon-btn" data-act="closeSheet" aria-label="Close">${icon('close')}</button></div>
@@ -4943,7 +5951,7 @@ function setupSheet() {
   <h4 class="sub-h">How long is a gym session?</h4>
   <div class="seg" role="group" aria-label="Session length">${[45, 60, 90].map((n) => html`<button type="button" data-act="prefMinutes" data-v="${n}" aria-pressed="${pf.minutes === n ? 'true' : 'false'}">${n} min</button>`)}</div>
   <h4 class="sub-h">What do you want to grow most?</h4>
-  <div class="chips wrap">${GUIDE.areas.filter((a) => a !== 'Cardio').map((a) => chip('prefFocus', a, a, pf.focus.includes(a)))}</div>
+  <div class="chips wrap">${GUIDE.muscles.map((a) => chip('prefFocus', a, a, pf.focus.includes(a)))}</div>
   <p class="tiny faint px4">These come first, so a short session never skips them. On 90 minutes you get more of them.</p>
   <h4 class="sub-h">Go easy on</h4>
   <div class="chips wrap">${GUIDE.easyKinds.map(([k, l]) => chip('prefEasy', k, l, pf.easy.includes(k)))}</div>
@@ -5062,7 +6070,7 @@ function syncSheetFocus(root) {
 }
 // A demo opened from the picker returns to the picker when it is closed.
 function closeSheet() { const back = U.sheet && U.sheet.from; U.sheet = back || null; U.exQ = ''; render(); }
-function saveUi() { LS.set(KEY_UI, { trainView: U.trainView }); }
+function saveUi() { LS.set(KEY_UI, { trainView: U.trainView, looks: U.looks.seg }); }
 const dayLabel = (d) => { const s = fmtDay(d); return s === 'Today' || s === 'Yesterday' ? s.toLowerCase() : s; };
 
 function planTargetFor(name) {
@@ -5117,18 +6125,38 @@ async function download(filename, data, type) {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   } catch (e) { toast("Couldn't save the file", 'bad'); }
 }
+// The looks plan with its photos inside, so a backup from the synced app also brings them to the phone.
+async function packLooks() {
+  if (!S.looks || !S.looks.photos) return S.looks;
+  const photos = {};
+  await Promise.all(Object.entries(S.looks.photos).map(async ([k, p]) => {
+    photos[k] = p;
+    if (p.src || !p.id) return;
+    try {
+      const res = await fetch('/_blob/' + p.id);
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const src = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+      photos[k] = { w: p.w, h: p.h, src };
+    } catch (e) { /* this photo stays out of the backup */ }
+  }));
+  return Object.assign({}, S.looks, { photos });
+}
 async function importFile(el) {
   const file = el.files && el.files[0];
   el.value = '';
   if (!file) return;
-  if (file.size > 15 * 1024 * 1024) { toast('That file is too big to be a backup', 'bad'); return; }
+  if (file.size > 25 * 1024 * 1024) { toast('That file is too big to be a backup', 'bad'); return; }
   let data;
   try { data = JSON.parse(await file.text()); } catch (e) { toast("That file isn't a Kasrat backup", 'bad'); return; }
   const ap = planFromAppPlan(data);
-  if (ap) { savePlan(ap); toast('Training plan loaded'); return; }
+  const looks = data && data.looks && data.looks.v ? data.looks : null;
+  if (ap) { savePlan(ap); const more = looks && await saveLooks(looks); toast(more ? 'Training plan and looks loaded' : 'Training plan loaded'); return; }
+  if (looks && !data.days) { toast(await saveLooks(looks) ? 'Looks plan loaded' : 'You already have a looks plan here'); return; }
   if (!data || typeof data !== 'object' || (data.app !== 'kasrat' && data.app !== 'rotli-reps' && !data.days)) { toast("That file isn't a Kasrat backup", 'bad'); return; }
   const r = mergeImport(data);
-  toast(`Imported ${plural(r.days, 'day')}${r.plan ? ', plus your plan' : ''}`);
+  const lk = looks && (S.mode === 'local' || !S.looks) && await saveLooks(looks);
+  toast(`Imported ${plural(r.days, 'day')}${r.plan ? ', plus your plan' : ''}${lk ? ', plus your looks plan' : ''}`);
 }
 const CARDIO_OF_MOVE = { 'incline-walk': 'incline', run: 'run', bike: 'bike', rower: 'row', elliptical: 'elliptical', stairs: 'stairs', walk: 'walk' };
 // Starts a workout from the exercises you picked (or adds them to today's session if one is already going).
@@ -5161,7 +6189,7 @@ function openDemo(el) {
   const i = el.dataset.i != null ? +el.dataset.i : (U.sheet && U.sheet.kind === 'demo' ? U.sheet.i : null);
   const title = name && !/^(cardio|outdoor walk)$/i.test(name) ? name : m.name;
   const cur = U.sheet;
-  const from = cur && (cur.kind === 'build' || cur.kind === 'pick') ? cur : cur && cur.kind === 'demo' ? cur.from || null : null;
+  const from = cur && (cur.kind === 'build' || cur.kind === 'pick' || cur.kind === 'posture') ? cur : cur && cur.kind === 'demo' ? cur.from || null : null;
   openSheet({ kind: 'demo', id: m.id, name, i, title, from });
   const body = document.querySelector('.sheet-body');
   if (body) body.scrollTop = 0;
@@ -5427,7 +6455,7 @@ const ACT = {
   },
   planPhase: (el) => { U.planPhase = +el.dataset.i; render(); },
   exportCsv: () => download(`kasrat-sets-${today()}.csv`, buildCsv(), 'text/csv'),
-  exportJson: () => download(`kasrat-backup-${today()}.json`, JSON.stringify(exportState()), 'application/json'),
+  exportJson: async () => { const all = Object.assign(exportState(), { looks: await packLooks() }); download(`kasrat-backup-${today()}.json`, JSON.stringify(all), 'application/json'); },
   restAdd: () => { if (U.rest) { U.rest.end += 30000; scheduleBeep(); render(); } },
   restSkip: () => stopRest(),
   scrim: (el, e) => { if (e.target === el) closeSheet(); },
@@ -5435,6 +6463,7 @@ const ACT = {
   table: (el) => { const id = el.dataset.id; U.tables = Object.assign({}, U.tables, { [id]: !U.tables[id] }); render(); },
   toastUndo: () => { const t = U.toast; if (t && t.undo) { U.toast = null; t.undo(); toast('Undone'); } },
 };
+Object.assign(ACT, LOOKS.act);
 const CHG = {
   woNotes: (el) => editWorkout((w) => { w.notes = String(el.value).slice(0, 1000); }),
   setField: (el) => {
@@ -5454,6 +6483,8 @@ const INP = {
   exQ: (el) => { U.exQ = el.value; render(); },
   movesQ: (el) => { U.movesQ = el.value; render(); },
 };
+Object.assign(CHG, LOOKS.chg);
+Object.assign(INP, LOOKS.inp);
 const SUB = {
   saveNote: (form) => {
     const v = String(new FormData(form).get('note') || '').trim().slice(0, 80);
@@ -5636,10 +6667,12 @@ function fillThumbs(root) {
     if (el.closest('details:not([open])')) continue;
     el.innerHTML = DEMO.thumb(DEMO.byId(el.getAttribute('data-thumb')));
   }
+  for (const el of root.querySelectorAll('[data-art]:empty')) el.innerHTML = LOOKS.draw(el.getAttribute('data-art'));
 }
 const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 function onHash() {
   const h = String(location.hash || '').replace(/^#/, '');
+  if (h === 'moves') { U.tab = 'train'; U.trainView = 'moves'; render(); return; }
   if (TAB_KEYS.includes(h) && h !== U.tab) { U.tab = h; render(); }
 }
 function measure() {

@@ -1,6 +1,6 @@
 'use strict';
 /* ================= reference data ================= */
-const TIMED = /plank|hold|carry|hang\b/i;
+const TIMED = /plank|hold|carry|stretch|hang\b/i;
 const CARDIO_KINDS = [['walk', 'Outdoor walk'], ['incline', 'Incline treadmill walk'], ['run', 'Run / walk-jog'], ['bike', 'Bike'], ['elliptical', 'Cross trainer'], ['row', 'Rowing machine'], ['stairs', 'Stair climber'], ['swim', 'Swim'], ['studio', 'Studio class']];
 const CARDIO_NAME = Object.fromEntries(CARDIO_KINDS);
 CARDIO_NAME.cardio = 'Cardio';
@@ -21,6 +21,7 @@ const ICON = {
   today: I('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   train: I('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),
   moves: I('<circle cx="13" cy="4.5" r="1.8"/><path d="M8 21l3.5-6.5L14 16v5"/><path d="M11.5 14.5l1-5.5-4 1.5-1.5 3"/><path d="M12.5 9l3 3 3.5-1"/>'),
+  looks: I('<path d="M8.5 4L3.500 6.500l2 4.500 2.500-1V20h8V10l2.500 1 2-4.500L15.500 4c-.7 1.700-1.900 2.500-3.500 2.500S9.200 5.700 8.500 4z"/>'),
   progress: I('<path d="M3 20h18"/><path d="M5 16l4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/>'),
   you: I('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4.1-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/>'),
   plus: I('<path d="M12 5v14M5 12h14"/>'),
@@ -134,7 +135,7 @@ function selectedValue(sel) {
 function patchNode(a, b) {
   if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
   const isDetails = a.nodeName === 'DETAILS';
-  const was = a.getAttribute('data-thumb');
+  const was = a.getAttribute('data-thumb') || a.getAttribute('data-art');
   for (let i = a.attributes.length - 1; i >= 0; i--) {
     const n = a.attributes[i].name;
     if (n === 'inert' || (isDetails && n === 'open')) continue; // inert is owned by syncSheetFocus
@@ -146,8 +147,9 @@ function patchNode(a, b) {
   }
   // A demo stage draws its own children every frame; the render pass leaves them alone.
   if (a.hasAttribute('data-own')) return;
-  // A thumbnail never changes for the same move: keep its drawing, or empty it when the node now shows another move.
-  if (a.hasAttribute('data-thumb')) { if (was !== a.getAttribute('data-thumb')) a.textContent = ''; return; }
+  // A thumbnail (or a drawing) never changes for the same key: keep it, or empty it when the node now shows another one.
+  const own = a.getAttribute('data-thumb') || a.getAttribute('data-art');
+  if (own) { if (was !== own) a.textContent = ''; return; }
   const tag = a.nodeName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
     const focused = document.activeElement === a;
@@ -195,6 +197,7 @@ const S = {
   readOnly: false,
   profile: null,
   plan: null,
+  looks: null, // the private looks plan: clothes, skin care, hair, posture
   days: {},
   pending: new Set(),
   outbox: {},
@@ -204,17 +207,19 @@ const U = {
   tables: {}, toast: null, rest: null, exSel: '', progView: 'overview', calMonth: '', bestsAll: false, histN: 12, confirm: null, cw: 0,
   movesOpen: '', startOpen: null, todayList: false, movesQ: '', exQ: '', planPhase: null,
   exOpen: null, act: {}, editNote: null, hold: null, celebrate: null, scrollTo: null,
+  looks: { seg: 'clothes', part: null, alt: {}, garment: 'tee', colour: 0, any: '', spot: 0, view: 'left', beard: 'mo', cmp: {} },
 };
 let DB = null;
 let DOWNLOADS = null;
 
 function exportState() {
-  return { app: 'kasrat', version: 2, exported: new Date().toISOString(), profile: S.profile, plan: S.plan, days: S.days };
+  return { app: 'kasrat', version: 2, exported: new Date().toISOString(), profile: S.profile, plan: S.plan, looks: S.looks, days: S.days };
 }
 function applyAll(d) {
   if (!d || typeof d !== 'object') return;
   S.profile = d.profile && typeof d.profile === 'object' ? d.profile : null;
   S.plan = d.plan && typeof d.plan === 'object' ? d.plan : null;
+  S.looks = d.looks && typeof d.looks === 'object' ? d.looks : null;
   S.days = {};
   const days = Array.isArray(d.days) ? d.days : Object.values(d.days || {});
   for (const x of days) if (x && isYmd(x.date)) S.days[x.date] = x;
@@ -225,13 +230,43 @@ let localTimer = 0;
 function saveLocalSoon() {
   clearTimeout(localTimer);
   localTimer = setTimeout(() => {
-    if (!LS.set(KEY_LOCAL, exportState())) toast("Couldn't save on this device. Download a backup from the You tab.", 'bad');
+    // The looks plan holds photos, so on the phone it has a store of its own (saveLooks).
+    if (!LS.set(KEY_LOCAL, Object.assign(exportState(), { looks: undefined }))) toast("Couldn't save on this device. Download a backup from the You tab.", 'bad');
   }, 250);
 }
 let cacheTimer = 0;
 function cacheSoon() {
   clearTimeout(cacheTimer);
   cacheTimer = setTimeout(() => LS.set(KEY_CACHE, exportState()), 1200);
+}
+/* A bigger store on the phone, for the looks plan with its photos. */
+function idb(mode, fn) {
+  return new Promise((res, rej) => {
+    const open = indexedDB.open('kasrat', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('files');
+    open.onerror = () => rej(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('files', mode);
+      const rq = fn(tx.objectStore('files'));
+      tx.oncomplete = () => { db.close(); res(rq.result); };
+      tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
+    };
+  });
+}
+// Keeps a looks plan that came in a file. The phone stores it whole; the synced log has no room for photos, so there it only
+// fills an empty place, without them.
+async function saveLooks(looks) {
+  if (S.mode === 'local') {
+    try { await idb('readwrite', (st) => st.put(looks, 'looks')); } catch (e) { toast("Couldn't save the photos on this device", 'bad'); return false; }
+    S.looks = looks; render();
+    return true;
+  }
+  if (S.looks) return false;
+  const photos = Object.fromEntries(Object.entries(looks.photos || {}).map(([k, p]) => [k, { w: p.w, h: p.h, id: p.id || '' }]));
+  S.looks = Object.assign({}, looks, { photos });
+  put('plan/looks', S.looks); render();
+  return true;
 }
 const Q = {};
 function put(path, data) {
@@ -316,6 +351,7 @@ function startLocal() {
   if (typeof DEFAULT_PLAN !== 'undefined' && (!S.plan || String(S.plan.generated || '') < DEFAULT_PLAN.generated)) { S.plan = clone(DEFAULT_PLAN); saveLocalSoon(); }
   S.ready = true;
   render();
+  if (window.indexedDB) idb('readonly', (st) => st.get('looks')).then((l) => { if (l && l.v) { S.looks = l; render(); } }, () => { /* no looks plan on this phone */ });
 }
 function startCloud(db) {
   DB = db;
@@ -329,9 +365,10 @@ function startCloud(db) {
     if (col === 'days') { const next = Object.assign({}, S.days); if (val) next[id] = val; else delete next[id]; S.days = next; }
     else if (path === 'profile/main') S.profile = val;
     else if (path === 'plan/training') S.plan = val;
+    else if (path === 'plan/looks') S.looks = val;
   }
   const fresh = new Set();
-  const need = 3;
+  const need = 4;
   const staleTimer = setTimeout(() => { if (fresh.size < need) { S.stale = true; render(); } }, 10000);
   const mark = (k, meta) => {
     if (meta && meta.fromCache === false) fresh.add(k);
@@ -346,6 +383,7 @@ function startCloud(db) {
   }, fail());
   docSub('profile/main', 'profile', 'profile');
   docSub('plan/training', 'plan', 'plan');
+  docSub('plan/looks', 'looks', 'looks');
   db.collection('days').onSnapshot((qs) => {
     const next = {};
     for (const d of qs.docs) if (d.exists) next[d.id] = d.data();
@@ -371,7 +409,10 @@ function checkMigration() {
 }
 async function boot() {
   const ui = LS.get(KEY_UI, null);
-  if (ui && typeof ui === 'object') { if (ui.trainView === 'today' || ui.trainView === 'week') U.trainView = ui.trainView; }
+  if (ui && typeof ui === 'object') {
+    if (['today', 'week', 'moves'].includes(ui.trainView)) U.trainView = ui.trainView;
+    if (['clothes', 'care', 'more'].includes(ui.looks)) U.looks.seg = ui.looks;
+  }
   onHash();
   window.addEventListener('hashchange', onHash);
   const host = HOSTED ? window.claude : null;
@@ -489,18 +530,22 @@ function fitDay(d) {
   const pf = prefs();
   const idOf = (e) => { const m = moveOf(e.name); return m ? m.id : ''; };
   const areaOf = (e) => { const m = moveOf(e.name); return m ? GUIDE.area(m) : ''; };
-  let exs = (d.exercises || []).map((e) => Object.assign({}, e));
+  const given = (d.exercises || []).map((e) => Object.assign({}, e));
+  // posture work sits outside the session length: it is short, and it is never the part that gets cut
+  let exs = given.filter((e) => !e.posture);
+  const post = given.filter((e) => e.posture);
+  const planned = exs.length;
   // gentler swaps for the sore spots you chose
-  for (const kind of pf.easy) {
-    for (let i = 0; i < exs.length; i++) {
-      const opts = GUIDE.easy(kind, idOf(exs[i]));
+  for (const kind of pf.easy) for (const part of [exs, post]) {
+    for (let i = 0; i < part.length; i++) {
+      const opts = GUIDE.easy(kind, idOf(part[i]));
       if (!opts) continue;
-      const have = new Set(exs.map(idOf));
+      const have = new Set(exs.concat(post).map(idOf));
       const pick = opts.find((id) => !have.has(id));
-      if (!pick) { exs.splice(i--, 1); continue; }
+      if (!pick) { part.splice(i--, 1); continue; }
       const m = DEMO.byId(pick);
       const timed = TIMED.test(m.name);
-      exs[i] = Object.assign({}, exs[i], { name: m.name, alt: '', notes: '', unit: timed ? 'sec' : 'reps', reps: timed ? '20-40' : exs[i].reps });
+      part[i] = Object.assign({}, part[i], { name: m.name, alt: '', notes: '', unit: timed ? 'sec' : 'reps', reps: timed ? '20-40' : part[i].reps });
     }
   }
   // a short session keeps the opening lift and the areas you chose; a long one adds more of those areas
@@ -510,12 +555,12 @@ function fitDay(d) {
     const keep = new Set(exs.map((e, i) => [e, i]).sort((a, b) => score(a[0], a[1]) - score(b[0], b[1]) || a[1] - b[1]).slice(0, cap).map((x) => x[0]));
     exs = exs.filter((e) => keep.has(e));
   } else if (pf.minutes === 90) {
-    const fits = /upper/i.test(d.title) ? ['Chest', 'Arms', 'Shoulders', 'Back'] : /lower/i.test(d.title) ? ['Legs', 'Core'] : GUIDE.areas.filter((a) => a !== 'Cardio');
+    const fits = /upper/i.test(d.title) ? ['Chest', 'Arms', 'Shoulders', 'Back'] : /lower/i.test(d.title) ? ['Legs', 'Core'] : GUIDE.muscles;
     const sets = Math.min(...exs.map((e) => +e.sets || 3), 3);
     const avoid = GUIDE.avoid(pf.easy);
     for (const a of pf.focus.filter((x) => fits.includes(x)).concat(fits)) {
       if (exs.length >= cap) break;
-      const id = GUIDE.bonus(a).find((x) => !avoid.has(x) && !exs.some((e) => idOf(e) === x));
+      const id = GUIDE.bonus(a).find((x) => !avoid.has(x) && !exs.concat(post).some((e) => idOf(e) === x));
       if (!id) continue;
       const m = DEMO.byId(id);
       const timed = TIMED.test(m.name);
@@ -523,8 +568,8 @@ function fitDay(d) {
     }
   }
   const cardio = fitCardio(d.cardio);
-  const out = Object.assign({}, d, { exercises: exs, cardio });
-  if (exs.length !== (d.exercises || []).length || (cardio && d.cardio && cardio.minutes !== d.cardio.minutes)) out.durationMin = Math.round((8 + exs.length * 7 + (num(cardio && cardio.minutes) || 0)) / 5) * 5;
+  const out = Object.assign({}, d, { exercises: exs.concat(post), cardio });
+  if (exs.length !== planned || (cardio && d.cardio && cardio.minutes !== d.cardio.minutes)) out.durationMin = Math.round((8 + exs.length * 7 + post.length * 3 + (num(cardio && cardio.minutes) || 0)) / 5) * 5;
   return out;
 }
 function prefSummary() {
@@ -643,7 +688,7 @@ function workoutBests(date, w) {
   }
   return out;
 }
-const BODYWEIGHT_IDS = new Set(['pushup', 'inclinepush', 'pullup', 'bridge', 'sideplank', 'plank', 'deadbug', 'birddog', 'kneeraise', 'abwheel']);
+const BODYWEIGHT_IDS = new Set(['pushup', 'inclinepush', 'pullup', 'bridge', 'sideplank', 'plank', 'deadbug', 'birddog', 'kneeraise', 'abwheel', 'chintuck', 'doorstretch', 'backext']);
 // Does this lift take a weight? Bodyweight moves hide the weight stepper unless you add one.
 function usesWeight(ex, last) {
   if (ex.weighted || (ex.sets || []).some((s) => num(s.kg) > 0) || (last && last.sets.some((s) => num(s.kg) > 0))) return true;
@@ -720,7 +765,7 @@ function newWorkout(date, pd) {
     exercises: ((pd && pd.exercises) || []).filter((ex) => ex && ex.name).map((ex) => ({
       key: uid('x'), name: String(ex.name),
       target: { sets: ex.sets, reps: ex.reps, restSec: ex.restSec, unit: ex.unit || (TIMED.test(ex.name) ? 'sec' : 'reps') },
-      notes: ex.notes || '', alt: ex.alt || '',
+      notes: ex.notes || '', alt: ex.alt || '', ...(ex.posture ? { posture: true } : {}),
       sets: Array.from({ length: setCount(ex.sets, deload) }, (_, j) => ({ kg: deloadKg(prefillKg(ex.name, j, date), deload), reps: '', done: false })),
     })),
     cardio: [],
@@ -876,7 +921,7 @@ function toast(msg, kind, undo) {
 }
 
 /* ================= views ================= */
-const TABS = [['today', 'Today'], ['train', 'Train'], ['moves', 'Moves'], ['progress', 'Progress'], ['you', 'You']];
+const TABS = [['today', 'Today'], ['train', 'Train'], ['looks', 'Looks'], ['progress', 'Progress'], ['you', 'You']];
 const TAB_KEYS = TABS.map((t) => t[0]);
 const fmtClock = (s) => `${Math.floor(s / 60)}:${pad2(s % 60)}`;
 const kindIcon = (kind) => (kind === 'gym' ? 'dumbbell' : kind === 'rest' ? 'moon' : kind === 'mobility' ? 'stretch' : 'walk');
@@ -903,7 +948,7 @@ function view() {
     return html`<main data-key="private"><header class="topbar"><h1 class="screen-title">Kasrat</h1></header>
       <div class="note">${icon('info')}<div class="grow">This tracker is private. Only its owner can see and log sessions.</div></div></main>`;
   }
-  const screens = { today: viewToday, train: viewTrain, moves: viewMoves, progress: viewProgress, you: viewYou };
+  const screens = { today: viewToday, train: viewTrain, looks: LOOKS.view, progress: viewProgress, you: viewYou };
   return html`${(screens[U.tab] || viewToday)()}${tabbar()}${sheetView()}${restView()}${toastView()}`;
 }
 function topbar(title, sub) {
@@ -956,6 +1001,7 @@ function viewToday() {
   ${topbar('Today', fmtLong(t) + (wk ? ` · Week ${wk}` : ''))}
   ${banners()}
   ${sessionCard(t, suggestedDay(t), day.workout, true)}
+  ${LOOKS.todayCard()}
   ${gettingStarted()}
   <h2 class="sec-h"><span>This week</span><span class="meta-r">${a.gym} of ${a.planned || 3} gym days</span></h2>
   ${weekStrip(t)}
@@ -982,11 +1028,13 @@ function gettingStarted() {
   </div>`;
 }
 // The planned exercises as rows with their demo thumbnail; tapping one opens the demo.
+// The posture exercises come last in a session, under their own small heading.
+const postureHead = (exs, i) => (exs[i].posture && !(i && exs[i - 1].posture) ? html`<h4 class="sub-h post-h">For your posture</h4>` : '');
 function planRows(pd, date) {
   const exs = (pd && pd.exercises) || [];
   const rows = exs.map((ex, i) => {
     const m = moveOf(ex.name);
-    return html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pr-${date}-${i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}</span></span>${icon('right')}</button>`;
+    return html`${postureHead(exs, i)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pr-${date}-${i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}</span></span>${icon('right')}</button>`;
   });
   const c = pd && pd.cardio;
   if (c && (c.minutes || c.kind)) {
@@ -999,9 +1047,9 @@ function planRows(pd, date) {
 function focusOf(exs) {
   const seen = [];
   for (const ex of exs || []) {
-    const m = moveOf(ex.name);
+    const m = ex.posture ? null : moveOf(ex.name);
     const a = m && GUIDE.area(m);
-    if (a && a !== 'Cardio' && !seen.includes(a)) seen.push(a);
+    if (GUIDE.muscles.includes(a) && !seen.includes(a)) seen.push(a);
   }
   return seen.slice(0, 4).join(' · ');
 }
@@ -1028,7 +1076,8 @@ function sessionCard(date, pd, w, compact) {
     } else {
       const exs = (pd && pd.exercises) || [];
       const last = lastGym(date);
-      status = [exs.length ? plural(exs.length, 'exercise') : '', pd.durationMin ? `about ${pd.durationMin} min` : '', last && !compact ? `last gym day ${agoText(last.date, date)}` : ''].filter(Boolean).join(' · ');
+      const post = exs.filter((e) => e.posture).length;
+      status = [exs.length ? `${plural(exs.length - post, 'exercise')}${post ? ` + ${post} for posture` : ''}` : '', pd.durationMin ? `about ${pd.durationMin} min` : '', last && !compact ? `last gym day ${agoText(last.date, date)}` : ''].filter(Boolean).join(' · ');
       actions = html`<button type="button" class="btn primary" data-act="startSession" data-date="${date}">Start session</button><button type="button" class="btn" data-act="openPick" data-date="${date}">Change workout</button>`;
     }
   } else {
@@ -1074,12 +1123,12 @@ function weekStrip(t) {
 
 /* ---------- Train ---------- */
 function viewTrain() {
-  const views = [['today', 'Session'], ['week', 'Plan']];
-  const sub = U.trainView === 'today' ? fmtLong(U.date) : (S.plan && S.plan.title) || 'Your plan';
+  const views = [['today', 'Session'], ['week', 'Plan'], ['moves', 'Moves']];
+  const sub = U.trainView === 'today' ? fmtLong(U.date) : U.trainView === 'moves' ? 'How to do each exercise' : (S.plan && S.plan.title) || 'Your plan';
   return html`<main data-key="train">
   ${topbar('Train', sub)}
   <div class="seg" role="group" aria-label="Train view">${views.map(([k, l]) => html`<button type="button" data-act="trainView" data-v="${k}" aria-pressed="${U.trainView === k ? 'true' : 'false'}">${l}</button>`)}</div>
-  ${U.trainView === 'today' ? trainSession() : trainPlan()}
+  ${U.trainView === 'today' ? trainSession() : U.trainView === 'moves' ? viewMoves() : trainPlan()}
   </main>`;
 }
 function trainSession() {
@@ -1103,7 +1152,7 @@ function trainSession() {
     ${w.deload ? html`<div class="note warn">${icon('info')}<div class="grow">${w.deload === 'taper' ? 'Taper week: half the sets at your usual weights.' : 'Deload week: sets halved and weights about 10% lighter.'}</div></div>` : ''}
     ${w.warmup && !cs.done ? html`<p class="small muted">Warm-up: ${w.warmup}</p>` : ''}
   </div>`}
-  ${exs.length ? html`<div class="stack mt12">${exs.map((ex, i) => exCard(ex, i, d, open))}</div>` : ''}
+  ${[false, true].map((post) => { const part = exs.map((ex, i) => [ex, i]).filter(([ex]) => !!ex.posture === post); return part.length ? html`${post ? html`<h2 class="sec-h"><span>Posture</span></h2>` : ''}<div class="stack${post ? '' : ' mt12'}">${part.map(([ex, i]) => exCard(ex, i, d, open))}</div>` : ''; })}
   ${[['Cardio', false], ['The Studio', true]].map(([h, st]) => ((w.cardio || []).some((c) => isStudio(c) === st) ? html`<h2 class="sec-h"><span>${h}</span></h2><div class="stack">${w.cardio.map((c, k) => (isStudio(c) === st ? cardioCard(c, k, d, open) : ''))}</div>` : ''))}
   <div class="row-flex mt12">${exs.length ? '' : html`<button type="button" class="btn soft" data-act="openPick" data-date="${d}">${icon('plus')}Gym session</button>`}<button type="button" class="btn soft" data-act="openExPick" data-mode="add">${icon('plus')}Exercise</button><button type="button" class="btn soft" data-act="addCardio">${icon('plus')}Cardio</button><button type="button" class="btn soft" data-act="openStudio" data-date="${d}">${icon('plus')}Studio</button></div>
   <div class="mt16">${U.confirm === 'delSession'
@@ -1297,7 +1346,7 @@ function planSessionDetails(d, ph, i) {
   const cm = c ? cardioMove(c) : null;
   return html`<details class="plan-day" data-kind="gym" data-key="pd-${ph.name}-${i}"><summary><span class="day-tag n">${i + 1}</span><span class="grow"><b>${d.title || 'Session'}</b><span class="small muted"> · ${plural(exs.length, 'exercise')}${d.durationMin ? ` · ${d.durationMin} min` : ''}</span></span>${icon('down')}</summary>
   <div class="body">${d.warmup ? html`<div>Warm-up: ${d.warmup}</div>` : ''}
-    ${exs.map((ex, k) => { const m = moveOf(ex.name); return html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pdx-${i}-${k}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}${ex.alt ? ` · swap: ${ex.alt}` : ''}</span></span></button>`; })}
+    ${exs.map((ex, k) => { const m = moveOf(ex.name); return html`${postureHead(exs, k)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pdx-${i}-${k}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}${ex.alt ? ` · swap: ${ex.alt}` : ''}</span></span></button>`; })}
     ${c ? html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${CARDIO_NAME[c.kind] || 'Cardio'}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${c.notes || ''}</span></span></button>` : ''}
     ${d.notes ? html`<div>${d.notes}</div>` : ''}</div></details>`;
 }
@@ -1305,7 +1354,7 @@ function planSessionDetails(d, ph, i) {
 /* ---------- Moves: every exercise with its demo ---------- */
 // The demos grouped by the muscle they work, each list in name order. Built once.
 // The one exercise whose figure stands for each muscle area on its card.
-const AREA_FACE = { Chest: 'chestpress', Back: 'pulldown', Shoulders: 'machinepress', Arms: 'cablecurl', Legs: 'legpress', Core: 'cablecrunch', Cardio: 'bike' };
+const AREA_FACE = { Chest: 'chestpress', Back: 'pulldown', Shoulders: 'machinepress', Arms: 'cablecurl', Legs: 'legpress', Core: 'cablecrunch', Posture: 'chintuck', Cardio: 'bike' };
 let BYAREA = null;
 const movesByArea = () => BYAREA || (BYAREA = GUIDE.areas.map((a) => [a, DEMO.list().filter((m) => GUIDE.area(m) === a).sort((x, y) => x.name.localeCompare(y.name))]));
 function viewMoves() {
@@ -1319,8 +1368,7 @@ function viewMoves() {
     const on = U.movesOpen === k;
     return html`<div class="group acc" data-key="acc-${k}"><button type="button" class="row acc-h" data-act="movesOpen" data-k="${k}" aria-expanded="${on ? 'true' : 'false'}">${face}<span class="grow"><span class="title">${label}</span>${meta ? html`<span class="meta">${meta}</span>` : ''}</span><span class="small muted num">${n}</span>${icon(on ? 'up' : 'down')}</button>${on ? html`<div class="acc-body">${rows}</div>` : ''}</div>`;
   };
-  return html`<main data-key="moves">
-  ${topbar('Moves', 'How to do each exercise, and on which machine')}
+  return html`<div class="pv mt12" data-key="pv-moves">
   <input type="search" id="moves-q" data-input="movesQ" placeholder="Search" value="${U.movesQ}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search exercises">
   ${q
     ? (secs.length ? secs.map(([name, list]) => html`<h2 class="sec-h"><span>${name}</span><span class="meta-r">${list.length}</span></h2><div class="group">${list.map(row)}</div>`) : html`<div class="group empty mt12">No exercise matches “${U.movesQ.trim()}”.</div>`)
@@ -1330,7 +1378,7 @@ function viewMoves() {
     </div>`}
   <p class="foot-note">The demos show the movement, not your exact machine. Ask the gym staff to check your setup the first time you use one.</p>
   <button type="button" class="btn-link" data-act="openBasics">New to the gym? Read the basics</button>
-  </main>`;
+  </div>`;
 }
 
 /* ================= charts (inline SVG; hover data kept in CH for the pointer handlers) ================= */
@@ -1535,7 +1583,7 @@ function weekMuscles(mon) {
       const n = (ex.sets || []).filter((s) => s.done).length;
       const m = n ? moveOf(ex.name) : null;
       const a = m ? GUIDE.area(m) : '';
-      if (a && a !== 'Cardio') out[a] = (out[a] || 0) + n;
+      if (GUIDE.muscles.includes(a)) out[a] = (out[a] || 0) + n;
     }
   }
   return out;
@@ -1565,7 +1613,7 @@ function progOverview() {
   const cur = weekMuscles(mon);
   const prev = weekMuscles(addDays(mon, -7));
   const focus = prefs().focus;
-  const areas = GUIDE.areas.filter((x) => x !== 'Cardio');
+  const areas = GUIDE.muscles;
   const order = areas.filter((x) => focus.includes(x)).concat(areas.filter((x) => !focus.includes(x)));
   const max = Math.max(8, ...order.map((x) => cur[x] || 0));
   const sub = [a.sets ? plural(a.sets, 'set') : '', a.vol ? `${n0(a.vol)} kg lifted` : '', a.cmin ? `${n0(a.cmin)} min cardio` : '', a.smin ? `${n0(a.smin)} min Studio` : ''].filter(Boolean).join(' · ');
@@ -1723,7 +1771,7 @@ function sheetView() {
     exMenu: ['Exercise options', exMenuSheet],
     sync: ['Saving and sync', syncSheet],
   };
-  const d = defs[sh.kind];
+  const d = defs[sh.kind] || LOOKS.sheets(sh)[sh.kind];
   if (!d) return '';
   return html`<div class="scrim" data-act="scrim" data-key="sheet-${sh.kind}"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
     <div class="sheet-head"><div class="tb-title"><h3 id="sheet-title">${d[0]}</h3>${sh.sub ? html`<p class="small muted">${sh.sub}</p>` : ''}</div><button type="button" class="icon-btn" data-act="closeSheet" aria-label="Close">${icon('close')}</button></div>
@@ -1831,7 +1879,7 @@ function setupSheet() {
   <h4 class="sub-h">How long is a gym session?</h4>
   <div class="seg" role="group" aria-label="Session length">${[45, 60, 90].map((n) => html`<button type="button" data-act="prefMinutes" data-v="${n}" aria-pressed="${pf.minutes === n ? 'true' : 'false'}">${n} min</button>`)}</div>
   <h4 class="sub-h">What do you want to grow most?</h4>
-  <div class="chips wrap">${GUIDE.areas.filter((a) => a !== 'Cardio').map((a) => chip('prefFocus', a, a, pf.focus.includes(a)))}</div>
+  <div class="chips wrap">${GUIDE.muscles.map((a) => chip('prefFocus', a, a, pf.focus.includes(a)))}</div>
   <p class="tiny faint px4">These come first, so a short session never skips them. On 90 minutes you get more of them.</p>
   <h4 class="sub-h">Go easy on</h4>
   <div class="chips wrap">${GUIDE.easyKinds.map(([k, l]) => chip('prefEasy', k, l, pf.easy.includes(k)))}</div>
@@ -1950,7 +1998,7 @@ function syncSheetFocus(root) {
 }
 // A demo opened from the picker returns to the picker when it is closed.
 function closeSheet() { const back = U.sheet && U.sheet.from; U.sheet = back || null; U.exQ = ''; render(); }
-function saveUi() { LS.set(KEY_UI, { trainView: U.trainView }); }
+function saveUi() { LS.set(KEY_UI, { trainView: U.trainView, looks: U.looks.seg }); }
 const dayLabel = (d) => { const s = fmtDay(d); return s === 'Today' || s === 'Yesterday' ? s.toLowerCase() : s; };
 
 function planTargetFor(name) {
@@ -2005,18 +2053,38 @@ async function download(filename, data, type) {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   } catch (e) { toast("Couldn't save the file", 'bad'); }
 }
+// The looks plan with its photos inside, so a backup from the synced app also brings them to the phone.
+async function packLooks() {
+  if (!S.looks || !S.looks.photos) return S.looks;
+  const photos = {};
+  await Promise.all(Object.entries(S.looks.photos).map(async ([k, p]) => {
+    photos[k] = p;
+    if (p.src || !p.id) return;
+    try {
+      const res = await fetch('/_blob/' + p.id);
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const src = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+      photos[k] = { w: p.w, h: p.h, src };
+    } catch (e) { /* this photo stays out of the backup */ }
+  }));
+  return Object.assign({}, S.looks, { photos });
+}
 async function importFile(el) {
   const file = el.files && el.files[0];
   el.value = '';
   if (!file) return;
-  if (file.size > 15 * 1024 * 1024) { toast('That file is too big to be a backup', 'bad'); return; }
+  if (file.size > 25 * 1024 * 1024) { toast('That file is too big to be a backup', 'bad'); return; }
   let data;
   try { data = JSON.parse(await file.text()); } catch (e) { toast("That file isn't a Kasrat backup", 'bad'); return; }
   const ap = planFromAppPlan(data);
-  if (ap) { savePlan(ap); toast('Training plan loaded'); return; }
+  const looks = data && data.looks && data.looks.v ? data.looks : null;
+  if (ap) { savePlan(ap); const more = looks && await saveLooks(looks); toast(more ? 'Training plan and looks loaded' : 'Training plan loaded'); return; }
+  if (looks && !data.days) { toast(await saveLooks(looks) ? 'Looks plan loaded' : 'You already have a looks plan here'); return; }
   if (!data || typeof data !== 'object' || (data.app !== 'kasrat' && data.app !== 'rotli-reps' && !data.days)) { toast("That file isn't a Kasrat backup", 'bad'); return; }
   const r = mergeImport(data);
-  toast(`Imported ${plural(r.days, 'day')}${r.plan ? ', plus your plan' : ''}`);
+  const lk = looks && (S.mode === 'local' || !S.looks) && await saveLooks(looks);
+  toast(`Imported ${plural(r.days, 'day')}${r.plan ? ', plus your plan' : ''}${lk ? ', plus your looks plan' : ''}`);
 }
 const CARDIO_OF_MOVE = { 'incline-walk': 'incline', run: 'run', bike: 'bike', rower: 'row', elliptical: 'elliptical', stairs: 'stairs', walk: 'walk' };
 // Starts a workout from the exercises you picked (or adds them to today's session if one is already going).
@@ -2049,7 +2117,7 @@ function openDemo(el) {
   const i = el.dataset.i != null ? +el.dataset.i : (U.sheet && U.sheet.kind === 'demo' ? U.sheet.i : null);
   const title = name && !/^(cardio|outdoor walk)$/i.test(name) ? name : m.name;
   const cur = U.sheet;
-  const from = cur && (cur.kind === 'build' || cur.kind === 'pick') ? cur : cur && cur.kind === 'demo' ? cur.from || null : null;
+  const from = cur && (cur.kind === 'build' || cur.kind === 'pick' || cur.kind === 'posture') ? cur : cur && cur.kind === 'demo' ? cur.from || null : null;
   openSheet({ kind: 'demo', id: m.id, name, i, title, from });
   const body = document.querySelector('.sheet-body');
   if (body) body.scrollTop = 0;
@@ -2315,7 +2383,7 @@ const ACT = {
   },
   planPhase: (el) => { U.planPhase = +el.dataset.i; render(); },
   exportCsv: () => download(`kasrat-sets-${today()}.csv`, buildCsv(), 'text/csv'),
-  exportJson: () => download(`kasrat-backup-${today()}.json`, JSON.stringify(exportState()), 'application/json'),
+  exportJson: async () => { const all = Object.assign(exportState(), { looks: await packLooks() }); download(`kasrat-backup-${today()}.json`, JSON.stringify(all), 'application/json'); },
   restAdd: () => { if (U.rest) { U.rest.end += 30000; scheduleBeep(); render(); } },
   restSkip: () => stopRest(),
   scrim: (el, e) => { if (e.target === el) closeSheet(); },
@@ -2323,6 +2391,7 @@ const ACT = {
   table: (el) => { const id = el.dataset.id; U.tables = Object.assign({}, U.tables, { [id]: !U.tables[id] }); render(); },
   toastUndo: () => { const t = U.toast; if (t && t.undo) { U.toast = null; t.undo(); toast('Undone'); } },
 };
+Object.assign(ACT, LOOKS.act);
 const CHG = {
   woNotes: (el) => editWorkout((w) => { w.notes = String(el.value).slice(0, 1000); }),
   setField: (el) => {
@@ -2342,6 +2411,8 @@ const INP = {
   exQ: (el) => { U.exQ = el.value; render(); },
   movesQ: (el) => { U.movesQ = el.value; render(); },
 };
+Object.assign(CHG, LOOKS.chg);
+Object.assign(INP, LOOKS.inp);
 const SUB = {
   saveNote: (form) => {
     const v = String(new FormData(form).get('note') || '').trim().slice(0, 80);
@@ -2524,10 +2595,12 @@ function fillThumbs(root) {
     if (el.closest('details:not([open])')) continue;
     el.innerHTML = DEMO.thumb(DEMO.byId(el.getAttribute('data-thumb')));
   }
+  for (const el of root.querySelectorAll('[data-art]:empty')) el.innerHTML = LOOKS.draw(el.getAttribute('data-art'));
 }
 const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 function onHash() {
   const h = String(location.hash || '').replace(/^#/, '');
+  if (h === 'moves') { U.tab = 'train'; U.trainView = 'moves'; render(); return; }
   if (TAB_KEYS.includes(h) && h !== U.tab) { U.tab = h; render(); }
 }
 function measure() {

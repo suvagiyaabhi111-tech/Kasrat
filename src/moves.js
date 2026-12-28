@@ -47,13 +47,14 @@ const DEMO = (() => {
     const head = at(sho, f.t + (f.hd || 0), NECK + HR);
     const hipF = add(hip, DEP);
     const shoF = add(sho, DEP);
-    const [elb, hand] = limb(sho, f.h, f.ua, f.fa, UA, FA, f.eh);
-    const [elbF, handF] = limb(shoF, f.hf || (f.h && add(f.h, DEP)), f.uaF ?? f.ua, f.faF ?? f.fa, UA, FA, f.ehF || f.eh);
+    const ul = f.uaL ?? UA; // shorter when the upper arm points at you
+    const [elb, hand] = limb(sho, f.h, f.ua, f.fa, ul, FA, f.eh);
+    const [elbF, handF] = limb(shoF, f.hf || (f.h && add(f.h, DEP)), f.uaF ?? f.ua, f.faF ?? f.fa, ul, FA, f.ehF || f.eh);
     const [knee, ank] = limb(hip, f.f, f.th, f.sn, TH, SH, f.kh || [1, 0]);
     const [kneeF, ankF] = limb(hipF, f.ff || (f.f && add(f.f, DEP)), f.thF ?? f.th, f.snF ?? f.sn, TH, SH, f.khF || f.kh || [1, 0]);
     const toe = at(ank, f.ft ?? 90, FT);
     const toeF = at(ankF, f.ftF ?? f.ft ?? 90, FT);
-    return { view: 'side', hip, sho, neck, head, hipF, shoF, elb, hand, elbF, handF, knee, ank, toe, kneeF, ankF, toeF, t: f.t, ld: f.ld || 0 };
+    return { view: 'side', hip, sho, neck, head, hipF, shoF, elb, hand, elbF, handF, knee, ank, toe, kneeF, ankF, toeF, t: f.t, ld: f.ld || 0, up: f.level ? [0, -1] : null };
   }
   function front(f) {
     const c = f.hip;
@@ -109,9 +110,9 @@ const DEMO = (() => {
     chest: ['tor', 0.62, 0.93, 1], abs: ['tor', 0.1, 0.58, 1], obliques: ['tor', 0.12, 0.55, 0],
     lats: ['tor', 0.42, 0.86, -1], upperback: ['tor', 0.72, 1, -1], lowback: ['tor', 0.04, 0.42, -1],
     delts: ['ua', -0.04, 0.34, 0], reardelt: ['ua', -0.04, 0.32, 1],
-    biceps: ['ua', 0.28, 0.86, -1], triceps: ['ua', 0.2, 0.86, 1],
+    biceps: ['ua', 0.28, 0.86, -1], triceps: ['ua', 0.2, 0.86, 1], neck: ['nk', 0.2, 0.62, 1],
   };
-  const SEGR = { th: [7, 5], sn: [5, 3.2], tor: [8, 7], ua: [5, 4], fa: [4, 3] };
+  const SEGR = { th: [7, 5], sn: [5, 3.2], tor: [8, 7], ua: [5, 4], fa: [4, 3], nk: [4.4, 3.8] };
 
   // ----- the figure: tapered limbs, a shaped torso, skin, clothes, shoes and hair -----
   const COLOR = { skin: 'var(--skin)', skinF: 'var(--skin-far)', shirt: 'var(--shirt)', shorts: 'var(--shorts)', shortsF: 'var(--shorts-far)', shoe: 'var(--shoe)', shoeF: 'var(--shoe-far)', sole: 'var(--sole)', hair: 'var(--hair)' };
@@ -147,7 +148,7 @@ const DEMO = (() => {
     return closedPath(A, B, col);
   }
   function headSide(J, C) {
-    const hu = unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const f = [d[1], -d[0]];
+    const hu = J.up || unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const f = [d[1], -d[0]]; // up: the eyes stay level while the head slides
     const c = J.head;
     let s = shape(J.sho, c, 3.9, 3.3, C.skin);
     if (C.mono) return s + ci(c, HR, C.skin);
@@ -172,7 +173,7 @@ const DEMO = (() => {
   // The muscle that is working, as a soft red belly over the limb or torso.
   function patch(J, name) {
     const [seg, a0, a1, side] = MUSCLE[name];
-    const [a, b] = { th: [J.hip, J.knee], sn: [J.knee, J.ank], tor: [J.hip, J.sho], ua: [J.sho, J.elb], fa: [J.elb, J.hand] }[seg];
+    const [a, b] = { th: [J.hip, J.knee], sn: [J.knee, J.ank], tor: [J.hip, J.sho], ua: [J.sho, J.elb], fa: [J.elb, J.hand], nk: [J.sho, J.head] }[seg];
     const [ux, uy] = unit(a, b); const nx = -uy; const ny = ux; const [r0, r1] = SEGR[seg];
     const at2 = (t) => { const r = r0 + (r1 - r0) * t; const o = side * r * 0.36; return [[a[0] + (b[0] - a[0]) * t + nx * o, a[1] + (b[1] - a[1]) * t + ny * o], r * 0.52]; };
     const [p, rp] = at2(a0); const [q, rq] = at2(a1);
@@ -187,7 +188,7 @@ const DEMO = (() => {
     s += legSide(J.hipF, J.kneeF, J.ankF, J.toeF, C, true);
     s += shape(J.shoF, J.elbF, 4.5, 3.6, C.skinF, 0.6, 0.3) + shape(J.elbF, J.handF, 3.6, 2.7, C.skinF, 0.3, 0.4) + ci(J.handF, 3.1, C.skinF) + ci(J.shoF, 5, C.skinF);
     s += torsoShape(J, 0, 0.78, 0, C.shirt) + torsoShape(J, 0.7, 1, 0.9, C.shorts) + on('tor');
-    s += headSide(J, C);
+    s += headSide(J, C) + on('nk');
     s += legSide(J.hip, J.knee, J.ank, J.toe, C, false) + on('th') + on('sn');
     s += ci(J.sho, 5.4, C.skin) + shape(J.sho, J.elb, 5, 4, C.skin, 1, 0.5) + shape(J.elb, J.hand, 4, 3, C.skin, 0.5, 0.6) + ci(J.hand, 3.4, C.skin) + on('ua');
     if (m.includes('delts') || m.includes('reardelt')) s += `<g opacity="0.8">${ci(J.sho, 5, MUS)}</g>`;
@@ -264,6 +265,7 @@ const DEMO = (() => {
   const P = {
     bench: (J, o) => rc(o.x1, o.y, o.x2 - o.x1, 7, 3, PAD) + ln([o.x1 + 8, o.y + 7], [o.x1 + 8, G], 3, STEEL) + ln([o.x2 - 8, o.y + 7], [o.x2 - 8, G], 3, STEEL),
     box: (J, o) => rc(o.x1, o.y, o.x2 - o.x1, G - o.y, 3, 'var(--box)'),
+    wall: (J, o) => rc(o.x1, o.top || -40, o.x2 - o.x1, G - (o.top || -40), 1, 'var(--box)'),
     mat: (J, o) => rc(o.x1, G - 3, o.x2 - o.x1, 4, 2, PAD),
     seat: (J, o) => rc(o.x1, o.y, o.x2 - o.x1, 7, 3, PAD) + ln([(o.x1 + o.x2) / 2, o.y + 7], [(o.x1 + o.x2) / 2, G], 3.5, STEEL) + ln([(o.x1 + o.x2) / 2 - 14, G - 1], [(o.x1 + o.x2) / 2 + 14, G - 1], 3, STEEL),
     padline: (J, o) => ln(o.a, o.b, o.w || 8, PAD),
@@ -745,6 +747,30 @@ const DEMO = (() => {
       kit: 'Two heavy dumbbells or kettlebells', setup: 'Deadlift the weights up and stand tall.',
       cues: ['Walk with short, quick steps', 'Shoulders down and back, ribs down', 'Don’t lean to either side'], feel: 'Grip, upper back and core' },
 
+    /* ---------------- posture ---------------- */
+    { id: 'chintuck', name: 'Chin tuck', g: 'Posture', re: /chin tuck|neck retraction/i, vb: [70, 24, 86, 71.7],
+      frames: [pose(STAND, { hd: -40, ua: 2, fa: 6, level: 1 }), pose(STAND, { hd: 0, ua: 2, fa: 6, level: 1 }), pose(STAND, { hd: 0, ua: 2, fa: 6, level: 1 })],
+      beats: [['Slide your chin straight back', 1.2], ['Hold for 5 seconds', 2.4], ['Ease off', 1]],
+      props: [['wall', { x1: 60, x2: 101 }, 'b']], mus: ['neck'],
+      kit: 'A wall', setup: 'Stand with your back and shoulders against a wall, eyes level, arms relaxed.',
+      cues: ['Slide your chin straight back, as if making a double chin', 'Let the back of your head touch the wall without tipping it up', 'Hold for 5 seconds, then ease off'], feel: 'The front of your neck, and a light stretch at the base of your skull' },
+    { id: 'doorstretch', name: 'Doorway chest stretch', g: 'Posture', re: /door.*stretch|(chest|pec) stretch/i,
+      frames: [
+        { hip: [104, 112], t: 178, f: [128, 183], ff: [90, 180], ftF: 60, ua: -90, uaL: -5.4, fa: 180 },
+        { hip: [120, 113], t: 175, f: [128, 183], ff: [90, 180], ftF: 60, ua: -90, uaL: 13, fa: 180 },
+        { hip: [120, 113], t: 175, f: [128, 183], ff: [90, 180], ftF: 60, ua: -90, uaL: 13, fa: 180 },
+      ],
+      beats: [['Lean through until your chest opens', 1.4], ['Hold and breathe slowly', 3], ['Step back', 1.2]],
+      props: [['wall', { x1: 104, x2: 118, top: 14 }, 'b']], mus: ['chest'],
+      kit: 'A door frame, or the post of a rack', setup: 'Rest your forearms on the frame, elbows level with your shoulders, one foot in front.',
+      cues: ['Lean through until you feel a stretch across your chest', 'Keep your ribs down; don’t arch your lower back', 'Breathe slowly the whole time'], feel: 'Chest and the front of your shoulders' },
+    { id: 'backext', name: 'Back extension', g: 'Posture', re: /back extension|hyperextension|roman chair/i,
+      frames: [{ hip: [106, 118], t: 135, th: -45, sn: -45, ft: 45, ua: -22, fa: 122 }, { hip: [106, 118], t: 52, th: -45, sn: -45, ft: 45, ua: -105, fa: 39 }],
+      beats: [['Fold forward at your hips, back flat', 2], ['Come up to one straight line', 1.2]],
+      props: [['steel', { pts: [[36, 186], [140, 186]], w: 4 }, 'b'], ['steel', { pts: [[108, 134], [122, 186]], w: 4 }, 'b'], ['steel', { pts: [[108, 134], [46, 186]], w: 4 }, 'b'], ['padline', { a: [116, 125], b: [97, 144], w: 10 }, 'b'], ['roller', { side: 1 }]], mus: ['lowback', 'glutes', 'hams'], thumb: 0,
+      kit: '45° back extension bench', setup: 'Set the pad just below your hip bones so you can fold forward freely. Heels under the rollers, arms crossed on your chest.',
+      cues: ['Fold forward at your hips with your back flat', 'Come up until your body is one straight line', 'Stop there; don’t bend backwards'], feel: 'Lower back, glutes and hamstrings' },
+
     /* ---------------- cardio ---------------- */
     { id: 'incline-walk', name: 'Incline treadmill walk', g: 'Cardio', re: /incline (treadmill )?walk|treadmill/i, loop: true,
       frames: [
@@ -907,7 +933,7 @@ const DEMO = (() => {
     if (!m) return '';
     if (THUMBS.has(m.id)) return THUMBS.get(m.id);
     const fr = m.frames[Math.min(m.thumb, m.frames.length - 1)];
-    const [x0, y0, x1, y1] = bounds(m, fr);
+    const [x0, y0, x1, y1] = m.vb ? [m.vb[0], m.vb[1], m.vb[0] + m.vb[2], m.vb[1] + m.vb[3]] : bounds(m, fr);
     const w = x1 - x0;
     const h = y1 - y0;
     const s = Math.max(w, h);
@@ -952,7 +978,7 @@ const DEMO = (() => {
       if (el._demo) return;
       const m = BY_ID[el.dataset.move];
       if (!m) return;
-      el.innerHTML = `<svg class="stage-svg" viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation of ${String(m.name).replace(/"/g, '&quot;')}"></svg>
+      el.innerHTML = `<svg class="stage-svg" viewBox="${m.vb ? m.vb.join(' ') : '0 0 240 200'}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation of ${String(m.name).replace(/"/g, '&quot;')}"></svg>
         <button type="button" class="stage-btn" data-act="demoToggle"></button>
         <button type="button" class="stage-speed" data-act="demoSpeed" aria-label="Playing at normal speed. Switch to slow motion">1×</button>
         <div class="stage-foot"><span class="stage-cap"></span><span class="stage-bar"><i></i></span></div>`;
@@ -986,7 +1012,7 @@ const DEMO = (() => {
   return {
     find, forCardio, thumb, mount, toggle, speed, byId: (id) => BY_ID[id] || null,
     list: () => MOVES.concat([BOX_GOBLET]).filter((m) => m.id !== 'goblet-box'),
-    groups: ['Legs', 'Push', 'Pull', 'Core', 'Cardio'],
+    groups: ['Legs', 'Push', 'Pull', 'Core', 'Posture', 'Cardio'],
     _scene: scene, _stateAt: stateAt, _all: () => MOVES.concat([BOX_GOBLET]),
   };
 })();

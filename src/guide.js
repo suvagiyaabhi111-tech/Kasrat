@@ -10,6 +10,7 @@ const GUIDE = (() => {
     Arms: ['pushdown', 'ohext', 'dip', 'hammer', 'cablecurl', 'curl'],
     Legs: ['goblet', 'goblet-box', 'squat', 'hack', 'legpress', 'rdl', 'rdlbb', 'trapbar', 'deadlift', 'pullthrough', 'hipthrust', 'bridge', 'bulgarian', 'split', 'lunge', 'revlunge', 'stepup', 'legext', 'lyingcurl', 'seatedcurl', 'calf'],
     Core: ['sideplank', 'plank', 'deadbug', 'birddog', 'pallof', 'cablecrunch', 'kneeraise', 'abwheel', 'carry'],
+    Posture: ['chintuck', 'doorstretch', 'backext'],
     Cardio: ['incline-walk', 'run', 'bike', 'rower', 'elliptical', 'stairs', 'walk'],
   };
   const AREA_OF = {};
@@ -21,7 +22,8 @@ const GUIDE = (() => {
     machine: ['chestpress', 'pecdeck', 'machinepress', 'pulldown', 'assisted', 'dip', 'cablerow', 'legpress', 'hack', 'legext', 'lyingcurl', 'seatedcurl', 'calf', 'pushdown', 'cablecurl', 'facepull', 'pullthrough', 'cablecrunch', 'pallof', 'fly', 'hipthrust', 'reardelt'],
     dumbbell: ['goblet', 'goblet-box', 'rdl', 'incline', 'dbbench', 'dbpress', 'lateral', 'ohext', 'hammer', 'curl', 'csrow', 'onearm', 'bulgarian', 'carry'],
     barbell: ['squat', 'rdlbb', 'deadlift', 'trapbar', 'bench', 'ohp', 'bbrow'],
-    body: ['pushup', 'inclinepush', 'bridge', 'pullup', 'stepup', 'lunge', 'revlunge', 'split', 'kneeraise', 'abwheel', 'birddog', 'deadbug'],
+    body: ['pushup', 'inclinepush', 'bridge', 'pullup', 'stepup', 'lunge', 'revlunge', 'split', 'kneeraise', 'abwheel', 'birddog', 'deadbug', 'backext'],
+    gentle: ['chintuck', 'doorstretch'],
     hold: ['plank', 'sideplank'],
     cardio: ['incline-walk', 'run', 'bike', 'rower', 'elliptical', 'stairs', 'walk'],
   })) for (const id of ids) TYPE[id] = t;
@@ -33,6 +35,7 @@ const GUIDE = (() => {
     barbell: 'Start with the empty bar and ask a staff member to watch your first sets before you add any plates.',
     body: 'Use the easiest version and add reps before you make it harder.',
     hold: 'Hold for 10-20 seconds with perfect form, then add 5 seconds each week.',
+    gentle: 'Go gently. You should feel a light stretch or a little effort, never pain.',
     cardio: 'Start easy. You should be able to talk in full sentences.',
   };
   const BREATH = 'Breathe out as you push or pull and in as you lower. Never hold your breath.';
@@ -96,6 +99,9 @@ const GUIDE = (() => {
     kneeraise: ['Swinging your legs', 'Using momentum instead of your abs'],
     abwheel: ['Letting your hips sag', 'Rolling out too far too soon'],
     carry: ['Leaning to one side', 'Shrugging your shoulders up'],
+    chintuck: ['Tipping your head up or down instead of sliding it back', 'Pushing so hard that your neck aches'],
+    doorstretch: ['Arching your lower back to get further', 'Shrugging your shoulders up to your ears'],
+    backext: ['Coming up past a straight line', 'Rounding your back and dropping down fast'],
     'incline-walk': ['Holding the rails and leaning back', 'Walking too fast with short, stiff steps'],
     run: ['Landing with your foot far in front of you', 'Starting too fast'],
     bike: ['A saddle so low that your knees bend a lot at the top', 'Gripping the handlebars hard'],
@@ -141,6 +147,11 @@ const GUIDE = (() => {
     rower: ['baZMmjWvFU0', 'How to Use a Rowing Machine (Proper Form for Beginners)'],
     elliptical: ['mNM01g9wLy4', 'How to Use an Elliptical Trainer'],
     stairs: ['6eMPlQ95gXI', 'How To Properly Use The Stepmill And Stair Climber'],
+    reardelt: ['EvE4MoJaDHw', 'How to do Reverse Fly for Rear Delts on Pec Deck Fly'],
+    birddog: ['KA0ekfSePrQ', 'How to do a Bird Dog Exercise'],
+    chintuck: ['gIBoxQ6AlS0', 'How To Do Chin Tucks Exercise Correctly'],
+    doorstretch: ['YAtrTy1C2Fs', 'Doorway Chest Stretch'],
+    backext: ['xyV2rF8ismg', 'How To Do An Incline 45 Degree Back Extension'],
   };
 
   const PRESETS = [
@@ -184,7 +195,7 @@ const GUIDE = (() => {
   };
   const EASY = {
     knee: { legext: ['seatedcurl', 'bridge'], hack: ['legpress'], goblet: ['legpress'], 'goblet-box': ['legpress'], squat: ['legpress'], bulgarian: ['hipthrust', 'bridge'], split: ['bridge', 'hipthrust'], lunge: ['bridge', 'hipthrust'], revlunge: ['bridge', 'hipthrust'], stepup: ['bridge', 'hipthrust'] },
-    back: { rdl: ['bridge', 'seatedcurl'], rdlbb: ['bridge', 'legpress'], deadlift: ['legpress', 'bridge'], trapbar: ['legpress', 'bridge'], pullthrough: ['bridge', 'legpress'], bbrow: ['csrow', 'cablerow'], onearm: ['csrow', 'cablerow'], cablecrunch: ['plank', 'deadbug'], abwheel: ['plank'], carry: ['plank'], ohp: ['machinepress'] },
+    back: { rdl: ['bridge', 'seatedcurl'], rdlbb: ['bridge', 'legpress'], deadlift: ['legpress', 'bridge'], trapbar: ['legpress', 'bridge'], pullthrough: ['bridge', 'legpress'], bbrow: ['csrow', 'cablerow'], onearm: ['csrow', 'cablerow'], cablecrunch: ['plank', 'deadbug'], backext: ['birddog', 'bridge'], abwheel: ['plank'], carry: ['plank'], ohp: ['machinepress'] },
     shoulder: { machinepress: ['facepull', 'reardelt'], dbpress: ['facepull', 'reardelt'], ohp: ['facepull', 'reardelt'], dip: ['pushdown', 'ohext'], bench: ['chestpress'], incline: ['chestpress'], fly: ['pecdeck'], pecdeck: ['chestpress'] },
   };
   const EASY_KINDS = [['knee', 'Knees'], ['back', 'Lower back'], ['shoulder', 'Shoulders']];
@@ -203,8 +214,8 @@ const GUIDE = (() => {
       askStaff: ASK_STAFF.has(m.id),
       mistakes: MISTAKES[m.id] || [],
       start: START[type],
-      breath: type === 'hold' ? 'Breathe slowly and steadily the whole time.' : type === 'cardio' ? '' : BREATH,
-      tempo: type === 'hold' || type === 'cardio' ? '' : TEMPO,
+      breath: type === 'hold' || type === 'gentle' ? 'Breathe slowly and steadily the whole time.' : type === 'cardio' ? '' : BREATH,
+      tempo: type === 'hold' || type === 'gentle' || type === 'cardio' ? '' : TEMPO,
       video: v ? { url: 'https://www.youtube.com/watch?v=' + v[0], title: v[1] } : null,
       search: search(type === 'cardio' ? `how to use ${m.name.toLowerCase()} beginner` : `${m.name} ${type === 'machine' ? 'machine how to use' : 'proper form'} beginner`),
     };
@@ -214,7 +225,7 @@ const GUIDE = (() => {
   // Machines first, then dumbbells, then anything that needs a staff member to watch.
   const rank = (m) => (ASK_STAFF.has(m.id) ? 2 : TYPE[m.id] === 'dumbbell' ? 1 : 0);
   return {
-    of, rank, search, presets: PRESETS, basics: BASICS, studio: STUDIO, areas: Object.keys(AREA),
+    of, rank, search, presets: PRESETS, basics: BASICS, studio: STUDIO, areas: Object.keys(AREA), muscles: Object.keys(AREA).filter((a) => a !== 'Cardio' && a !== 'Posture'),
     bonus: (a) => BONUS[a] || [], avoid: (kinds) => new Set(kinds.flatMap((k) => Object.keys(EASY[k] || {}))), easy: (kind, id) => (EASY[kind] && EASY[kind][id]) || null, easyKinds: EASY_KINDS,
     area: (m) => AREA_OF[m.id] || m.g,
     _data: { AREA_OF, TYPE, MISTAKES, YT, PRESETS, BONUS, EASY },
