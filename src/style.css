@@ -681,9 +681,9 @@ button.cal-d { cursor: pointer; }
 
 /* ---------- looks: clothes, skin care, hair and posture ----------
    Pictures carry this tab. The outfits stand on dyed grounds with the same bandhani dots as the session card. */
-:root { --g-haldi: #F3C95F; --g-cotton: #E6DBC6; --g-sky: #C9DCE6; --g-rose: #EFC9BC; --g-ink: #161A30; --mark: #FFC21A; --tile: #EDE6D8; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; } }
-:root[data-theme="dark"] { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; }
+:root { --g-haldi: #F3C95F; --g-cotton: #E6DBC6; --g-sky: #C9DCE6; --g-rose: #EFC9BC; --g-ink: #161A30; --mark: #FFC21A; --tile: #EDE6D8; --tile-2: #EEF0F7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; --tile-2: #DDE1EE; } }
+:root[data-theme="dark"] { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; --tile-2: #DDE1EE; }
 .lead { font-size: 17px; font-weight: 600; line-height: 1.3; }
 main[data-key="looks"] .topbar { margin-inline: -16px; padding-inline: 16px; }
 main[data-key="looks"] .seg button { padding-inline: 4px; }
@@ -820,7 +820,7 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .care-row { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); }
 .care-row:first-child { border-top: 0; }
 .care-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 28px; border: 0; background: none; padding: 12px 0; text-align: left; }
-/* where a step goes, in yellow, with its number and the product on the corners */
+/* where a step goes, with its number and the product on the corners */
 .spot { position: relative; width: 72px; height: 96px; border-radius: 14px; background: var(--tile); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .spot .art, .spot-s { width: 100%; height: 100%; border-radius: inherit; overflow: hidden; }
 .spot-s { object-fit: cover; }
@@ -889,6 +889,9 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .where-p.scene { padding: 8px; }
 .where-z { overflow: hidden; }
 .where.one { display: block; }
+/* the plan's own pictures of a place are taller than the drawings */
+.where.tall .where-p, .where.tall .where-z { height: auto; aspect-ratio: 3 / 4; }
+.where-z { object-fit: cover; }
 .where-a { color: var(--ink-3); } .where-a svg { width: 24px; height: 24px; display: block; }
 /* your face, up close */
 .face { margin-inline: auto; flex-shrink: 0; }
@@ -903,6 +906,7 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .btn-link.again { flex-shrink: 0; font-size: 14px; white-space: nowrap; }
 /* the routine on Progress: a ring a day */
 .rings { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 8px 4px; justify-items: center; }
+.moons span { width: 22px; height: 22px; color: var(--ink-3); display: inline-flex; } .moons svg { width: 20px; height: 20px; margin: auto; opacity: 0.45; } .moons .on svg { color: var(--accent); fill: var(--accent); opacity: 1; } .moons [data-today="1"] svg { opacity: 1; }
 .rings .ring { width: 18px; height: 18px; border-radius: 50%; } .rings .ring::before { inset: 3px; }
 .sub-h.spread { margin-bottom: 0; } .sub-h .num { color: var(--ink); }
 .price { color: var(--accent); font-weight: 500; text-decoration: none; min-height: var(--hit); min-width: var(--hit); display: inline-flex; align-items: center; justify-content: flex-end; flex-shrink: 0; }
@@ -943,6 +947,92 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .asks li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; font-size: 17px; line-height: 1.4; }
 .asks li span b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
 .asks b.n { width: 32px; height: 32px; font-size: 16px; } .asks b.n.none { visibility: hidden; }
+/* a picture that was cut out keeps its whole shape, on a cool tile that suits its soft shadow */
+img.cutout.care-pic, img.cutout.spot-p, img.cutout.where-p, .care-dot img.cutout { object-fit: contain; background: var(--tile-2); }
+img.cutout.care-pic { padding: 4px; } img.cutout.care-pic.sm { padding: 3px; } img.cutout.spot-p { padding: 2px; background: #FFFFFF; } .care-dot img.cutout { padding: 7px; }
+.where-p.cutout { padding: 14px 10px; } .where.one .where-p.cutout { padding: 16px; }
+.care-pic.sm.prod.cutout { width: 68px; height: 68px; border-radius: 14px; padding: 4px; }
+.wk-c img.cutout { padding: 1px; background: var(--tile-2); } .wk.edit .wk-c img.cutout { padding: 2px; }
+.stop-p img.cutout { width: 46px; height: 46px; } .shelf img.cutout { padding: 0; }
+.spot-i.cutout { width: 100%; height: 100%; padding: 8px 4px; object-fit: contain; background: var(--tile-2); border-radius: inherit; }
+
+/* ---------- the routine as the home of the app ----------
+   The night is the one dark card, always on top: the indigo goes down to midnight, the bandhani dots are its stars, and the moon is
+   the bright thing on it. Whatever else is on now gets a light card under it. */
+.session.night { background: linear-gradient(178deg, #141A44 0%, #1C2562 46%, var(--hero) 100%); }
+.session.night::after { width: 230px; height: 190px; top: -40px; right: -34px; background-image: radial-gradient(circle, #FBE3A6 1.1px, transparent 1.6px), radial-gradient(circle, rgba(255, 255, 255, 0.7) 0.8px, transparent 1.3px); background-size: 31px 29px, 23px 27px; background-position: 4px 6px, 15px 19px; opacity: 0.55; }
+.night-p { position: absolute; z-index: 1; top: 12px; right: 14px; width: 92px; height: 92px; pointer-events: none; }
+.night-p img { width: 100%; height: 100%; object-fit: contain; }
+.night-go { position: relative; z-index: 1; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; } .night-go:active { background: rgba(255, 255, 255, 0.24); }
+.session.night h2 { max-width: 70%; }
+.session.night > .meta { position: relative; z-index: 1; padding-right: 92px; margin-top: -6px; display: block; }
+.session.night > .meta .ok-line { vertical-align: -3px; }
+.nights { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; }
+.nights-r { display: flex; gap: 6px; }
+.nights-r span { width: 26px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: rgba(255, 255, 255, 0.42); }
+.nights-r svg { width: 20px; height: 20px; }
+.nights-r .on svg { color: var(--hero-cta); fill: var(--hero-cta); }
+.nights-r b { font-size: 11px; font-weight: 500; color: var(--on-hero-2); line-height: 1.2; }
+.nights-r [data-today="1"] svg { color: #FFFFFF; } .nights-r .on[data-today="1"] svg { color: var(--hero-cta); }
+.nights-r [data-today="1"] b { color: #FFFFFF; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.nights-n { font-size: 13px; color: var(--on-hero-2); }
+/* tonight's steps, side by side */
+.nsteps { position: relative; z-index: 1; display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 8px 16px 4px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.nsteps::-webkit-scrollbar { display: none; }
+.nstep { flex: 0 0 84px; scroll-snap-align: start; border: 0; background: none; padding: 0; color: var(--on-hero); display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.25; text-align: left; }
+.nstep .spot { width: 84px; height: 112px; }
+.nstep .spot-p { right: 4px; bottom: 4px; width: 36px; height: 36px; box-shadow: 0 1px 4px rgba(22, 26, 48, 0.3); }
+.nstep .spot > i { left: 6px; top: 6px; box-shadow: none; background: rgba(20, 26, 68, 0.86); color: #FFFFFF; }
+.nstep .spot > i svg { width: 14px; height: 14px; stroke-width: 3; }
+.nstep[data-done="1"] .spot-s, .nstep[data-done="1"] .spot-i { opacity: 0.45; } .nstep[data-done="1"] .spot > i { background: #1A7348; }
+.nstep > span:last-child { padding: 0 2px; }
+/* the part of the day that is on now, when it is not the main one */
+.session.day { background: var(--surface); color: var(--ink); box-shadow: var(--elev-1); --on-hero: var(--ink); --on-hero-2: var(--ink-2); --hero-focus: var(--ink-2); }
+.session.day::after { display: none; }
+.session.day h2 { font-size: 34px; }
+.session.day .stops::before { background: var(--axis); }
+.session.day .stop-p { background: var(--tile-2); }
+.session.day .stop[aria-pressed="true"] .stop-p { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.session.day > .actions .btn.primary { background: var(--accent); color: var(--accent-ink); }
+.session.day .btn-link.on-hero { color: var(--accent); }
+.session.day > .meta .ok-line { color: var(--good); }
+.session.day .session-body { border-top: 1px solid var(--line); margin-top: 4px; }
+.also .care-pic { width: 52px; height: 52px; }
+.btn-link.back { display: inline-flex; align-items: center; gap: 2px; padding-left: 0; } .btn-link.back svg { width: 18px; height: 18px; }
+
+/* ---------- food ---------- */
+.session.meal { margin-top: 12px; min-height: 178px; justify-content: flex-end; padding-right: 148px; }
+.session.meal.go { min-height: 232px; } /* the button starts under the picture */
+.session.meal h2 { font-size: 34px; max-width: none; padding-top: 0; position: relative; z-index: 1; }
+.session.meal > .meta { position: relative; z-index: 1; margin-top: -6px; }
+.session.meal .focus { margin-block: 0 -6px; } .session.meal .focus .ok-line { color: var(--hero-cta); }
+.session.meal .actions { margin-right: -132px; }
+.meal-p { position: absolute; right: 2px; top: 4px; width: 148px; height: 148px; z-index: 1; pointer-events: none; }
+.meal-p img { width: 100%; height: 100%; object-fit: contain; }
+.week.days { margin-top: 12px; } .week.days .wday[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.week.days .ring { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; } .week.days .ring svg { width: 14px; height: 14px; }
+.sub-h.part-h { margin: 12px 4px 6px; } .sec-h + .sub-h.part-h { margin-top: 0; }
+.meals { padding: 0 16px; }
+.meal-row .care-main { gap: 14px; padding: 10px 0; min-height: 84px; }
+.meal-i { width: 64px; height: 64px; border-radius: 14px; background: var(--tile-2); object-fit: contain; padding: 3px; flex-shrink: 0; }
+.meal-row .when { color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.meal-row.on .meal-i { opacity: 0.5; }
+.meal-row.hot .when { color: var(--accent); font-weight: 500; }
+.glasses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; margin: 0 -4px; }
+.glass { border: 0; background: none; padding: 6px 0; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.glass svg { width: 100%; max-width: 26px; height: auto; display: block; }
+.glass .g { fill: none; stroke: var(--axis); stroke-width: 1.500; stroke-linejoin: round; } .glass .w { fill: transparent; transition: fill 0.16s var(--ease); }
+.glass[aria-pressed="true"] .w { fill: #5AAEE8; } .glass[aria-pressed="true"] .g { stroke: #2F7FB5; }
+.food-wk .wk-c { min-height: 46px; } .food-wk .wk-c img { width: 34px; height: 34px; padding: 0; background: none; border-radius: 0; }
+.halves { display: grid; grid-template-columns: 1fr 1fr; } .half { position: relative; padding: 16px; display: flex; flex-direction: column; gap: 2px; } .half + .half { border-left: 1px solid var(--line); }
+.half.on { background: var(--accent-wash); } .half .tag { position: absolute; right: 12px; top: 12px; }
+.half-p { display: flex; gap: 4px; margin-bottom: 8px; } .half-p img { width: 56px; height: 56px; object-fit: contain; }
+.pb12 { padding: 0 16px 12px; } .halves ~ .row { border-top: 1px solid var(--line); }
+input.date { width: auto; min-height: 44px; padding: 8px 10px; font-size: 16px; flex-shrink: 0; }
+.where.meal-big .where-p { height: 240px; padding: 12px; }
+.portions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .por { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 2px; } .por img { width: 100%; height: 108px; object-fit: contain; margin-bottom: 8px; } .por-q { font-weight: 500; color: var(--accent); }
+.mk { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; } .mk svg { width: 15px; height: 15px; stroke-width: 2.500; } .mk.good { background: var(--good-wash); color: var(--good); } .mk.bad { background: var(--bad-wash); color: var(--bad); }
+@media (max-width: 374px) { .nights-r { gap: 3px; } .nights-r span { width: 23px; } .session.meal { padding-right: 124px; } .session.meal .actions { margin-right: -108px; } .meal-p { width: 124px; height: 124px; } .session.meal.go { min-height: 208px; } .halves { grid-template-columns: 1fr; } .half + .half { border-left: 0; border-top: 1px solid var(--line); } }
 @media (max-width: 374px) { .look { flex-basis: 216px; } .stop-p { width: 48px; height: 48px; } .care-dot img { width: 54px; height: 54px; } .care-row { gap: 8px; } .care-main { gap: 22px; } .spot { width: 60px; height: 80px; } .spot-p { right: -14px; width: 34px; height: 34px; } }
 @media (max-width: 360px) {
   .screen-title { font-size: 32px; }

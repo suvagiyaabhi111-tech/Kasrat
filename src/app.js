@@ -22,6 +22,8 @@ const ICON = {
   train: I('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),
   moves: I('<circle cx="13" cy="4.5" r="1.8"/><path d="M8 21l3.5-6.5L14 16v5"/><path d="M11.5 14.5l1-5.5-4 1.5-1.5 3"/><path d="M12.5 9l3 3 3.5-1"/>'),
   looks: I('<path d="M8.5 4L3.500 6.500l2 4.500 2.500-1V20h8V10l2.500 1 2-4.500L15.500 4c-.7 1.700-1.900 2.500-3.500 2.500S9.200 5.700 8.500 4z"/>'),
+  care: I('<path d="M19.500 14.800A8 8 0 1 1 10.200 4.300a6.300 6.300 0 0 0 9.300 10.500z"/><path d="M17.500 3.500v4M15.500 5.500h4"/>'),
+  food: I('<path d="M3.500 11.500h17a8.500 8.500 0 0 1-5 7.500h-7a8.500 8.500 0 0 1-5-7.500z"/><path d="M9 8.500c-1.200-1.500 1.200-2.200 0-4M13.500 8.500c-1.200-1.500 1.200-2.200 0-4"/>'),
   progress: I('<path d="M3 20h18"/><path d="M5 16l4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/>'),
   you: I('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4.1-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/>'),
   plus: I('<path d="M12 5v14M5 12h14"/>'),
@@ -199,17 +201,18 @@ const S = {
   readOnly: false,
   profile: null,
   plan: null,
-  looks: null, // the private looks plan: clothes, skin care, hair, posture
+  looks: null, // the private looks plan: clothes, skin care, hair, posture, food
+  looksWait: false, // true while the phone still reads it
   days: {},
   pending: new Set(),
   outbox: {},
 };
 const U = {
-  tab: 'today', date: today(), trainView: 'today', sheet: null,
+  tab: '', date: today(), trainView: 'today', sheet: null,
   tables: {}, toast: null, rest: null, exSel: '', progView: 'overview', calMonth: '', bestsAll: false, histN: 12, confirm: null, cw: 0,
   movesOpen: '', startOpen: null, todayList: false, movesQ: '', exQ: '', planPhase: null,
   exOpen: null, act: {}, editNote: null, hold: null, celebrate: null, scrollTo: null,
-  looks: { seg: 'clothes', part: null, alt: {}, garment: 'tee', colour: 0, any: '', spot: 0, view: 'left', beard: 'mo', cmp: {} },
+  food: { day: null }, looks: { seg: 'clothes', part: null, alt: {}, garment: 'tee', colour: 0, any: '', spot: 0, view: 'left', beard: 'mo', cmp: {} },
 };
 let DB = null;
 let DOWNLOADS = null;
@@ -354,7 +357,8 @@ function startLocal() {
   if (typeof DEFAULT_PLAN !== 'undefined' && (!S.plan || (!S.plan.own && String(S.plan.generated || '') < DEFAULT_PLAN.generated))) { S.plan = clone(DEFAULT_PLAN); saveLocalSoon(); }
   S.ready = true;
   render();
-  if (window.indexedDB) idb('readonly', (st) => st.get('looks')).then((l) => { if (l && l.v) { S.looks = l; render(); } }, () => { /* no looks plan on this phone */ });
+  S.looksWait = !!window.indexedDB;
+  if (window.indexedDB) idb('readonly', (st) => st.get('looks')).then((l) => { S.looksWait = false; if (l && l.v) S.looks = l; render(); }, () => { S.looksWait = false; render(); /* no looks plan on this phone */ });
 }
 function startCloud(db) {
   DB = db;
@@ -905,8 +909,8 @@ function suggestion(ex, last) {
   }
   return null;
 }
-// What a plan for one person can add: whose plan it is, the figure in the demos, a partner, a joint to look after, moves to leave out.
-const PLAN_EXTRAS = ['own', 'figure', 'studio', 'prefs', 'fitNote', 'partner', 'joint', 'avoid'];
+// What a plan for one person can add: whose plan it is, the tabs at the bottom, the figure in the demos, a partner, a joint to look after, moves to leave out.
+const PLAN_EXTRAS = ['own', 'tabs', 'figure', 'studio', 'prefs', 'fitNote', 'partner', 'joint', 'avoid'];
 // The plan thread's app-plan.json (training and meals in one file): only the training half is used here.
 function planFromAppPlan(j) {
   if (!j || !j.training || !Array.isArray(j.training.phases)) return null;
@@ -993,7 +997,17 @@ function toast(msg, kind, undo) {
 
 /* ================= views ================= */
 const TABS = [['today', 'Today'], ['train', 'Train'], ['looks', 'Looks'], ['progress', 'Progress'], ['you', 'You']];
-const TAB_KEYS = TABS.map((t) => t[0]);
+// A plan made for one person can choose the tabs and their order, and the first one opens first. The routine and the food only have a
+// tab in such a plan. Progress has no place at the bottom then: it opens from You.
+const TAB_NAMES = Object.assign(Object.fromEntries(TABS), { care: 'Routine', food: 'Food' });
+const isTab = (k) => typeof k === 'string' && typeof TAB_NAMES[k] === 'string';
+function tabs() {
+  const own = planOf('tabs');
+  const keys = Array.isArray(own) ? own.filter((k, i) => isTab(k) && own.indexOf(k) === i).slice(0, 5) : [];
+  return keys.length > 2 && keys.includes('you') ? keys.map((k) => [k, TAB_NAMES[k]]) : TABS;
+}
+const hasTab = (k) => tabs().some((t) => t[0] === k);
+const tabNow = () => (hasTab(U.tab) || U.tab === 'progress' ? U.tab : tabs()[0][0]);
 const fmtClock = (s) => `${Math.floor(s / 60)}:${pad2(s % 60)}`;
 const kindIcon = (kind) => (kind === 'gym' ? 'dumbbell' : kind === 'rest' ? 'moon' : kind === 'mobility' ? 'stretch' : 'walk');
 function durationMin(w) {
@@ -1019,8 +1033,8 @@ function view() {
     return html`<main data-key="private"><header class="topbar"><h1 class="screen-title">Kasrat</h1></header>
       <div class="note">${icon('info')}<div class="grow">This tracker is private. Only its owner can see and log sessions.</div></div></main>`;
   }
-  const screens = { today: viewToday, train: viewTrain, looks: LOOKS.view, progress: viewProgress, you: viewYou };
-  return html`${(screens[U.tab] || viewToday)()}${tabbar()}${sheetView()}${restView()}${toastView()}`;
+  const screens = { today: viewToday, train: viewTrain, looks: LOOKS.view, care: LOOKS.careTab, food: FOOD.view, progress: viewProgress, you: viewYou };
+  return html`${screens[tabNow()]()}${tabbar()}${sheetView()}${restView()}${toastView()}`;
 }
 function topbar(title, sub) {
   const showSync = HOSTED || S.mode === 'cloud';
@@ -1039,7 +1053,8 @@ function syncChip() {
   return html`<button type="button" class="sync" data-state="${st}" data-act="syncInfo"><i></i>${label}</button>`;
 }
 function tabbar() {
-  return html`<nav class="tabbar" aria-label="Sections"><div class="tabbar-inner">${TABS.map(([k, l]) => html`<a class="tab" href="#${k}" data-act="tab" data-tab="${k}"${attr(U.tab === k, 'aria-current="page"')}>${icon(k)}<span>${l}</span></a>`)}</div></nav>`;
+  const cur = hasTab(tabNow()) ? tabNow() : 'you';
+  return html`<nav class="tabbar" aria-label="Sections"><div class="tabbar-inner">${tabs().map(([k, l]) => html`<a class="tab" href="#${k}" data-act="tab" data-tab="${k}"${attr(cur === k, 'aria-current="page"')}>${icon(k)}<span>${l}</span></a>`)}</div></nav>`;
 }
 function banners() {
   const out = [];
@@ -1066,18 +1081,21 @@ function viewToday() {
   const t = today();
   const day = S.days[t] || { date: t };
   const wk = weekNumber(t);
-  const a = weekStats(mondayOf(t));
-  const streak = weekStreak(t);
   return html`<main data-key="today">
   ${topbar('Today', fmtLong(t) + (wk ? ` · Week ${wk}` : ''))}
   ${banners()}
   ${sessionCard(t, dayPlan(t), day.workout, true)}
   ${LOOKS.todayCard()}
   ${gettingStarted()}
-  <h2 class="sec-h"><span>This week</span><span class="meta-r">${a.gym} of ${a.planned || 3} gym days</span></h2>
-  ${weekStrip(t)}
-  ${streak ? html`<p class="small muted mt8 px4">${plural(streak, 'week')} in a row with every gym day done.</p>` : ''}
+  ${weekBlock(t)}
   </main>`;
+}
+function weekBlock(t) {
+  const a = weekStats(mondayOf(t));
+  const streak = weekStreak(t);
+  return html`<h2 class="sec-h"><span>This week</span><span class="meta-r">${a.gym} of ${a.planned || 3} gym days</span></h2>
+  ${weekStrip(t)}
+  ${streak ? html`<p class="small muted mt8 px4">${plural(streak, 'week')} in a row with every gym day done.</p>` : ''}`;
 }
 // What a new lifter does first, in one card: fit the plan to you, then the phase's short checklist.
 const needsFit = () => phases().length > 0 && !planOf('own') && !(S.profile && S.profile.prefs && S.profile.prefs.seen);
@@ -1282,7 +1300,8 @@ function trainSession() {
   if (!w) {
     return html`<div class="mt12">${datePager()}</div>${sessionCard(d, pd, null)}
     ${pd && pd.warmup ? html`<p class="small muted mt12 px4">Warm-up: ${pd.warmup}</p>` : ''}
-    ${pd && pd.notes && pd.kind !== 'rest' && !pd.off ? html`<p class="small muted mt8 px4">${pd.notes}</p>` : ''}`;
+    ${pd && pd.notes && pd.kind !== 'rest' && !pd.off ? html`<p class="small muted mt8 px4">${pd.notes}</p>` : ''}
+    ${hasTab('today') ? '' : [gettingStarted(), weekBlock(today())]}`;
   }
   const cs = countSets(w);
   const open = openKey(w);
@@ -1777,7 +1796,8 @@ function viewProgress() {
   const v = U.progView === 'strength' || U.progView === 'history' ? U.progView : 'overview';
   const body = v === 'strength' ? progStrength() : v === 'history' ? progHistory() : progOverview();
   return html`<main data-key="progress">
-  ${topbar('Progress', (S.plan && S.plan.title) || '')}
+  ${topbar('Progress', hasTab('care') ? 'Routine, food and gym' : (S.plan && S.plan.title) || '')}
+  ${hasTab('progress') ? '' : html`<button type="button" class="btn-link back" data-act="goYou">${icon('left')}You</button>`}
   <div class="seg" role="group" aria-label="Progress view">${[['overview', 'Overview'], ['strength', 'Strength'], ['history', 'History']].map(([k, l]) => html`<button type="button" data-act="progView" data-v="${k}" aria-pressed="${v === k ? 'true' : 'false'}">${l}</button>`)}</div>
   ${body}
   </main>`;
@@ -1795,7 +1815,10 @@ function progOverview() {
   const order = areas.filter((x) => focus.includes(x)).concat(areas.filter((x) => !focus.includes(x)));
   const max = Math.max(8, ...order.map((x) => cur[x] || 0));
   const sub = [a.sets ? plural(a.sets, 'set') : '', a.vol ? `${n0(a.vol)} kg lifted` : '', a.cmin ? `${n0(a.cmin)} min cardio` : '', a.smin ? `${n0(a.smin)} min Studio` : ''].filter(Boolean).join(' · ');
+  const first = tabs()[0][0] === 'care'; // whose app is about the routine sees that first
   return html`<div class="pv" data-key="pv-overview">
+  ${first ? [LOOKS.progressCard(), FOOD.progressCard()] : ''}
+  ${first ? html`<h2 class="sec-h"><span>Training</span></h2>` : ''}
   <section class="group pad stack mt12 week-card" aria-label="This week">
     <div class="spread"><div class="tb-title"><div class="ex-name">${a.gym} of ${target} gym days</div><div class="small muted">This week, Monday to Sunday</div></div>${streak ? html`<span class="tag good">${plural(streak, 'week')} in a row</span>` : ''}</div>
     <div class="segs" role="img" aria-label="${a.gym} of ${target} gym days done this week">${Array.from({ length: target }, (_, i) => html`<i class="${i < a.gym ? 'on' : ''}"></i>`)}</div>
@@ -1808,7 +1831,7 @@ function progOverview() {
   </div>` : html`<div class="group empty">Your sets for each muscle show here once you log a workout.</div>`}
   ${calendarCard(t)}
   ${jointCard(t)}
-  ${LOOKS.progressCard()}
+  ${first ? '' : [LOOKS.progressCard(), FOOD.progressCard()]}
   </div>`;
 }
 function jointCard(t) {
@@ -1894,6 +1917,7 @@ function viewYou() {
   return html`<main data-key="you">
   ${topbar('You', '')}
   ${banners()}
+  ${hasTab('progress') ? '' : html`<div class="group mt12"><button type="button" class="row" data-act="goProgress">${icon('progress')}<span class="grow"><span class="title">Your progress</span><span class="meta">Routine, food, gym days and strength</span></span>${icon('right')}</button></div>`}
   <h2 class="sec-h"><span>Training</span></h2>
   <div class="group">
     ${trainingRows()}
@@ -1959,7 +1983,7 @@ function sheetView() {
     pair: [sh.id, pairSheet],
     swap: ['Someone else’s file', swapSheet, swapFoot],
   };
-  const d = defs[sh.kind] || LOOKS.sheets(sh)[sh.kind];
+  const d = defs[sh.kind] || LOOKS.sheets(sh)[sh.kind] || FOOD.sheets(sh)[sh.kind];
   if (!d) return '';
   return html`<div class="scrim" data-act="scrim" data-key="sheet-${sh.kind}"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
     <div class="sheet-head"><div class="tb-title"><h3 id="sheet-title">${d[0]}</h3>${sh.sub ? html`<p class="small muted">${sh.sub}</p>` : ''}</div><button type="button" class="icon-btn" data-act="closeSheet" aria-label="Close">${icon('close')}</button></div>
@@ -2151,7 +2175,7 @@ function editWorkoutOn(date, fn) { mutateDay(date, (d) => { if (d.workout) fn(d.
 const editWorkout = (fn) => editWorkoutOn(U.date, fn);
 const cleanNum = (v) => String(v == null ? '' : v).trim().replace(',', '.').replace(/[^\d.]/g, '').slice(0, 7);
 function setTab(k) {
-  if (!TAB_KEYS.includes(k)) return;
+  if (!isTab(k)) return;
   U.tab = k;
   U.confirm = null;
   try { history.replaceState(null, '', '#' + k); } catch (e) { /* sandboxed frame */ }
@@ -2278,7 +2302,11 @@ async function loadData(data, sure) {
   const looks = data && data.looks && data.looks.v ? data.looks : null;
   const theirs = ap || (data && data.plan);
   if (!sure && theirs && inUse() && ownerOf(theirs) !== ownerOf(S.plan)) { U.swap = data; openSheet({ kind: 'swap', own: ownerOf(theirs), backup: !ap, looks: !!looks }); return; }
-  if (ap) { savePlan(ap); const more = looks && await saveLooks(looks); toast(more ? 'Training plan and looks loaded' : 'Training plan loaded'); return; }
+  if (ap) {
+    savePlan(ap); const more = looks && await saveLooks(looks);
+    if (ap.tabs) { U.tab = ""; setTab(tabNow()); } // a plan with its own tabs opens on its first one
+    toast(more ? 'Your plan is loaded' : 'Training plan loaded'); return;
+  }
   if (looks && !data.days) { toast(await saveLooks(looks) ? 'Looks plan loaded' : 'You already have a looks plan here'); return; }
   if (!data || typeof data !== 'object' || (data.app !== 'kasrat' && data.app !== 'rotli-reps' && !data.days)) { toast("That file isn't a Kasrat backup", 'bad'); return; }
   const r = mergeImport(data);
@@ -2306,7 +2334,7 @@ function startOwn(date, names, title) {
     d.workout = Object.assign(newWorkout(date, null), { title, planned: false, deload: dl ? dl.kind || 'deload' : '', exercises: lifts, cardio });
   });
   U.date = date; U.trainView = 'today';
-  if (U.tab !== 'train') setTab('train');
+  if (tabNow() !== 'train') setTab('train');
 }
 function openDemo(el) {
   const id = el.dataset.id;
@@ -2340,19 +2368,20 @@ const ACT = {
     render();
   },
   dateToday: () => { U.date = today(); resetTrainUi(); render(); },
+  goProgress: () => setTab('progress'),
   goTrain: (el) => { U.date = el.dataset.date || today(); U.trainView = 'today'; resetTrainUi(); setTab('train'); },
   startSession: (el) => {
     const date = el.dataset.date || U.date;
     const pd = suggestedDay(date);
     mutateDay(date, (d) => { if (!d.workout) d.workout = newWorkout(date, pd); });
     U.date = date; U.trainView = 'today'; resetTrainUi();
-    if (U.tab !== 'train') setTab('train');
+    if (tabNow() !== 'train') setTab('train');
   },
   startFree: (el) => {
     const date = el.dataset.date || U.date;
     mutateDay(date, (d) => { if (!d.workout) d.workout = newWorkout(date, null); });
     U.date = date; U.trainView = 'today'; U.exQ = '';
-    if (U.tab !== 'train') setTab('train');
+    if (tabNow() !== 'train') setTab('train');
     openSheet({ kind: 'exPick', mode: 'add' });
   },
   openWalk: (el) => openSheet({ kind: 'walk', date: el.dataset.date || U.date, min: el.dataset.min || '' }),
@@ -2401,7 +2430,7 @@ const ACT = {
     });
     U.sheet = null; U.date = date; U.trainView = 'today';
     saveUi();
-    if (U.tab !== 'train') setTab('train');
+    if (tabNow() !== 'train') setTab('train');
     toast(`${c.name} added to ${dayLabel(date)}`);
   },
   openBuild: (el) => { U.build = { areas: [], names: [] }; openSheet({ kind: 'build', date: el.dataset.date || (U.sheet && U.sheet.date) || U.date }); },
@@ -2418,7 +2447,7 @@ const ACT = {
       if (had) { d.workout.cardio = d.workout.cardio.concat(had.cardio || []); d.workout.notes = had.notes || ''; }
     });
     U.sheet = null; U.date = date; U.trainView = 'today'; resetTrainUi();
-    if (U.tab !== 'train') setTab('train'); else render();
+    if (tabNow() !== 'train') setTab('train'); else render();
   },
   buildArea: (el) => { const b = buildState(); const v = el.dataset.v; b.areas = b.areas.includes(v) ? b.areas.filter((x) => x !== v) : b.areas.concat([v]); render(); },
   buildToggle: (el) => { const b = buildState(); const n = el.dataset.name; b.names = b.names.includes(n) ? b.names.filter((x) => x !== n) : b.names.concat([n]); render(); },
@@ -2604,7 +2633,7 @@ const ACT = {
     U.date = el.dataset.date || today();
     U.trainView = 'today'; resetTrainUi();
     saveUi();
-    if (U.tab !== 'train') setTab('train'); else { render(); window.scrollTo(0, 0); }
+    if (tabNow() !== 'train') setTab('train'); else { render(); window.scrollTo(0, 0); }
   },
   planPhase: (el) => { U.planPhase = +el.dataset.i; render(); },
   exportCsv: () => download(`kasrat-sets-${today()}.csv`, buildCsv(), 'text/csv'),
@@ -2617,7 +2646,7 @@ const ACT = {
   table: (el) => { const id = el.dataset.id; U.tables = Object.assign({}, U.tables, { [id]: !U.tables[id] }); render(); },
   toastUndo: () => { const t = U.toast; if (t && t.undo) { U.toast = null; t.undo(); toast('Undone'); } },
 };
-Object.assign(ACT, LOOKS.act);
+Object.assign(ACT, LOOKS.act, FOOD.act);
 const CHG = {
   woNotes: (el) => editWorkout((w) => { w.notes = String(el.value).slice(0, 1000); }),
   setField: (el) => {
@@ -2637,7 +2666,7 @@ const INP = {
   exQ: (el) => { U.exQ = el.value; render(); },
   movesQ: (el) => { U.movesQ = el.value; render(); },
 };
-Object.assign(CHG, LOOKS.chg);
+Object.assign(CHG, LOOKS.chg, FOOD.chg);
 Object.assign(INP, LOOKS.inp);
 const SUB = {
   saveNote: (form) => {
@@ -2767,7 +2796,7 @@ let wakeBusy = false;
 async function syncWakeLock() {
   if (wakeBusy || !('wakeLock' in navigator)) return;
   const w = curWorkout();
-  const want = U.tab === 'train' && U.trainView === 'today' && !!w && !w.finished && document.visibilityState === 'visible';
+  const want = tabNow() === 'train' && U.trainView === 'today' && !!w && !w.finished && document.visibilityState === 'visible';
   if (want === !!wakeLock) return;
   wakeBusy = true;
   try {
@@ -2829,7 +2858,7 @@ const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-m
 function onHash() {
   const h = String(location.hash || '').replace(/^#/, '');
   if (h === 'moves') { U.tab = 'train'; U.trainView = 'moves'; render(); return; }
-  if (TAB_KEYS.includes(h) && h !== U.tab) { U.tab = h; render(); }
+  if (isTab(h) && h !== U.tab) { U.tab = h; render(); }
 }
 function measure() {
   const el = document.getElementById('app');

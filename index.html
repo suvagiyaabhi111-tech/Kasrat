@@ -700,9 +700,9 @@ button.cal-d { cursor: pointer; }
 
 /* ---------- looks: clothes, skin care, hair and posture ----------
    Pictures carry this tab. The outfits stand on dyed grounds with the same bandhani dots as the session card. */
-:root { --g-haldi: #F3C95F; --g-cotton: #E6DBC6; --g-sky: #C9DCE6; --g-rose: #EFC9BC; --g-ink: #161A30; --mark: #FFC21A; --tile: #EDE6D8; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; } }
-:root[data-theme="dark"] { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; }
+:root { --g-haldi: #F3C95F; --g-cotton: #E6DBC6; --g-sky: #C9DCE6; --g-rose: #EFC9BC; --g-ink: #161A30; --mark: #FFC21A; --tile: #EDE6D8; --tile-2: #EEF0F7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; --tile-2: #DDE1EE; } }
+:root[data-theme="dark"] { --g-haldi: #DDB04A; --g-cotton: #CDC2AC; --g-sky: #A9C0CC; --g-rose: #D2A798; --tile: #D9D1C1; --tile-2: #DDE1EE; }
 .lead { font-size: 17px; font-weight: 600; line-height: 1.3; }
 main[data-key="looks"] .topbar { margin-inline: -16px; padding-inline: 16px; }
 main[data-key="looks"] .seg button { padding-inline: 4px; }
@@ -839,7 +839,7 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .care-row { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); }
 .care-row:first-child { border-top: 0; }
 .care-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 28px; border: 0; background: none; padding: 12px 0; text-align: left; }
-/* where a step goes, in yellow, with its number and the product on the corners */
+/* where a step goes, with its number and the product on the corners */
 .spot { position: relative; width: 72px; height: 96px; border-radius: 14px; background: var(--tile); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .spot .art, .spot-s { width: 100%; height: 100%; border-radius: inherit; overflow: hidden; }
 .spot-s { object-fit: cover; }
@@ -908,6 +908,9 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .where-p.scene { padding: 8px; }
 .where-z { overflow: hidden; }
 .where.one { display: block; }
+/* the plan's own pictures of a place are taller than the drawings */
+.where.tall .where-p, .where.tall .where-z { height: auto; aspect-ratio: 3 / 4; }
+.where-z { object-fit: cover; }
 .where-a { color: var(--ink-3); } .where-a svg { width: 24px; height: 24px; display: block; }
 /* your face, up close */
 .face { margin-inline: auto; flex-shrink: 0; }
@@ -922,6 +925,7 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .btn-link.again { flex-shrink: 0; font-size: 14px; white-space: nowrap; }
 /* the routine on Progress: a ring a day */
 .rings { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 8px 4px; justify-items: center; }
+.moons span { width: 22px; height: 22px; color: var(--ink-3); display: inline-flex; } .moons svg { width: 20px; height: 20px; margin: auto; opacity: 0.45; } .moons .on svg { color: var(--accent); fill: var(--accent); opacity: 1; } .moons [data-today="1"] svg { opacity: 1; }
 .rings .ring { width: 18px; height: 18px; border-radius: 50%; } .rings .ring::before { inset: 3px; }
 .sub-h.spread { margin-bottom: 0; } .sub-h .num { color: var(--ink); }
 .price { color: var(--accent); font-weight: 500; text-decoration: none; min-height: var(--hit); min-width: var(--hit); display: inline-flex; align-items: center; justify-content: flex-end; flex-shrink: 0; }
@@ -962,6 +966,92 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .asks li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; font-size: 17px; line-height: 1.4; }
 .asks li span b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
 .asks b.n { width: 32px; height: 32px; font-size: 16px; } .asks b.n.none { visibility: hidden; }
+/* a picture that was cut out keeps its whole shape, on a cool tile that suits its soft shadow */
+img.cutout.care-pic, img.cutout.spot-p, img.cutout.where-p, .care-dot img.cutout { object-fit: contain; background: var(--tile-2); }
+img.cutout.care-pic { padding: 4px; } img.cutout.care-pic.sm { padding: 3px; } img.cutout.spot-p { padding: 2px; background: #FFFFFF; } .care-dot img.cutout { padding: 7px; }
+.where-p.cutout { padding: 14px 10px; } .where.one .where-p.cutout { padding: 16px; }
+.care-pic.sm.prod.cutout { width: 68px; height: 68px; border-radius: 14px; padding: 4px; }
+.wk-c img.cutout { padding: 1px; background: var(--tile-2); } .wk.edit .wk-c img.cutout { padding: 2px; }
+.stop-p img.cutout { width: 46px; height: 46px; } .shelf img.cutout { padding: 0; }
+.spot-i.cutout { width: 100%; height: 100%; padding: 8px 4px; object-fit: contain; background: var(--tile-2); border-radius: inherit; }
+
+/* ---------- the routine as the home of the app ----------
+   The night is the one dark card, always on top: the indigo goes down to midnight, the bandhani dots are its stars, and the moon is
+   the bright thing on it. Whatever else is on now gets a light card under it. */
+.session.night { background: linear-gradient(178deg, #141A44 0%, #1C2562 46%, var(--hero) 100%); }
+.session.night::after { width: 230px; height: 190px; top: -40px; right: -34px; background-image: radial-gradient(circle, #FBE3A6 1.1px, transparent 1.6px), radial-gradient(circle, rgba(255, 255, 255, 0.7) 0.8px, transparent 1.3px); background-size: 31px 29px, 23px 27px; background-position: 4px 6px, 15px 19px; opacity: 0.55; }
+.night-p { position: absolute; z-index: 1; top: 12px; right: 14px; width: 92px; height: 92px; pointer-events: none; }
+.night-p img { width: 100%; height: 100%; object-fit: contain; }
+.night-go { position: relative; z-index: 1; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; } .night-go:active { background: rgba(255, 255, 255, 0.24); }
+.session.night h2 { max-width: 70%; }
+.session.night > .meta { position: relative; z-index: 1; padding-right: 92px; margin-top: -6px; display: block; }
+.session.night > .meta .ok-line { vertical-align: -3px; }
+.nights { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; }
+.nights-r { display: flex; gap: 6px; }
+.nights-r span { width: 26px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: rgba(255, 255, 255, 0.42); }
+.nights-r svg { width: 20px; height: 20px; }
+.nights-r .on svg { color: var(--hero-cta); fill: var(--hero-cta); }
+.nights-r b { font-size: 11px; font-weight: 500; color: var(--on-hero-2); line-height: 1.2; }
+.nights-r [data-today="1"] svg { color: #FFFFFF; } .nights-r .on[data-today="1"] svg { color: var(--hero-cta); }
+.nights-r [data-today="1"] b { color: #FFFFFF; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.nights-n { font-size: 13px; color: var(--on-hero-2); }
+/* tonight's steps, side by side */
+.nsteps { position: relative; z-index: 1; display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 8px 16px 4px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.nsteps::-webkit-scrollbar { display: none; }
+.nstep { flex: 0 0 84px; scroll-snap-align: start; border: 0; background: none; padding: 0; color: var(--on-hero); display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.25; text-align: left; }
+.nstep .spot { width: 84px; height: 112px; }
+.nstep .spot-p { right: 4px; bottom: 4px; width: 36px; height: 36px; box-shadow: 0 1px 4px rgba(22, 26, 48, 0.3); }
+.nstep .spot > i { left: 6px; top: 6px; box-shadow: none; background: rgba(20, 26, 68, 0.86); color: #FFFFFF; }
+.nstep .spot > i svg { width: 14px; height: 14px; stroke-width: 3; }
+.nstep[data-done="1"] .spot-s, .nstep[data-done="1"] .spot-i { opacity: 0.45; } .nstep[data-done="1"] .spot > i { background: #1A7348; }
+.nstep > span:last-child { padding: 0 2px; }
+/* the part of the day that is on now, when it is not the main one */
+.session.day { background: var(--surface); color: var(--ink); box-shadow: var(--elev-1); --on-hero: var(--ink); --on-hero-2: var(--ink-2); --hero-focus: var(--ink-2); }
+.session.day::after { display: none; }
+.session.day h2 { font-size: 34px; }
+.session.day .stops::before { background: var(--axis); }
+.session.day .stop-p { background: var(--tile-2); }
+.session.day .stop[aria-pressed="true"] .stop-p { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.session.day > .actions .btn.primary { background: var(--accent); color: var(--accent-ink); }
+.session.day .btn-link.on-hero { color: var(--accent); }
+.session.day > .meta .ok-line { color: var(--good); }
+.session.day .session-body { border-top: 1px solid var(--line); margin-top: 4px; }
+.also .care-pic { width: 52px; height: 52px; }
+.btn-link.back { display: inline-flex; align-items: center; gap: 2px; padding-left: 0; } .btn-link.back svg { width: 18px; height: 18px; }
+
+/* ---------- food ---------- */
+.session.meal { margin-top: 12px; min-height: 178px; justify-content: flex-end; padding-right: 148px; }
+.session.meal.go { min-height: 232px; } /* the button starts under the picture */
+.session.meal h2 { font-size: 34px; max-width: none; padding-top: 0; position: relative; z-index: 1; }
+.session.meal > .meta { position: relative; z-index: 1; margin-top: -6px; }
+.session.meal .focus { margin-block: 0 -6px; } .session.meal .focus .ok-line { color: var(--hero-cta); }
+.session.meal .actions { margin-right: -132px; }
+.meal-p { position: absolute; right: 2px; top: 4px; width: 148px; height: 148px; z-index: 1; pointer-events: none; }
+.meal-p img { width: 100%; height: 100%; object-fit: contain; }
+.week.days { margin-top: 12px; } .week.days .wday[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.week.days .ring { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; } .week.days .ring svg { width: 14px; height: 14px; }
+.sub-h.part-h { margin: 12px 4px 6px; } .sec-h + .sub-h.part-h { margin-top: 0; }
+.meals { padding: 0 16px; }
+.meal-row .care-main { gap: 14px; padding: 10px 0; min-height: 84px; }
+.meal-i { width: 64px; height: 64px; border-radius: 14px; background: var(--tile-2); object-fit: contain; padding: 3px; flex-shrink: 0; }
+.meal-row .when { color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.meal-row.on .meal-i { opacity: 0.5; }
+.meal-row.hot .when { color: var(--accent); font-weight: 500; }
+.glasses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; margin: 0 -4px; }
+.glass { border: 0; background: none; padding: 6px 0; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.glass svg { width: 100%; max-width: 26px; height: auto; display: block; }
+.glass .g { fill: none; stroke: var(--axis); stroke-width: 1.500; stroke-linejoin: round; } .glass .w { fill: transparent; transition: fill 0.16s var(--ease); }
+.glass[aria-pressed="true"] .w { fill: #5AAEE8; } .glass[aria-pressed="true"] .g { stroke: #2F7FB5; }
+.food-wk .wk-c { min-height: 46px; } .food-wk .wk-c img { width: 34px; height: 34px; padding: 0; background: none; border-radius: 0; }
+.halves { display: grid; grid-template-columns: 1fr 1fr; } .half { position: relative; padding: 16px; display: flex; flex-direction: column; gap: 2px; } .half + .half { border-left: 1px solid var(--line); }
+.half.on { background: var(--accent-wash); } .half .tag { position: absolute; right: 12px; top: 12px; }
+.half-p { display: flex; gap: 4px; margin-bottom: 8px; } .half-p img { width: 56px; height: 56px; object-fit: contain; }
+.pb12 { padding: 0 16px 12px; } .halves ~ .row { border-top: 1px solid var(--line); }
+input.date { width: auto; min-height: 44px; padding: 8px 10px; font-size: 16px; flex-shrink: 0; }
+.where.meal-big .where-p { height: 240px; padding: 12px; }
+.portions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .por { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 2px; } .por img { width: 100%; height: 108px; object-fit: contain; margin-bottom: 8px; } .por-q { font-weight: 500; color: var(--accent); }
+.mk { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; } .mk svg { width: 15px; height: 15px; stroke-width: 2.500; } .mk.good { background: var(--good-wash); color: var(--good); } .mk.bad { background: var(--bad-wash); color: var(--bad); }
+@media (max-width: 374px) { .nights-r { gap: 3px; } .nights-r span { width: 23px; } .session.meal { padding-right: 124px; } .session.meal .actions { margin-right: -108px; } .meal-p { width: 124px; height: 124px; } .session.meal.go { min-height: 208px; } .halves { grid-template-columns: 1fr; } .half + .half { border-left: 0; border-top: 1px solid var(--line); } }
 @media (max-width: 374px) { .look { flex-basis: 216px; } .stop-p { width: 48px; height: 48px; } .care-dot img { width: 54px; height: 54px; } .care-row { gap: 8px; } .care-main { gap: 22px; } .spot { width: 60px; height: 80px; } .spot-p { right: -14px; width: 34px; height: 34px; } }
 @media (max-width: 360px) {
   .screen-title { font-size: 32px; }
@@ -4082,12 +4172,14 @@ const LOOKS = (() => {
     const p = d.photos && d.photos[name];
     if (!p) return '';
     if (typeof p.src === 'string') { if (!urls.has(key)) { try { urls.set(key, toBlobUrl(p.src)); } catch (e) { urls.set(key, ''); } } return urls.get(key); }
+    if (/^[\w-]+(\/[\w-]+)*\.(webp|png|jpg)$/.test(p.file || '')) return p.file; // a file published next to the page
     return /^[\w.-]+$/.test(p.id || '') ? '/_blob/' + p.id : '';
   }
   const posOf = (s) => (/^[\d.]+% [\d.]+%$/.test(s || '') ? s : '50% 50%');
+  // A picture that was cut out (`cut`: a product, a bowl) keeps its whole shape; a photo fills its frame.
   function pic(name, cls, alt, pos) {
-    const u = picUrl(name);
-    return u ? html`<img class="${cls || ''}" src="${u}" alt="${alt || ''}" decoding="async"${pos ? raw(` style="object-position:${posOf(pos)}"`) : ''}>` : html`<span class="${cls || ''} nopic"></span>`;
+    const u = picUrl(name); const p = ((data() || {}).photos || {})[name];
+    return u ? html`<img class="${cls || ''}${p && p.cut ? ' cutout' : ''}" src="${u}" alt="${alt || ''}" decoding="async"${pos ? raw(` style="object-position:${posOf(pos)}"`) : ''}>` : html`<span class="${cls || ''} nopic"></span>`;
   }
   // A photo at its own shape, with lines drawn over it, a label, and numbered marks.
   function photo(name, o) {
@@ -4098,6 +4190,10 @@ const LOOKS = (() => {
   const mark = ([n, x, y]) => html`<b class="ph-n" style="left:${+x}%;top:${+y}%">${n}</b>`;
   // A drawing is filled in after the render pass (fillArt), so a re-render never parses it again.
   const art = (key, cls) => html`<span class="art${cls ? ' ' + cls : ''}" data-art="${key}|${data().generated}" aria-hidden="true"></span>`;
+
+  // Where a step goes: the plan's own picture of that place when it has one (care.places), else the drawing.
+  const placeName = (z) => { const n = ((care() || {}).places || {})[z]; return n && picUrl(n) ? n : ''; };
+  const place = (key, z, cls) => (placeName(z) ? pic(placeName(z), cls) : art(`${key}|${z}`, cls));
 
   /* ---------- the drawn person and the clothes ---------- */
   const her = () => (data().person || {}).figure === 'woman';
@@ -4250,7 +4346,7 @@ const LOOKS = (() => {
      in the log under that day: care['part.step'] = when. Everything else (what is due, the first week, twice a week) is
      worked out from those ticks. */
   const care = () => (data() && data().care) || null;
-  const startHour = () => clamp(num(care().start) || 0, 0, 23);
+  const startHour = () => clamp(num((care() || {}).start) || 0, 0, 23);
   const careDate = () => { const n = new Date(); const t = ymd(n); return n.getHours() < startHour() ? addDays(t, -1) : t; };
   let CX = null; let CX_FOR = null;
   // For every step, the days it was ticked, in order. Rebuilt only when the log changes.
@@ -4298,6 +4394,7 @@ const LOOKS = (() => {
     const key = keyFor(part, st);
     if (did(date, part, st)) return { due: true };
     if (waitsFor(st, date)) return { wait: st.once.wait, once: st.once };
+    if (st.needs && !ticked(date, st.needs)) return { wait: st.needsWait || 'only when you need it' };
     const on = weekOf(part, st);
     if (on && !(st.follow && ticked(date, st.follow)) && (!on.includes(dowKey(date)) || (st.apart && ticked(date, st.apart)))) {
       let next = addDays(date, 1);
@@ -4355,27 +4452,64 @@ const LOOKS = (() => {
   const isBought = (k) => { const b = mine().bought || {}; return k in b ? !!b[k] : list(care().have).includes(k); };
   const toBuy = () => list(care().buy).filter(([k]) => !isBought(k));
 
-  function viewCare(d) {
-    const c = d.care; const date = careDate(); const p = partShown(); const now = partNow(); const nx = nextPart(p);
-    const due = dueSteps(p, date); const open = due.filter((s) => !did(date, p, s)); const done = partDone(p, date);
+  const shortAt = (x) => String(x.at || '').split(' to ')[0];
+  const stops = () => { const p = partShown(); const date = careDate(); return html`<div class="stops" role="group" aria-label="Parts of your day">${list(care().parts).map((x) => html`<button type="button" class="stop" data-act="carePart" data-id="${x.id}" aria-pressed="${x === p ? 'true' : 'false'}" data-done="${partDone(x, date) ? 1 : 0}"><span class="stop-p">${pic(x.pic)}<i>${icon('check')}</i></span><span>${x.short || x.name}</span><small>${shortAt(x)}</small></button>`)}</div>`; };
+  const startBtn = (p, date) => { const due = dueSteps(p, date); const open = due.filter((s) => !did(date, p, s)); return open.some((s) => !s.optional) ? html`<div class="actions"><button type="button" class="btn primary" data-act="openStep" data-part="${p.id}" data-id="${open[0].id}">${open.length < due.length ? 'Carry on' : 'Start'}, step by step</button></div>` : ''; };
+  const backToNow = (p) => (p === partNow() ? '' : html` · <button type="button" class="btn-link on-hero" data-act="carePart" data-id="">Back to now</button>`);
+  const doneLine = () => html`<span class="ok-line">${icon('check')}Done</span> · `;
+  // The steps of one part, what is not for today, and the way to the next part.
+  function careBody(p, date) {
+    const due = dueSteps(p, date); const nx = nextPart(p);
     const waits = list(p.steps).map((s) => [s, stepState(p, s, date)]).filter(([, x]) => !x.due);
-    const left = toBuy(); const cost = left.reduce((a, b) => a + (+b[4] || 0), 0);
     const gate = (waits.find(([, x]) => x.once && x.once.ask) || [])[1];
-    const shortAt = (x) => String(x.at || '').split(' to ')[0];
-    return html`<section class="session care" aria-labelledby="care-h">
-      <h2 id="care-h">${p.name}</h2>
-      <p class="focus">About ${p.at}${p === now ? '' : html` · <button type="button" class="btn-link on-hero" data-act="carePart" data-id="">Back to now</button>`}</p>
-      <p class="meta">${done ? html`<span class="ok-line">${icon('check')}Done</span> · ` : ''}${p.line}</p>
-      <div class="stops" role="group" aria-label="Parts of your day">${list(c.parts).map((x) => html`<button type="button" class="stop" data-act="carePart" data-id="${x.id}" aria-pressed="${x === p ? 'true' : 'false'}" data-done="${partDone(x, date) ? 1 : 0}"><span class="stop-p">${pic(x.pic)}<i>${icon('check')}</i></span><span>${x.short || x.name}</span><small>${shortAt(x)}</small></button>`)}</div>
-      ${open.some((s) => !s.optional) ? html`<div class="actions"><button type="button" class="btn primary" data-act="openStep" data-part="${p.id}" data-id="${open[0].id}">${open.length < due.length ? 'Carry on' : 'Start'}, step by step</button></div>` : ''}
-      <div class="session-body care-body">
+    return html`<div class="session-body care-body">
         ${due.map((s, i) => stepRow(p, s, date, i + 1))}
         ${list(p.tips).map(([pn, t, w]) => html`<div class="care-tip">${pic(pn, 'care-pic sm')}<span><b>${t}</b><span class="small muted">${w}</span></span></div>`)}
-        ${waits.length ? html`<h4 class="sub-h care-h">Not today</h4>${waits.map(([s, x]) => offRow(p, s, x, date))}` : ''}
+        ${waits.length ? html`<h4 class="sub-h care-h">Not ${lowFirst(p.when || 'today')}</h4>${waits.map(([s, x]) => offRow(p, s, x, date))}` : ''}
         ${gate ? html`<div class="care-gate"><span class="grow">${gate.once.ask}</span><button type="button" class="btn sm soft" data-act="todoTick" data-id="${gate.once.todo}">${gate.once.yes}</button></div>` : ''}
         <button type="button" class="btn block care-next" data-act="carePart" data-id="${nx.id}" data-top="1">Next: ${nx.name.toLowerCase()}, ${shortAt(nx)}${icon('right')}</button>
-      </div>
+      </div>`;
+  }
+  /* A plan can say which part matters most (`care.main`, the night for example). That part stays on top all day as the one dark
+     card: small, with tonight's steps as pictures, until its time comes or you tap it. Then it is the whole list. */
+  const mainPart = () => list(care().parts).find((p) => p.id === care().main) || null;
+  // One moon a day for this week: full when every step of that night was done.
+  function nights(m, date) {
+    const mon = mondayOf(date); const days = DOW_ORDER.map((k, i) => [k, addDays(mon, i)]); const full = days.map(([, d]) => d <= date && partDone(m, d)); const n = full.filter(Boolean).length;
+    return html`<div class="nights" role="img" aria-label="${plural(n, 'night')} done this week"><div class="nights-r">${days.map(([k, d], i) => html`<span class="${full[i] ? 'on' : ''}" data-today="${d === date ? 1 : 0}">${icon('moon')}<b>${DOW_SHORT[k].slice(0, 1)}</b></span>`)}</div><span class="nights-n">${n ? `${plural(n, 'night')} this week` : 'Your nights this week'}</span></div>`;
+  }
+  const extras = (m, date) => dueSteps(m, date).filter((s) => (s.row || s.every || s.needs) && !did(date, m, s)).map((s) => s.label || s.short || s.name);
+  function mainLine(m, date) {
+    const n = dueSteps(m, date).length; const x = extras(m, date).map((t) => (/^[A-Z][a-z]+$/.test(t) ? t : lowFirst(t)));
+    return `${plural(n, 'step')}${m.minutes ? `, about ${m.minutes} minutes` : ''}${x.length ? `. ${m.when || 'Now'}: ${x.join(' and ')}` : ''}`;
+  }
+  function mainCard(m, date) {
+    const due = dueSteps(m, date); const done = partDone(m, date);
+    return html`<section class="session care night" aria-labelledby="main-h" data-key="main-card">
+      <span class="night-p" aria-hidden="true">${pic(m.pic)}</span>
+      <h2 id="main-h">${m.name}</h2>
+      <p class="focus">${m.when ? `${m.when}, about ${m.at}` : `About ${m.at}`}</p>
+      <p class="meta">${done ? doneLine() : ''}${mainLine(m, date)}</p>
+      <div class="nsteps" role="group" aria-label="${m.name}, the steps">${due.map((st, i) => { const s = as(m, st, date); const on = did(date, m, st); return html`<button type="button" class="nstep" data-act="openStep" data-part="${m.id}" data-id="${st.id}" data-key="ns-${st.id}" data-done="${on ? 1 : 0}" aria-label="${i + 1}. ${s.name}${on ? ', done' : ''}">${spot(s, on ? icon('check') : i + 1)}<span>${s.short || s.name}</span></button>`; })}</div>
+      ${due.length ? html`<button type="button" class="btn block night-go" data-act="carePart" data-id="${m.id}" data-top="1">${done ? 'See the steps' : `See ${m.when ? 'tonight’s' : 'the'} steps`}</button>` : ''}
+      ${nights(m, date)}
+    </section>`;
+  }
+  function viewCare(d) {
+    const c = d.care; const date = careDate(); const p = partShown(); const m = mainPart(); const done = partDone(p, date);
+    const left = toBuy(); const cost = left.reduce((a, b) => a + (+b[4] || 0), 0);
+    const day = !!m && p !== m; // another part is on: it gets the light card, below the main one
+    return html`${day ? mainCard(m, date) : ''}<section class="session care${day ? ' day' : m ? ' night' : ''}" aria-labelledby="care-h" data-key="${day ? 'day-card' : 'care-main'}">
+      ${m && !day ? html`<span class="night-p" aria-hidden="true">${pic(p.pic)}</span>` : ''}
+      <h2 id="care-h">${p.name}</h2>
+      <p class="focus">About ${p.at}${backToNow(p)}</p>
+      <p class="meta">${done ? doneLine() : ''}${m && !day ? mainLine(m, date) : p.line}</p>
+      ${m && !day ? nights(m, date) : ''}
+      ${stops()}
+      ${startBtn(p, date)}
+      ${careBody(p, date)}
     </section>
+    ${m ? alsoToday(date) : ''}
     ${weekCard(date)}
     <div class="tiles mt16">
       <button type="button" class="tile" data-act="openFace" data-i="0"><span class="tile-p">${pic(c.map.views.front.photo, 'fill', '', '50% 60%')}${faceDots('front', true)}</span><span class="tile-t"><b>${c.map.title || 'Your skin, up close'}</b><span>${plural(list(c.map.spots).length, 'spot')}, and what to do</span></span></button>
@@ -4389,11 +4523,20 @@ const LOOKS = (() => {
     </div>
     ${c.note ? html`<p class="foot-note">${c.note}</p>` : ''}`;
   }
+  // The rest of the day in two lines: what to eat next, and the gym or a walk. Each opens its own tab.
+  function alsoToday(date) {
+    const t = today(); const w = (S.days[t] || {}).workout; const pd = dayPlan(t); const gym = trainWeek(); const nx = pd && pd.off && pd.next && suggestedDay(t);
+    const name = (w && w.title) || (pd && pd.title); const mark = dayMark(t);
+    const line = mark ? 'Done' : nx && nx.title ? `Next gym day: ${fmtDate(pd.next, { weekday: 'long' })}, ${nx.title}` : pd && pd.kind === 'gym' ? [pd.durationMin ? `About ${pd.durationMin} min` : '', partnerOf() ? `with ${partnerOf().name}` : ''].filter(Boolean).join(', ') : '';
+    const tp = gym && ((kindsOf(allSteps().find((s) => s.auto === 'workout') || {}).find((k) => k.id === (mark || (pd && pd.kind === 'gym' ? 'gym' : 'walk')))) || {}).pic;
+    return html`<h2 class="sec-h"><span>Also today</span></h2><div class="group also">${FOOD.nextRow()}${name ? html`<button type="button" class="row" data-act="goTraining">${tp ? pic(tp, 'care-pic') : ''}<span class="grow"><span class="title">${name}</span><span class="meta">${mark ? html`<span class="ok-line">${icon('check')}Done</span>` : line}</span></span>${icon('right')}</button>` : ''}</div>`;
+  }
+  const allSteps = () => [].concat(...list(care().parts).map((p) => list(p.steps)));
   const placeOf = (s) => (/^[a-z-]+$/.test(s.zone || '') && s.zone !== 'none' ? s.zone : '');
   // Where it goes, in yellow, with the product on its corner. A step without a place shows its own drawing.
   function spot(s, n) {
     const z = placeOf(s);
-    return html`<span class="spot">${z ? html`${art(`row|${z}`)}${pic(s.pic, 'spot-p')}` : s.scene ? pic(s.scene, 'spot-s', '', s.scenePos) : pic(s.pic, 'spot-i')}<i>${n}</i></span>`;
+    return html`<span class="spot">${z ? html`${placeName(z) ? pic(placeName(z), 'spot-s') : art(`row|${z}`)}${s.pic ? pic(s.pic, 'spot-p') : ''}` : s.scene ? pic(s.scene, 'spot-s', '', s.scenePos) : pic(s.pic, 'spot-i')}<i>${n}</i></span>`;
   }
   function stepRow(p, st, date, n) {
     const on = did(date, p, st); const s = as(p, st, date);
@@ -4459,13 +4602,27 @@ const LOOKS = (() => {
   // On Progress: how much of the routine was done, one ring a day for four weeks.
   function progressCard() {
     const c = care();
-    if (!c || !careIx().size) return '';
-    const t = careDate(); const days = Array.from({ length: 28 }, (_, i) => addDays(t, i - 27)); const share = days.map(dayShare);
+    const m = c && mainPart();
+    if (!c || (!careIx().size && !m)) return '';
+    const t = careDate(); const days = Array.from({ length: 28 }, (_, i) => addDays(t, i - 27));
+    return html`${m ? nightsCard(m, days) : ''}${careIx().size ? ringsCard(c, days) : ''}`;
+  }
+  // The part that matters most, night by night: a full moon for every night it was finished.
+  function nightsCard(m, days) {
+    const full = days.map((d) => partDone(m, d)); const n = full.filter(Boolean).length; let run = 0;
+    for (let i = days.length - (full[days.length - 1] ? 1 : 2); i >= 0 && full[i]; i--) run++;
+    return html`<h2 class="sec-h"><span>${m.name}</span><span class="meta-r">Last 4 weeks</span></h2>
+    <div class="group"><div class="pad stack"><div class="rings moons" role="img" aria-label="${plural(n, 'night')} finished out of 28">${days.map((d, i) => html`<span class="${full[i] ? 'on' : ''}" data-today="${i === days.length - 1 ? 1 : 0}">${icon('moon')}</span>`)}</div>
+    <div class="spread tiny faint"><span>${fmtShort(days[0])}</span><span>${n ? `${plural(n, 'night')} finished${run > 1 ? `, ${run} in a row` : ''}` : 'Finish a night and its moon fills in'}</span><span>${m.when || 'Today'}</span></div></div>
+    <button type="button" class="row" data-act="goCare"><span class="grow"><span class="title">Open your routine</span></span>${icon('right')}</button></div>`;
+  }
+  function ringsCard(c, days) {
+    const share = days.map(dayShare);
     const n = share.filter((f) => f > 0).length; const full = share.filter((f) => f >= 1).length;
     return html`<h2 class="sec-h"><span>${c.label || 'Skin care'}</span><span class="meta-r">Last 4 weeks</span></h2>
     <div class="group"><div class="pad stack"><div class="rings" role="img" aria-label="${plural(full, 'full day')}, ${plural(n - full, 'day')} in part, out of 28">${share.map((f) => html`<span class="ring${f >= 1 ? ' full' : ''}" style="--f:${f.toFixed(2)}"></span>`)}</div>
     <div class="spread tiny faint"><span>${fmtShort(days[0])}</span><span>${plural(full, 'full day')} · ${n - full} in part</span><span>Today</span></div></div>
-    <button type="button" class="row" data-act="goCare"><span class="grow"><span class="title">Open your routine</span></span>${icon('right')}</button></div>`;
+    ${mainPart() ? '' : html`<button type="button" class="row" data-act="goCare"><span class="grow"><span class="title">Open your routine</span></span>${icon('right')}</button>`}</div>`;
   }
 
   /* ---------- one step ----------
@@ -4478,11 +4635,11 @@ const LOOKS = (() => {
     if (!st) return '';
     const date = careDate(); const s = as(p, st, date); const z = placeOf(s); const x = stepState(p, st, date);
     const item = s.buy && list(care().buy).find((b) => b[0] === s.buy); const need = item && !isBought(s.buy);
-    return html`<div data-key="st-${p.id}-${st.id}" class="stack">${z ? html`<div class="where">${pic(s.pic, 'where-p')}<span class="where-a">${icon('right')}</span>${art(`zone|${z}`, 'where-z')}</div>` : html`<div class="where one">${s.scene ? pic(s.scene, 'where-p scene') : pic(s.pic, 'where-p')}</div>`}
-    ${x.due ? '' : html`<div class="note">${icon('info')}<div class="grow">Not today: ${x.wait}.${x.once ? ` ${x.once.ask}` : ''}</div></div>`}
+    return html`<div data-key="st-${p.id}-${st.id}" class="stack">${z ? html`<div class="where${placeName(z) ? ' tall' : ''}">${pic(s.pic, 'where-p')}<span class="where-a">${icon('right')}</span>${place('zone', z, 'where-z')}</div>` : html`<div class="where one">${s.scene ? pic(s.scene, 'where-p scene') : pic(s.pic, 'where-p')}</div>`}
+    ${x.due ? '' : html`<div class="note">${icon('info')}<div class="grow">Not ${lowFirst(p.when || 'today')}: ${x.wait}.${x.once ? ` ${x.once.ask}` : ''}</div></div>`}
     <div class="group pad stack"><p><b>${says(s, date)}</b></p>${s.more ? html`<p class="muted">${s.more}</p>` : ''}</div>
     ${list(s.moves).length ? html`<div class="group">${s.moves.map(([n, w]) => moveRow(n, w))}</div>` : ''}
-    ${s.auto === 'workout' ? html`<div class="group"><button type="button" class="row" data-act="goToday">${icon('dumbbell')}<span class="grow"><span class="title">Open Today</span><span class="meta">This step ticks itself when you finish a session or log a walk</span></span>${icon('right')}</button></div>` : ''}
+    ${s.auto === 'workout' ? html`<div class="group"><button type="button" class="row" data-act="goToday">${icon('dumbbell')}<span class="grow"><span class="title">Open ${hasTab('today') ? 'Today' : 'Train'}</span><span class="meta">This step ticks itself when you finish a session or log a walk</span></span>${icon('right')}</button></div>` : ''}
     ${need ? html`<div class="group"><a class="row" href="${webUrl(item[5])}" target="_blank" rel="noopener">${pic(item[1], 'care-pic sm')}<span class="grow"><span class="title">Still to buy: ${item[2]}</span><span class="meta">$${(+item[4]).toFixed(2)}</span></span>${icon('out')}</a></div>` : ''}</div>`;
   }
   function stepFoot(sh) {
@@ -4492,7 +4649,7 @@ const LOOKS = (() => {
     const btn = (label, act, cls, go) => html`<button type="button" class="btn${cls}" data-act="${act}" data-part="${p.id}" data-id="${act === 'openStep' ? nx.id : st.id}"${go ? raw(' data-go="1"') : ''}>${label}</button>`;
     const on2 = nx ? btn(`Next: ${(as(p, nx, date).short || nx.name).toLowerCase()}`, 'openStep', ' primary') : html`<button type="button" class="btn primary" data-act="closeSheet">Close</button>`;
     if (x.once) return html`<button type="button" class="btn primary block" data-act="todoTick" data-id="${x.once.todo}">${x.once.yes}</button>`;
-    if (!x.due) return btn('Do it today', 'careTick', ' primary block', true);
+    if (!x.due) return btn(`Do it ${lowFirst(p.when || 'today')}`, 'careTick', ' primary block', true);
     if (on) return byLog(st, date) && !ticked(date, keyFor(p, st)) ? html`<div class="actions one">${on2}</div>` : html`<div class="actions two">${btn('Not done yet', 'careTick', '')}${on2}</div>`;
     return html`<div class="actions two">${nx ? btn('Skip', 'openStep', '') : html`<button type="button" class="btn" data-act="closeSheet">Not now</button>`}${btn('Done', 'careTick', ' primary', true)}</div>`;
   }
@@ -4517,13 +4674,13 @@ const LOOKS = (() => {
   function productsSheet() {
     const c = care(); const left = toBuy(); const got = list(c.buy).filter(([k]) => isBought(k)); const cost = left.reduce((a, x) => a + (+x[4] || 0), 0);
     return html`${left.length ? html`<h4 class="sub-h spread"><span>To buy</span><b class="num">$${cost.toFixed(2)} left</b></h4>
-    <div class="group">${left.map(([k, pn, n, w, pr, u]) => html`<div class="row" data-key="buy-${k}"><button type="button" class="plain pick-main" data-act="buyTick" data-k="${k}" aria-pressed="false"><span class="tick">${icon('check')}</span>${pic(pn, 'care-pic sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></button><a class="price num" href="${webUrl(u)}" target="_blank" rel="noopener" aria-label="${n}, $${(+pr).toFixed(2)}. See it in the shop">$${(+pr).toFixed(2)}</a></div>`)}</div>
+    <div class="group">${left.map(([k, pn, n, w, pr, u]) => html`<div class="row" data-key="buy-${k}"><button type="button" class="plain pick-main" data-act="buyTick" data-k="${k}" aria-pressed="false"><span class="tick">${icon('check')}</span>${pic(pn, 'care-pic sm prod')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></button><a class="price num" href="${webUrl(u)}" target="_blank" rel="noopener" aria-label="${n}, $${(+pr).toFixed(2)}. See it in the shop">$${(+pr).toFixed(2)}</a></div>`)}</div>
     <p class="tiny faint px4">${c.priced} Tap a price to see it in the shop.</p>` : ''}
     ${got.length ? html`<h4 class="sub-h">New in your routine</h4>
-    <div class="group">${got.map(([k, pn, n, w]) => html`<div class="row" data-key="got-${k}">${pic(pn, 'care-pic sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span><button type="button" class="btn-link again" data-act="buyTick" data-k="${k}" aria-label="${n}: put it back on the list">Buy again</button></div>`)}</div>
+    <div class="group">${got.map(([k, pn, n, w]) => html`<div class="row" data-key="got-${k}">${pic(pn, 'care-pic sm prod')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span><button type="button" class="btn-link again" data-act="buyTick" data-k="${k}" aria-label="${n}: put it back on the list">Buy again</button></div>`)}</div>
     <p class="tiny faint px4">Something finished? “Buy again” puts it back on the list.</p>` : ''}
     <h4 class="sub-h">${got.length ? 'What you had already' : 'What you have'}</h4>
-    <div class="group">${list(c.own).map(([pn, n, v, tone, w]) => html`<div class="row">${pic(pn, 'care-pic sm')}<span class="grow"><span class="title">${n} <span class="tag ${tone === 'good' ? 'good' : tone === 'bad' ? 'warn' : ''}">${v}</span></span><span class="meta">${w}</span></span></div>`)}</div>
+    <div class="group">${list(c.own).map(([pn, n, v, tone, w]) => html`<div class="row">${pic(pn, 'care-pic sm prod')}<span class="grow"><span class="title">${n} <span class="tag ${tone === 'good' ? 'good' : tone === 'bad' ? 'warn' : ''}">${v}</span></span><span class="meta">${w}</span></span></div>`)}</div>
     <h4 class="sub-h">Only if you need it</h4>
     <div class="group">${list(c.maybe).map(([n, w, pr, u]) => html`<a class="row" href="${webUrl(u)}" target="_blank" rel="noopener"><span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span><span class="right num">$${(+pr).toFixed(2)}</span></a>`)}</div>
     ${c.check ? html`<h4 class="sub-h">${c.check.title}</h4>${facts(c.check.items)}` : ''}`;
@@ -4586,7 +4743,7 @@ const LOOKS = (() => {
     return html`<div class="try-top">${tryOn(top, '', k.crop)}</div>
     ${row('lips', 'Lips')}${row('cheeks', 'Cheeks')}
     <h4 class="sub-h">${k.stepsTitle}</h4>
-    <div class="group">${list(k.steps).map(([n, z, w]) => html`<div class="row">${art(`face|${/^[a-z-]+$/.test(z) ? z : 'face'}`, 'face-pic')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></div>`)}</div>
+    <div class="group">${list(k.steps).map(([n, z, w]) => html`<div class="row">${place('face', /^[a-z-]+$/.test(z) ? z : 'face', 'face-pic')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></div>`)}</div>
     <div class="group"><button type="button" class="row" data-act="openProducts"><span class="grow"><span class="title">What you have, and what to keep</span></span>${icon('right')}</button></div>
     <h4 class="sub-h">Good to know</h4>${facts(k.facts)}`;
   }
@@ -4628,11 +4785,18 @@ const LOOKS = (() => {
       return html`<main data-key="looks">${topbar('Looks', 'Clothes, skin care, hair and posture')}
         <div class="session"><h2>Not here yet</h2><p class="meta">${S.mode === 'boot' ? 'Loading your looks plan…' : 'Your looks plan is a private file. Import it in the You tab and it shows here.'}</p><div class="actions"><button type="button" class="btn primary" data-act="goYou">Open You</button></div></div></main>`;
     }
-    const seg = SEGS.some(([k]) => k === U.looks.seg) ? U.looks.seg : 'clothes'; const own = d.names || {}; const sub = own.sub || {};
+    const segs = SEGS.filter(([k]) => k !== 'care' || !hasTab('care')); const seg = segs.some(([k]) => k === U.looks.seg) ? U.looks.seg : 'clothes'; const own = d.names || {}; const sub = own.sub || {};
     return html`<main data-key="looks">${topbar('Looks', sub[seg] || SUBS[seg])}
-    <div class="seg" role="group" aria-label="Looks view">${SEGS.map(([k, l]) => html`<button type="button" data-act="looksSeg" data-v="${k}" aria-pressed="${seg === k ? 'true' : 'false'}">${own[k] || l}</button>`)}</div>
+    <div class="seg" role="group" aria-label="Looks view">${segs.map(([k, l]) => html`<button type="button" data-act="looksSeg" data-v="${k}" aria-pressed="${seg === k ? 'true' : 'false'}">${own[k] || l}</button>`)}</div>
     <div class="pv lk" data-key="lk-${seg}">${seg === 'care' ? viewCare(d) : seg === 'more' ? viewMore(d) : viewClothes(d)}</div></main>`;
   }
+  // The routine as a tab of its own, for a plan that asks for it.
+  function careTab() {
+    const t = careDate(); const wk = weekNumber(t);
+    return html`<main data-key="care">${topbar('Routine', fmtLong(t) + (wk ? ` · Week ${wk}` : ''))}${banners()}
+    ${care() ? html`<div class="pv lk" data-key="lk-routine">${viewCare(data())}</div>` : notYet('Your routine')}</main>`;
+  }
+  const notYet = (what) => (S.mode === 'boot' || S.looksWait ? html`<div class="group empty">Loading…</div>` : html`<div class="session"><h2>Not here yet</h2><p class="meta">${what} is in a private file. Import it in the You tab and it shows here.</p><div class="actions"><button type="button" class="btn primary" data-act="goYou">Open You</button></div></div>`);
   const sheets = (sh) => {
     if (!data()) return {};
     const o = sh.kind === 'outfit' && outfit(sh.id); const st = sh.kind === 'careStep' && findStep(sh.part, sh.id)[1];
@@ -4645,13 +4809,15 @@ const LOOKS = (() => {
   };
 
   /* ================= actions ================= */
+  const tick = (date, key, on) => mutateDay(date, (d) => { const c = Object.assign({}, d.care); if (on) c[key] = new Date().toISOString(); else delete c[key]; if (Object.keys(c).length) d.care = c; else delete d.care; });
   const from = (...kinds) => (U.sheet && kinds.includes(U.sheet.kind) ? U.sheet : null);
   const open = (kind, more) => { openSheet(Object.assign({ kind }, more)); const b = document.querySelector('.sheet-body'); if (b) b.scrollTop = 0; };
   const ACTS = {
     looksSeg: (el) => { U.looks.seg = el.dataset.v; U.looks.part = null; saveUi(); render(); window.scrollTo(0, 0); },
-    goCare: () => { U.looks.seg = 'care'; U.looks.part = null; saveUi(); setTab('looks'); },
+    goCare: () => { U.looks.part = null; if (hasTab('care')) { closeSheet(); setTab('care'); return; } U.looks.seg = 'care'; saveUi(); setTab('looks'); },
     goYou: () => setTab('you'),
-    goToday: () => { closeSheet(); setTab('today'); },
+    goToday: () => { closeSheet(); if (hasTab('today')) setTab('today'); else ACT.goTraining(); },
+    goTraining: () => { U.trainView = 'today'; U.date = today(); setTab('train'); },
     openOutfit: (el) => { const o = outfit(el.dataset.id); if (o) open('outfit', { id: o.id, sub: o.line }); },
     outfitAlt: (el) => { U.looks.alt = Object.assign({}, U.looks.alt, { [el.dataset.id]: +el.dataset.i }); render(); },
     openGarment: (el) => { U.looks.garment = el.dataset.id || firstCut(); open('garment', { from: from('outfit') }); },
@@ -4678,7 +4844,7 @@ const LOOKS = (() => {
       if (!s) return;
       if (byLog(s, careDate()) && !ticked(careDate(), keyFor(p, s))) { toast('Ticked by your workout today'); return; }
       const date = careDate(); const key = keyFor(p, s); const on = !ticked(date, key); const was = partDone(p, date);
-      mutateDay(date, (d) => { const c = Object.assign({}, d.care); if (on) c[key] = new Date().toISOString(); else delete c[key]; if (Object.keys(c).length) d.care = c; else delete d.care; });
+      tick(date, key, on);
       if (el.dataset.go && on) { const nx = nextStep(p, s, date); if (nx) goStep(p, nx); else closeSheet(); }
       if (on && !was && partDone(p, date)) { const nx = nextPart(p); toast(`${p.name} done. Next: ${nx.name.toLowerCase()}, ${nx.at}`); }
     },
@@ -4711,7 +4877,185 @@ const LOOKS = (() => {
   // A picture that can't load leaves a plain tile instead of a broken-image mark.
   document.addEventListener('error', (e) => { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('gone'); }, true);
 
-  return { view, todayCard, progressCard, trainWeek, sheets, draw, act: ACTS, inp: INPUTS, chg: CHANGES, has: () => !!data() };
+  return { view, careTab, notYet, pic, data, list, careDate, ticked, tick, mine, saveMine, todayCard, progressCard, trainWeek, sheets, draw, act: ACTS, inp: INPUTS, chg: CHANGES, has: () => !!data() };
+})();
+
+/* ================= food =================
+   A week of meals that came with the private plan (`food` in the looks plan): the times of the day, what is on the plate, pictures,
+   water, seeds and the plan's own rules. This file only knows how to show one, so it says nothing about anyone.
+   Saved in the log of that day: food[meal] = when, water = glasses. A meal can share its tick with a step of the routine
+   (`care`), so a thing that sits in both places is ticked once. */
+const FOOD = (() => {
+  const { list, pic, careDate } = LOOKS;
+  const plan = () => { const d = LOOKS.data(); const f = d && d.food; return f && isYmd(f.start) && list(f.slots).length && list(f.days).length ? f : null; };
+  const dayIx = (date) => { const n = plan().days.length; return ((daysBetween(plan().start, date) % n) + n) % n; };
+  const mealOn = (date, s) => { const m = plan().days[dayIx(date)][s.id]; return m && m.name ? m : null; };
+  const slotsOn = (date) => plan().slots.filter((s) => mealOn(date, s));
+  const logOf = (date) => (S.days[date] && S.days[date].food) || {};
+  const had = (date, s) => (s.care ? LOOKS.ticked(date, s.care) : !!logOf(date)[s.id]);
+  const share = (date) => { const all = slotsOn(date); return all.length ? all.filter((s) => had(date, s)).length / all.length : 0; };
+  // Hours into the day; after midnight it goes on counting, because the day only turns over in the early morning.
+  const hourNow = () => { const n = new Date(); const h = n.getHours() + n.getMinutes() / 60; return careDate() === ymd(n) ? h : h + 24; };
+  // The meal to show: the one whose time it is, else the one that has just gone by without a tick, else the next. Late at night that is tomorrow's first one.
+  function upNext() {
+    const t = careDate(); const h = hourNow(); const all = slotsOn(t); const open = all.filter((x) => !had(t, x)); const from = (x) => +x.from - 0.25;
+    const last = all.reduce((i, x, j) => (had(t, x) ? j : i), -1); // whatever was passed over before the last tick was left out on purpose
+    const now = open.find((x) => h >= from(x) && h <= +x.to); const late = open.filter((x) => h > +x.to && h <= +x.to + 0.75 && all.indexOf(x) > last).pop(); const s = now || late || open.find((x) => h < from(x));
+    if (s) return { date: t, s, m: mealOn(t, s), now: s === now, late: s === late };
+    const next = addDays(t, 1); const f = slotsOn(next)[0];
+    return { date: next, s: f, m: mealOn(next, f), now: false, tomorrow: true };
+  }
+  const say = (u) => `${u.now ? 'Now' : u.late ? 'Not ticked yet' : u.tomorrow ? 'Tomorrow' : 'Next'}: ${lowFirst(u.s.name)}, ${u.s.at}`;
+  const allHad = (t) => slotsOn(t).every((s) => had(t, s));
+
+  /* ---------- water ---------- */
+  const glasses = (date) => clamp(+(S.days[date] && S.days[date].water) || 0, 0, plan().water.glasses);
+  const litres = (n) => String(+(n * (+plan().water.ml || 250) / 1000).toFixed(2));
+  const GLASS = () => raw('<svg viewBox="0 0 24 28" aria-hidden="true"><path class="w" d="M5.300 9h13.400l-1.300 15.200a1.800 1.800 0 0 1-1.800 1.600H8.400a1.800 1.800 0 0 1-1.800-1.600z"/><path class="g" d="M4 2.500h16l-1.900 21.900a2.600 2.600 0 0 1-2.600 2.300H8.500a2.600 2.600 0 0 1-2.600-2.300z"/></svg>');
+  function waterCard(date) {
+    const w = plan().water; const n = glasses(date); const all = +w.glasses;
+    return html`<h2 class="sec-h"><span>Water</span><span class="meta-r">${litres(n)} of ${litres(all)} litres</span></h2>
+    <section class="group pad stack" aria-label="Water"><div class="glasses" role="group" aria-label="Glasses of water">${Array.from({ length: all }, (_, i) => html`<button type="button" class="glass" data-act="water" data-n="${i + 1}" data-date="${date}" aria-pressed="${i < n ? 'true' : 'false'}" aria-label="${plural(i + 1, 'glass', 'glasses')}">${GLASS()}</button>`)}</div>
+    <p class="small muted">${w.note}</p></section>`;
+  }
+
+  /* ---------- the tab ---------- */
+  function view() {
+    const f = plan();
+    if (!f) return html`<main data-key="food">${topbar('Food', '')}${LOOKS.notYet('Your food plan')}</main>`;
+    const t = careDate(); const date = isYmd(U.food.day) && mondayOf(U.food.day) === mondayOf(t) ? U.food.day : t;
+    const no = dayIx(date) + 1; const past = date <= t;
+    return html`<main data-key="food">${topbar('Food', `Day ${no} of ${f.days.length}${f.by ? ` · ${f.by}` : ''}`)}
+    <div class="pv lk" data-key="food-${date}">
+    ${date === t ? nowCard() : ''}
+    ${dayStrip(t, date)}
+    ${dayList(date, past)}
+    ${past ? waterCard(date) : ''}
+    ${weekGrid(t)}
+    ${seedCard(t)}
+    <h2 class="sec-h"><span>${f.guideTitle || 'The plan’s rules'}</span></h2>
+    <div class="group">
+      ${list(f.portions).length ? html`<button type="button" class="row" data-act="openPortions">${pic(f.portions[0][0], 'care-pic sm')}<span class="grow"><span class="title">How much on your plate</span><span class="meta">${plural(f.portions.length, 'portion')}, with pictures</span></span>${icon('right')}</button>` : ''}
+      ${list(f.rules).map((r, i) => html`<button type="button" class="row" data-act="openRules" data-i="${i}">${r.pic ? pic(r.pic, 'care-pic sm') : ''}<span class="grow"><span class="title">${r.h}</span><span class="meta">${r.line}</span></span>${icon('right')}</button>`)}
+    </div>
+    ${f.note ? html`<p class="foot-note">${f.note}</p>` : ''}</div></main>`;
+  }
+  // What to eat now, or next, on the indigo card with its picture.
+  function nowCard() {
+    const t = careDate(); const u = upNext(); const night = !!u.s.care && !u.tomorrow; const done = allHad(t);
+    return html`<section class="session meal${u.tomorrow ? '' : ' go'}" aria-labelledby="meal-h" data-key="meal-now">
+      <span class="meal-p" aria-hidden="true">${pic(u.m.pic)}</span>
+      <p class="focus">${done ? html`<span class="ok-line">${icon('check')}All of today is ticked</span>` : say(u)}</p>
+      <h2 id="meal-h">${u.m.name}</h2>
+      <p class="meta">${done ? say(u) : u.m.with || ''}</p>
+      ${u.tomorrow ? '' : html`<div class="actions">${night ? html`<button type="button" class="btn primary" data-act="goCare">Open your night routine</button>` : html`<button type="button" class="btn primary" data-act="mealTick" data-id="${u.s.id}" data-date="${u.date}">Done</button><button type="button" class="btn" data-act="openMeal" data-id="${u.s.id}" data-date="${u.date}">See more</button>`}</div>`}
+    </section>`;
+  }
+  // The seven days of this week. Tap one to see what is on it; the ring shows how much of a day was ticked.
+  function dayStrip(t, date) {
+    const mon = mondayOf(t);
+    return html`<div class="week days" role="group" aria-label="Pick a day">${DOW_ORDER.map((k, i) => { const d = addDays(mon, i); const f = d <= t ? share(d) : 0; return html`<button type="button" class="wday" data-act="foodDay" data-date="${d}" data-today="${d === t ? 1 : 0}" aria-pressed="${d === date ? 'true' : 'false'}" aria-label="${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'short' })}, ${Math.round(f * 100)}% ticked"><b>${DOW_SHORT[k]}</b><span class="ring${f >= 1 ? ' full' : ''}" style="--f:${f.toFixed(2)}">${f >= 1 ? icon('check') : ''}</span></button>`; })}</div>`;
+  }
+  function dayList(date, past) {
+    const t = careDate(); const all = slotsOn(date); const u = date === t ? upNext() : null; const tip = prepFor(date);
+    const row = (s) => { const m = mealOn(date, s); const on = had(date, s); const hot = u && !u.tomorrow && u.s === s;
+      return html`<div class="care-row meal-row${on ? ' on' : ''}${hot ? ' hot' : ''}" data-key="ml-${s.id}"><button type="button" class="care-main" data-act="openMeal" data-id="${s.id}" data-date="${date}">${pic(m.pic, 'meal-i')}<span class="grow"><span class="small when">${s.at}${s.tag ? html`<span class="tag">${s.tag}</span>` : ''}</span><b>${m.name}</b>${m.with ? html`<span class="small muted">${m.with}</span>` : ''}</span></button>${past ? html`<button type="button" class="check" data-act="mealTick" data-id="${s.id}" data-date="${date}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}: ${m.name}, done">${icon('check')}</button>` : ''}</div>`; };
+    const parts = all.reduce((g, s) => { if (!g.length || g[g.length - 1][0] !== s.part) g.push([s.part, []]); g[g.length - 1][1].push(s); return g; }, []);
+    return html`<h2 class="sec-h"><span>${date === t ? 'Today' : fmtDate(date, { weekday: 'long' })}</span><span class="meta-r">${past ? `${all.filter((s) => had(date, s)).length} of ${all.length} ticked` : `Day ${dayIx(date) + 1}`}</span></h2>
+    ${parts.map(([h, ss]) => html`<h4 class="sub-h part-h">${h}</h4><section class="group meals" aria-label="${h}">${ss.map(row)}</section>`)}
+    ${tip ? html`<div class="group mt12"><div class="row prep">${pic(plan().prep.pic, 'care-pic')}<span class="grow"><span class="title">${plan().prep.title}</span><span class="meta">${tip}</span></span></div></div>` : ''}`;
+  }
+  // What to put in water tonight, so the next day's food can be made.
+  const prepFor = (date) => { const p = plan().prep; return (p && list(p.days)[dayIx(date)]) || ''; };
+
+  /* ---------- the week at a glance ---------- */
+  function weekGrid(t) {
+    const f = plan(); const mon = mondayOf(t); const days = DOW_ORDER.map((k, i) => [k, addDays(mon, i)]); const rows = list(f.week).map((id) => f.slots.find((s) => s.id === id)).filter(Boolean);
+    return rows.length ? html`<h2 class="sec-h"><span>The week</span><span class="meta-r">Tap a picture</span></h2>
+    <section class="group wk food-wk" aria-label="Meals of the week"><div class="wk-r wk-h"><span></span>${days.map(([k, d]) => html`<span class="wk-c" data-today="${d === t ? 1 : 0}"><b>${DOW_SHORT[k]}</b></span>`)}</div>
+    ${rows.map((s, i) => html`<div class="wk-r${i === rows.length - 1 ? ' end' : ''}" data-key="fw-${s.id}"><span class="wk-l">${s.short || s.name}</span>${days.map(([, d]) => { const m = mealOn(d, s); const on = d <= t && had(d, s); return html`<button type="button" class="wk-c${on ? ' done' : d < t ? ' past' : ''}" data-act="openMeal" data-id="${s.id}" data-date="${d}" data-today="${d === t ? 1 : 0}" aria-label="${fmtDate(d, { weekday: 'long' })}, ${s.name}: ${m ? m.name : 'nothing'}">${m ? pic(m.pic) : ''}${on ? html`<i>${icon('check')}</i>` : ''}</button>`; })}</div>`)}</section>` : '';
+  }
+
+  /* ---------- seeds by the day of the cycle ---------- */
+  function seedCard(t) {
+    const q = plan().seeds;
+    if (!q || !list(q.halves).length) return '';
+    const from = LOOKS.mine().cycle; const n = isYmd(from) && from <= t ? daysBetween(from, t) + 1 : 0; const on = !n ? -1 : n <= 14 ? 0 : n <= 28 ? 1 : 2;
+    return html`<h2 class="sec-h"><span>${q.title}</span>${n ? html`<span class="meta-r">Cycle day ${n}</span>` : ''}</h2>
+    <section class="group"><div class="halves">${q.halves.map((h, i) => html`<div class="half${on === i ? ' on' : ''}">${on === i ? html`<span class="tag good">Now</span>` : ''}<span class="half-p">${list(h.pics).map((x) => pic(x))}</span><b>${h.seeds}</b><span class="small muted">${h.days}</span><span class="small muted">${h.qty}</span></div>`)}</div>
+    ${on === 2 ? html`<p class="small muted px4 pb12">${q.late}</p>` : ''}
+    <label class="row"><span class="grow"><span class="title">${q.ask}</span><span class="meta">${n ? fmtDate(from, { weekday: 'long', day: 'numeric', month: 'long' }) : q.why}</span></span><input type="date" class="date" max="${t}" value="${isYmd(from) ? from : ''}" data-change="cycle" aria-label="${q.ask}"></label></section>`;
+  }
+
+  /* ---------- sheets ---------- */
+  function mealSheet(sh) {
+    const f = plan(); const s = f && f.slots.find((x) => x.id === sh.id); const m = s && mealOn(sh.date, s);
+    if (!m) return '';
+    const por = list(f.portions).find((p) => p[0] === m.portion);
+    return html`<div class="where one meal-big">${pic(m.pic, 'where-p')}</div>
+    <div class="group pad stack"><p><b>${m.with || m.name}</b></p>${s.note ? html`<p class="muted">${s.note}</p>` : ''}${m.more ? html`<p class="muted">${m.more}</p>` : ''}</div>
+    ${por ? html`<h4 class="sub-h">How much</h4><div class="group"><div class="row">${pic(por[0], 'care-pic sm')}<span class="grow"><span class="title">${por[1]}</span><span class="meta">${por[2]}, ${lowFirst(por[3])}</span></span></div></div>` : ''}`;
+  }
+  function mealFoot(sh) {
+    const f = plan(); const s = f && f.slots.find((x) => x.id === sh.id);
+    if (!s || sh.date > careDate()) return html`<button type="button" class="btn primary block" data-act="closeSheet">Close</button>`;
+    const on = had(sh.date, s);
+    return html`<div class="actions two"><button type="button" class="btn" data-act="closeSheet">Close</button><button type="button" class="btn${on ? '' : ' primary'}" data-act="mealTick" data-id="${s.id}" data-date="${sh.date}" data-go="1">${on ? 'Not done yet' : 'Done'}</button></div>`;
+  }
+  const portionSheet = () => html`<div class="portions">${plan().portions.map(([pn, n, q, a]) => html`<div class="group por">${pic(pn)}<b>${n}</b><span class="por-q">${q}</span><span class="small muted">${a}</span></div>`)}</div>`;
+  const rulesSheet = (sh) => { const r = list(plan().rules)[sh.i] || { items: [] }; return html`<div class="group">${list(r.items).map(([h, t, tone]) => html`<div class="row fact">${tone ? html`<span class="mk ${tone === 'good' ? 'good' : 'bad'}">${icon(tone === 'good' ? 'check' : 'close')}</span>` : ''}<span class="grow"><span class="title">${h}</span>${t ? html`<span class="meta">${t}</span>` : ''}</span></div>`)}</div>`; };
+  const sheets = (sh) => {
+    const f = plan();
+    if (!f) return {};
+    const s = sh.kind === 'meal' && f.slots.find((x) => x.id === sh.id); const m = s && mealOn(sh.date, s);
+    return { meal: [m ? m.name : 'Meal', mealSheet, mealFoot], portions: ['How much on your plate', portionSheet], rules: [(list(f.rules)[sh.i] || {}).h || 'Rules', rulesSheet] };
+  };
+
+  /* ---------- on the other tabs ---------- */
+  // Two rows for the routine's "Also today": what to eat next, and one more glass of water.
+  function nextRow() {
+    if (!plan()) return '';
+    const t = careDate(); const u = upNext(); const n = glasses(t); const all = +plan().water.glasses;
+    return [html`<button type="button" class="row" data-act="goFood" data-key="also-food">${pic(u.m.pic, 'care-pic')}<span class="grow"><span class="title">${u.m.name}</span><span class="meta">${say(u)}</span></span>${icon('right')}</button>`,
+      html`<div class="row" data-key="also-water">${pic(plan().water.pic, 'care-pic')}<span class="grow"><span class="title">${n} of ${all} glasses</span><span class="meta">${litres(n)} of ${litres(all)} litres of water</span></span>${n < all ? html`<button type="button" class="btn sm soft" data-act="water" data-n="${n + 1}" data-date="${t}" aria-label="One more glass">${icon('plus')}1 glass</button>` : html`<span class="ok-line">${icon('check')}</span>`}</div>`];
+  }
+  // On Progress: one ring a day for four weeks.
+  function progressCard() {
+    if (!plan()) return '';
+    const t = careDate(); const days = Array.from({ length: 28 }, (_, i) => addDays(t, i - 27)); const fs = days.map(share); const n = fs.filter((f) => f > 0).length;
+    if (!n) return '';
+    const full = fs.filter((f) => f >= 1).length;
+    return html`<h2 class="sec-h"><span>Food</span><span class="meta-r">Last 4 weeks</span></h2>
+    <div class="group"><div class="pad stack"><div class="rings" role="img" aria-label="${plural(full, 'full day')}, ${plural(n - full, 'day')} in part, out of 28">${fs.map((f) => html`<span class="ring${f >= 1 ? ' full' : ''}" style="--f:${f.toFixed(2)}"></span>`)}</div>
+    <div class="spread tiny faint"><span>${fmtShort(days[0])}</span><span>${plural(full, 'full day')} · ${n - full} in part</span><span>Today</span></div></div>
+    <button type="button" class="row" data-act="goFood"><span class="grow"><span class="title">Open your food plan</span></span>${icon('right')}</button></div>`;
+  }
+
+  const act = {
+    goFood: () => { U.food.day = null; closeSheet(); setTab('food'); },
+    foodDay: (el) => { U.food.day = el.dataset.date === careDate() ? null : el.dataset.date; render(); },
+    openMeal: (el) => { const s = plan().slots.find((x) => x.id === el.dataset.id); const d = el.dataset.date; if (s && isYmd(d)) openSheet({ kind: 'meal', id: s.id, date: d, sub: `${fmtDay(d)}, ${lowFirst(s.name)}, ${s.at}` }); },
+    mealTick: (el) => {
+      const s = plan().slots.find((x) => x.id === el.dataset.id); const date = el.dataset.date;
+      if (!s || !isYmd(date) || date > careDate()) return;
+      const on = !had(date, s); const was = allHad(date);
+      if (s.care) LOOKS.tick(date, s.care, on);
+      else mutateDay(date, (d) => { const m = Object.assign({}, d.food); if (on) m[s.id] = new Date().toISOString(); else delete m[s.id]; if (Object.keys(m).length) d.food = m; else delete d.food; });
+      if (el.dataset.go) closeSheet();
+      if (on && !was && allHad(date)) toast('Every meal ticked. Well done.');
+    },
+    water: (el) => {
+      const date = el.dataset.date; const n = +el.dataset.n || 0;
+      if (!plan() || !isYmd(date)) return;
+      const now = glasses(date); const next = n === now ? n - 1 : clamp(n, 0, +plan().water.glasses); // tapping the last full glass empties it
+      mutateDay(date, (d) => { if (next > 0) d.water = next; else delete d.water; });
+      if (next > now && next >= +plan().water.glasses) toast(`${litres(next)} litres. That’s all your water for today.`);
+    },
+    openPortions: () => openSheet({ kind: 'portions' }),
+    openRules: (el) => openSheet({ kind: 'rules', i: +el.dataset.i || 0 }),
+  };
+  const chg = { cycle: (el) => LOOKS.saveMine({ cycle: isYmd(el.value) && el.value <= today() ? el.value : '' }) };
+  return { view, nextRow, progressCard, sheets, act, chg };
 })();
 
 'use strict';
@@ -4738,6 +5082,8 @@ const ICON = {
   train: I('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'),
   moves: I('<circle cx="13" cy="4.5" r="1.8"/><path d="M8 21l3.5-6.5L14 16v5"/><path d="M11.5 14.5l1-5.5-4 1.5-1.5 3"/><path d="M12.5 9l3 3 3.5-1"/>'),
   looks: I('<path d="M8.5 4L3.500 6.500l2 4.500 2.500-1V20h8V10l2.500 1 2-4.500L15.500 4c-.7 1.700-1.900 2.500-3.500 2.500S9.200 5.700 8.500 4z"/>'),
+  care: I('<path d="M19.500 14.800A8 8 0 1 1 10.200 4.300a6.300 6.300 0 0 0 9.300 10.500z"/><path d="M17.500 3.500v4M15.500 5.500h4"/>'),
+  food: I('<path d="M3.500 11.500h17a8.500 8.500 0 0 1-5 7.500h-7a8.500 8.500 0 0 1-5-7.500z"/><path d="M9 8.500c-1.200-1.500 1.200-2.200 0-4M13.500 8.500c-1.200-1.500 1.200-2.200 0-4"/>'),
   progress: I('<path d="M3 20h18"/><path d="M5 16l4.5-5 3.5 3 6-7"/><path d="M15 7h4v4"/>'),
   you: I('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4.1-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/>'),
   plus: I('<path d="M12 5v14M5 12h14"/>'),
@@ -4915,17 +5261,18 @@ const S = {
   readOnly: false,
   profile: null,
   plan: null,
-  looks: null, // the private looks plan: clothes, skin care, hair, posture
+  looks: null, // the private looks plan: clothes, skin care, hair, posture, food
+  looksWait: false, // true while the phone still reads it
   days: {},
   pending: new Set(),
   outbox: {},
 };
 const U = {
-  tab: 'today', date: today(), trainView: 'today', sheet: null,
+  tab: '', date: today(), trainView: 'today', sheet: null,
   tables: {}, toast: null, rest: null, exSel: '', progView: 'overview', calMonth: '', bestsAll: false, histN: 12, confirm: null, cw: 0,
   movesOpen: '', startOpen: null, todayList: false, movesQ: '', exQ: '', planPhase: null,
   exOpen: null, act: {}, editNote: null, hold: null, celebrate: null, scrollTo: null,
-  looks: { seg: 'clothes', part: null, alt: {}, garment: 'tee', colour: 0, any: '', spot: 0, view: 'left', beard: 'mo', cmp: {} },
+  food: { day: null }, looks: { seg: 'clothes', part: null, alt: {}, garment: 'tee', colour: 0, any: '', spot: 0, view: 'left', beard: 'mo', cmp: {} },
 };
 let DB = null;
 let DOWNLOADS = null;
@@ -5070,7 +5417,8 @@ function startLocal() {
   if (typeof DEFAULT_PLAN !== 'undefined' && (!S.plan || (!S.plan.own && String(S.plan.generated || '') < DEFAULT_PLAN.generated))) { S.plan = clone(DEFAULT_PLAN); saveLocalSoon(); }
   S.ready = true;
   render();
-  if (window.indexedDB) idb('readonly', (st) => st.get('looks')).then((l) => { if (l && l.v) { S.looks = l; render(); } }, () => { /* no looks plan on this phone */ });
+  S.looksWait = !!window.indexedDB;
+  if (window.indexedDB) idb('readonly', (st) => st.get('looks')).then((l) => { S.looksWait = false; if (l && l.v) S.looks = l; render(); }, () => { S.looksWait = false; render(); /* no looks plan on this phone */ });
 }
 function startCloud(db) {
   DB = db;
@@ -5621,8 +5969,8 @@ function suggestion(ex, last) {
   }
   return null;
 }
-// What a plan for one person can add: whose plan it is, the figure in the demos, a partner, a joint to look after, moves to leave out.
-const PLAN_EXTRAS = ['own', 'figure', 'studio', 'prefs', 'fitNote', 'partner', 'joint', 'avoid'];
+// What a plan for one person can add: whose plan it is, the tabs at the bottom, the figure in the demos, a partner, a joint to look after, moves to leave out.
+const PLAN_EXTRAS = ['own', 'tabs', 'figure', 'studio', 'prefs', 'fitNote', 'partner', 'joint', 'avoid'];
 // The plan thread's app-plan.json (training and meals in one file): only the training half is used here.
 function planFromAppPlan(j) {
   if (!j || !j.training || !Array.isArray(j.training.phases)) return null;
@@ -5709,7 +6057,17 @@ function toast(msg, kind, undo) {
 
 /* ================= views ================= */
 const TABS = [['today', 'Today'], ['train', 'Train'], ['looks', 'Looks'], ['progress', 'Progress'], ['you', 'You']];
-const TAB_KEYS = TABS.map((t) => t[0]);
+// A plan made for one person can choose the tabs and their order, and the first one opens first. The routine and the food only have a
+// tab in such a plan. Progress has no place at the bottom then: it opens from You.
+const TAB_NAMES = Object.assign(Object.fromEntries(TABS), { care: 'Routine', food: 'Food' });
+const isTab = (k) => typeof k === 'string' && typeof TAB_NAMES[k] === 'string';
+function tabs() {
+  const own = planOf('tabs');
+  const keys = Array.isArray(own) ? own.filter((k, i) => isTab(k) && own.indexOf(k) === i).slice(0, 5) : [];
+  return keys.length > 2 && keys.includes('you') ? keys.map((k) => [k, TAB_NAMES[k]]) : TABS;
+}
+const hasTab = (k) => tabs().some((t) => t[0] === k);
+const tabNow = () => (hasTab(U.tab) || U.tab === 'progress' ? U.tab : tabs()[0][0]);
 const fmtClock = (s) => `${Math.floor(s / 60)}:${pad2(s % 60)}`;
 const kindIcon = (kind) => (kind === 'gym' ? 'dumbbell' : kind === 'rest' ? 'moon' : kind === 'mobility' ? 'stretch' : 'walk');
 function durationMin(w) {
@@ -5735,8 +6093,8 @@ function view() {
     return html`<main data-key="private"><header class="topbar"><h1 class="screen-title">Kasrat</h1></header>
       <div class="note">${icon('info')}<div class="grow">This tracker is private. Only its owner can see and log sessions.</div></div></main>`;
   }
-  const screens = { today: viewToday, train: viewTrain, looks: LOOKS.view, progress: viewProgress, you: viewYou };
-  return html`${(screens[U.tab] || viewToday)()}${tabbar()}${sheetView()}${restView()}${toastView()}`;
+  const screens = { today: viewToday, train: viewTrain, looks: LOOKS.view, care: LOOKS.careTab, food: FOOD.view, progress: viewProgress, you: viewYou };
+  return html`${screens[tabNow()]()}${tabbar()}${sheetView()}${restView()}${toastView()}`;
 }
 function topbar(title, sub) {
   const showSync = HOSTED || S.mode === 'cloud';
@@ -5755,7 +6113,8 @@ function syncChip() {
   return html`<button type="button" class="sync" data-state="${st}" data-act="syncInfo"><i></i>${label}</button>`;
 }
 function tabbar() {
-  return html`<nav class="tabbar" aria-label="Sections"><div class="tabbar-inner">${TABS.map(([k, l]) => html`<a class="tab" href="#${k}" data-act="tab" data-tab="${k}"${attr(U.tab === k, 'aria-current="page"')}>${icon(k)}<span>${l}</span></a>`)}</div></nav>`;
+  const cur = hasTab(tabNow()) ? tabNow() : 'you';
+  return html`<nav class="tabbar" aria-label="Sections"><div class="tabbar-inner">${tabs().map(([k, l]) => html`<a class="tab" href="#${k}" data-act="tab" data-tab="${k}"${attr(cur === k, 'aria-current="page"')}>${icon(k)}<span>${l}</span></a>`)}</div></nav>`;
 }
 function banners() {
   const out = [];
@@ -5782,18 +6141,21 @@ function viewToday() {
   const t = today();
   const day = S.days[t] || { date: t };
   const wk = weekNumber(t);
-  const a = weekStats(mondayOf(t));
-  const streak = weekStreak(t);
   return html`<main data-key="today">
   ${topbar('Today', fmtLong(t) + (wk ? ` · Week ${wk}` : ''))}
   ${banners()}
   ${sessionCard(t, dayPlan(t), day.workout, true)}
   ${LOOKS.todayCard()}
   ${gettingStarted()}
-  <h2 class="sec-h"><span>This week</span><span class="meta-r">${a.gym} of ${a.planned || 3} gym days</span></h2>
-  ${weekStrip(t)}
-  ${streak ? html`<p class="small muted mt8 px4">${plural(streak, 'week')} in a row with every gym day done.</p>` : ''}
+  ${weekBlock(t)}
   </main>`;
+}
+function weekBlock(t) {
+  const a = weekStats(mondayOf(t));
+  const streak = weekStreak(t);
+  return html`<h2 class="sec-h"><span>This week</span><span class="meta-r">${a.gym} of ${a.planned || 3} gym days</span></h2>
+  ${weekStrip(t)}
+  ${streak ? html`<p class="small muted mt8 px4">${plural(streak, 'week')} in a row with every gym day done.</p>` : ''}`;
 }
 // What a new lifter does first, in one card: fit the plan to you, then the phase's short checklist.
 const needsFit = () => phases().length > 0 && !planOf('own') && !(S.profile && S.profile.prefs && S.profile.prefs.seen);
@@ -5998,7 +6360,8 @@ function trainSession() {
   if (!w) {
     return html`<div class="mt12">${datePager()}</div>${sessionCard(d, pd, null)}
     ${pd && pd.warmup ? html`<p class="small muted mt12 px4">Warm-up: ${pd.warmup}</p>` : ''}
-    ${pd && pd.notes && pd.kind !== 'rest' && !pd.off ? html`<p class="small muted mt8 px4">${pd.notes}</p>` : ''}`;
+    ${pd && pd.notes && pd.kind !== 'rest' && !pd.off ? html`<p class="small muted mt8 px4">${pd.notes}</p>` : ''}
+    ${hasTab('today') ? '' : [gettingStarted(), weekBlock(today())]}`;
   }
   const cs = countSets(w);
   const open = openKey(w);
@@ -6493,7 +6856,8 @@ function viewProgress() {
   const v = U.progView === 'strength' || U.progView === 'history' ? U.progView : 'overview';
   const body = v === 'strength' ? progStrength() : v === 'history' ? progHistory() : progOverview();
   return html`<main data-key="progress">
-  ${topbar('Progress', (S.plan && S.plan.title) || '')}
+  ${topbar('Progress', hasTab('care') ? 'Routine, food and gym' : (S.plan && S.plan.title) || '')}
+  ${hasTab('progress') ? '' : html`<button type="button" class="btn-link back" data-act="goYou">${icon('left')}You</button>`}
   <div class="seg" role="group" aria-label="Progress view">${[['overview', 'Overview'], ['strength', 'Strength'], ['history', 'History']].map(([k, l]) => html`<button type="button" data-act="progView" data-v="${k}" aria-pressed="${v === k ? 'true' : 'false'}">${l}</button>`)}</div>
   ${body}
   </main>`;
@@ -6511,7 +6875,10 @@ function progOverview() {
   const order = areas.filter((x) => focus.includes(x)).concat(areas.filter((x) => !focus.includes(x)));
   const max = Math.max(8, ...order.map((x) => cur[x] || 0));
   const sub = [a.sets ? plural(a.sets, 'set') : '', a.vol ? `${n0(a.vol)} kg lifted` : '', a.cmin ? `${n0(a.cmin)} min cardio` : '', a.smin ? `${n0(a.smin)} min Studio` : ''].filter(Boolean).join(' · ');
+  const first = tabs()[0][0] === 'care'; // whose app is about the routine sees that first
   return html`<div class="pv" data-key="pv-overview">
+  ${first ? [LOOKS.progressCard(), FOOD.progressCard()] : ''}
+  ${first ? html`<h2 class="sec-h"><span>Training</span></h2>` : ''}
   <section class="group pad stack mt12 week-card" aria-label="This week">
     <div class="spread"><div class="tb-title"><div class="ex-name">${a.gym} of ${target} gym days</div><div class="small muted">This week, Monday to Sunday</div></div>${streak ? html`<span class="tag good">${plural(streak, 'week')} in a row</span>` : ''}</div>
     <div class="segs" role="img" aria-label="${a.gym} of ${target} gym days done this week">${Array.from({ length: target }, (_, i) => html`<i class="${i < a.gym ? 'on' : ''}"></i>`)}</div>
@@ -6524,7 +6891,7 @@ function progOverview() {
   </div>` : html`<div class="group empty">Your sets for each muscle show here once you log a workout.</div>`}
   ${calendarCard(t)}
   ${jointCard(t)}
-  ${LOOKS.progressCard()}
+  ${first ? '' : [LOOKS.progressCard(), FOOD.progressCard()]}
   </div>`;
 }
 function jointCard(t) {
@@ -6610,6 +6977,7 @@ function viewYou() {
   return html`<main data-key="you">
   ${topbar('You', '')}
   ${banners()}
+  ${hasTab('progress') ? '' : html`<div class="group mt12"><button type="button" class="row" data-act="goProgress">${icon('progress')}<span class="grow"><span class="title">Your progress</span><span class="meta">Routine, food, gym days and strength</span></span>${icon('right')}</button></div>`}
   <h2 class="sec-h"><span>Training</span></h2>
   <div class="group">
     ${trainingRows()}
@@ -6675,7 +7043,7 @@ function sheetView() {
     pair: [sh.id, pairSheet],
     swap: ['Someone else’s file', swapSheet, swapFoot],
   };
-  const d = defs[sh.kind] || LOOKS.sheets(sh)[sh.kind];
+  const d = defs[sh.kind] || LOOKS.sheets(sh)[sh.kind] || FOOD.sheets(sh)[sh.kind];
   if (!d) return '';
   return html`<div class="scrim" data-act="scrim" data-key="sheet-${sh.kind}"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
     <div class="sheet-head"><div class="tb-title"><h3 id="sheet-title">${d[0]}</h3>${sh.sub ? html`<p class="small muted">${sh.sub}</p>` : ''}</div><button type="button" class="icon-btn" data-act="closeSheet" aria-label="Close">${icon('close')}</button></div>
@@ -6867,7 +7235,7 @@ function editWorkoutOn(date, fn) { mutateDay(date, (d) => { if (d.workout) fn(d.
 const editWorkout = (fn) => editWorkoutOn(U.date, fn);
 const cleanNum = (v) => String(v == null ? '' : v).trim().replace(',', '.').replace(/[^\d.]/g, '').slice(0, 7);
 function setTab(k) {
-  if (!TAB_KEYS.includes(k)) return;
+  if (!isTab(k)) return;
   U.tab = k;
   U.confirm = null;
   try { history.replaceState(null, '', '#' + k); } catch (e) { /* sandboxed frame */ }
@@ -6994,7 +7362,11 @@ async function loadData(data, sure) {
   const looks = data && data.looks && data.looks.v ? data.looks : null;
   const theirs = ap || (data && data.plan);
   if (!sure && theirs && inUse() && ownerOf(theirs) !== ownerOf(S.plan)) { U.swap = data; openSheet({ kind: 'swap', own: ownerOf(theirs), backup: !ap, looks: !!looks }); return; }
-  if (ap) { savePlan(ap); const more = looks && await saveLooks(looks); toast(more ? 'Training plan and looks loaded' : 'Training plan loaded'); return; }
+  if (ap) {
+    savePlan(ap); const more = looks && await saveLooks(looks);
+    if (ap.tabs) { U.tab = ""; setTab(tabNow()); } // a plan with its own tabs opens on its first one
+    toast(more ? 'Your plan is loaded' : 'Training plan loaded'); return;
+  }
   if (looks && !data.days) { toast(await saveLooks(looks) ? 'Looks plan loaded' : 'You already have a looks plan here'); return; }
   if (!data || typeof data !== 'object' || (data.app !== 'kasrat' && data.app !== 'rotli-reps' && !data.days)) { toast("That file isn't a Kasrat backup", 'bad'); return; }
   const r = mergeImport(data);
@@ -7022,7 +7394,7 @@ function startOwn(date, names, title) {
     d.workout = Object.assign(newWorkout(date, null), { title, planned: false, deload: dl ? dl.kind || 'deload' : '', exercises: lifts, cardio });
   });
   U.date = date; U.trainView = 'today';
-  if (U.tab !== 'train') setTab('train');
+  if (tabNow() !== 'train') setTab('train');
 }
 function openDemo(el) {
   const id = el.dataset.id;
@@ -7056,19 +7428,20 @@ const ACT = {
     render();
   },
   dateToday: () => { U.date = today(); resetTrainUi(); render(); },
+  goProgress: () => setTab('progress'),
   goTrain: (el) => { U.date = el.dataset.date || today(); U.trainView = 'today'; resetTrainUi(); setTab('train'); },
   startSession: (el) => {
     const date = el.dataset.date || U.date;
     const pd = suggestedDay(date);
     mutateDay(date, (d) => { if (!d.workout) d.workout = newWorkout(date, pd); });
     U.date = date; U.trainView = 'today'; resetTrainUi();
-    if (U.tab !== 'train') setTab('train');
+    if (tabNow() !== 'train') setTab('train');
   },
   startFree: (el) => {
     const date = el.dataset.date || U.date;
     mutateDay(date, (d) => { if (!d.workout) d.workout = newWorkout(date, null); });
     U.date = date; U.trainView = 'today'; U.exQ = '';
-    if (U.tab !== 'train') setTab('train');
+    if (tabNow() !== 'train') setTab('train');
     openSheet({ kind: 'exPick', mode: 'add' });
   },
   openWalk: (el) => openSheet({ kind: 'walk', date: el.dataset.date || U.date, min: el.dataset.min || '' }),
@@ -7117,7 +7490,7 @@ const ACT = {
     });
     U.sheet = null; U.date = date; U.trainView = 'today';
     saveUi();
-    if (U.tab !== 'train') setTab('train');
+    if (tabNow() !== 'train') setTab('train');
     toast(`${c.name} added to ${dayLabel(date)}`);
   },
   openBuild: (el) => { U.build = { areas: [], names: [] }; openSheet({ kind: 'build', date: el.dataset.date || (U.sheet && U.sheet.date) || U.date }); },
@@ -7134,7 +7507,7 @@ const ACT = {
       if (had) { d.workout.cardio = d.workout.cardio.concat(had.cardio || []); d.workout.notes = had.notes || ''; }
     });
     U.sheet = null; U.date = date; U.trainView = 'today'; resetTrainUi();
-    if (U.tab !== 'train') setTab('train'); else render();
+    if (tabNow() !== 'train') setTab('train'); else render();
   },
   buildArea: (el) => { const b = buildState(); const v = el.dataset.v; b.areas = b.areas.includes(v) ? b.areas.filter((x) => x !== v) : b.areas.concat([v]); render(); },
   buildToggle: (el) => { const b = buildState(); const n = el.dataset.name; b.names = b.names.includes(n) ? b.names.filter((x) => x !== n) : b.names.concat([n]); render(); },
@@ -7320,7 +7693,7 @@ const ACT = {
     U.date = el.dataset.date || today();
     U.trainView = 'today'; resetTrainUi();
     saveUi();
-    if (U.tab !== 'train') setTab('train'); else { render(); window.scrollTo(0, 0); }
+    if (tabNow() !== 'train') setTab('train'); else { render(); window.scrollTo(0, 0); }
   },
   planPhase: (el) => { U.planPhase = +el.dataset.i; render(); },
   exportCsv: () => download(`kasrat-sets-${today()}.csv`, buildCsv(), 'text/csv'),
@@ -7333,7 +7706,7 @@ const ACT = {
   table: (el) => { const id = el.dataset.id; U.tables = Object.assign({}, U.tables, { [id]: !U.tables[id] }); render(); },
   toastUndo: () => { const t = U.toast; if (t && t.undo) { U.toast = null; t.undo(); toast('Undone'); } },
 };
-Object.assign(ACT, LOOKS.act);
+Object.assign(ACT, LOOKS.act, FOOD.act);
 const CHG = {
   woNotes: (el) => editWorkout((w) => { w.notes = String(el.value).slice(0, 1000); }),
   setField: (el) => {
@@ -7353,7 +7726,7 @@ const INP = {
   exQ: (el) => { U.exQ = el.value; render(); },
   movesQ: (el) => { U.movesQ = el.value; render(); },
 };
-Object.assign(CHG, LOOKS.chg);
+Object.assign(CHG, LOOKS.chg, FOOD.chg);
 Object.assign(INP, LOOKS.inp);
 const SUB = {
   saveNote: (form) => {
@@ -7483,7 +7856,7 @@ let wakeBusy = false;
 async function syncWakeLock() {
   if (wakeBusy || !('wakeLock' in navigator)) return;
   const w = curWorkout();
-  const want = U.tab === 'train' && U.trainView === 'today' && !!w && !w.finished && document.visibilityState === 'visible';
+  const want = tabNow() === 'train' && U.trainView === 'today' && !!w && !w.finished && document.visibilityState === 'visible';
   if (want === !!wakeLock) return;
   wakeBusy = true;
   try {
@@ -7545,7 +7918,7 @@ const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-m
 function onHash() {
   const h = String(location.hash || '').replace(/^#/, '');
   if (h === 'moves') { U.tab = 'train'; U.trainView = 'moves'; render(); return; }
-  if (TAB_KEYS.includes(h) && h !== U.tab) { U.tab = h; render(); }
+  if (isTab(h) && h !== U.tab) { U.tab = h; render(); }
 }
 function measure() {
   const el = document.getElementById('app');
