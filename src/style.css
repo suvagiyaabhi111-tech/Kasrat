@@ -327,7 +327,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 }
 .session > .meta { font-size: 14px; color: var(--on-hero-2); }
 /* The muscles today works, in haldi on the indigo. */
-.session .focus { font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--hero-focus); margin-block: -4px -4px; position: relative; z-index: 1; }
+.session .focus { font-size: 14px; font-weight: 500; color: var(--hero-focus); margin-block: -4px -4px; position: relative; z-index: 1; }
 .session > .meta .ok-line { color: var(--hero-cta); }
 .session > .row-flex .tag.warn { background: rgba(244, 190, 69, 0.2); color: var(--hero-focus); }
 .session .actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -631,6 +631,53 @@ button.cal-d { cursor: pointer; }
 .cal-key .dot ~ .dot { margin-left: 12px; }
 .dot.gym { background: var(--accent); }
 .dot.cardio { border: 2px solid var(--haldi); }
+/* ---------- a joint to look after, and a training partner ---------- */
+/* On the indigo card: one question, three answers, one line that says what the answer changes. */
+.jc { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; }
+.jc-q { font-size: 15px; font-weight: 500; }
+.jc-a { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.jc-more { border: 0; background: none; padding: 8px 4px; margin: -8px 0; font: inherit; font-weight: 500; color: var(--accent); white-space: nowrap; }
+.session .jc { padding: 12px; border-radius: 14px; background: var(--hero-ghost); }
+.session .jc-a { color: var(--on-hero-2); }
+.session .jc-more { color: var(--hero-focus); }
+.session .jc .seg { background: rgba(13, 15, 28, 0.28); }
+.session .jc .seg button { color: var(--on-hero); }
+.session .jc .seg button[aria-pressed="true"] { background: #FFFFFF; color: #161A30; }
+.note-line.jl { width: 100%; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.note-line.jl span { flex: 1; min-width: 0; }
+.note-line.jl b { color: var(--ink); }
+.note-line.jl.sore { background: var(--warn-wash); } .note-line.jl.sore > svg:first-child { color: var(--warn); }
+.note-line.jl.bad { background: var(--bad-wash); } .note-line.jl.bad > svg:first-child { color: var(--bad); }
+/* one dot a day: filled is fine, half is sore, a ring with a bar is not good */
+.jd { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 8px 4px; justify-items: center; }
+.jd i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--axis); }
+.jd i.ok { background: var(--good); border-color: var(--good); }
+.jd i.sore { border-color: var(--haldi); background: linear-gradient(90deg, var(--haldi) 50%, transparent 50%); }
+.jd i.bad { border-color: var(--bad); background: linear-gradient(var(--bad), var(--bad)) 50% 50% / 100% 3px no-repeat; }
+.dolist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.4; }
+.dolist li { display: flex; gap: 12px; }
+.dolist svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; stroke-width: 2; color: var(--ink-3); }
+.dolist.good svg { color: var(--good); } .dolist.bad svg { color: var(--bad); }
+/* who does what next to you */
+.mate-l { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink-3); }
+.mate-l.same { color: var(--accent); }
+.mate-l svg { width: 16px; height: 16px; flex-shrink: 0; }
+.row .meta.held, .ex-aside .meta { font-size: 13px; color: var(--warn); }
+.ex-aside { display: flex; flex-direction: column; gap: 4px; }
+.mate-h { display: flex; justify-content: space-between; padding: 12px 12px 4px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.mate { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px; border: 0; border-top: 1px solid var(--line); background: none; text-align: center; }
+.mate-h + .mate { border-top: 0; }
+.mate.same { background: var(--accent-wash); }
+.mate.same .thumb { background: var(--surface); }
+.mate:active { background: var(--surface-2); }
+.mate b { font-weight: 500; }
+.mate-m { display: flex; flex-direction: column; font-size: 14px; line-height: 1.3; }
+.mate-m span { font-size: 13px; color: var(--accent); }
+.mate-m.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mate-m.two b:first-child { text-align: left; } .mate-m.two b:last-child { text-align: right; font-weight: 400; color: var(--ink-2); }
+.session .more { margin-left: -4px; }
+.thumb.out { background: var(--bad-wash); color: var(--bad); }
+
 /* ---------- looks: clothes, skin care, hair and posture ----------
    Pictures carry this tab. The outfits stand on dyed grounds with the same bandhani dots as the session card. */
 :root { --g-haldi: #F3C95F; --g-cotton: #E6DBC6; --g-sky: #C9DCE6; --g-rose: #EFC9BC; --g-ink: #161A30; --mark: #FFC21A; --tile: #EDE6D8; }
@@ -639,6 +686,7 @@ button.cal-d { cursor: pointer; }
 .lead { font-size: 17px; font-weight: 600; line-height: 1.3; }
 main[data-key="looks"] .topbar { margin-inline: -16px; padding-inline: 16px; }
 main[data-key="looks"] .seg button { padding-inline: 4px; }
+:is(main[data-key="looks"], .jc) .seg { grid-auto-columns: minmax(max-content, 1fr); }
 .art { display: block; }
 .art svg { display: block; width: 100%; height: 100%; }
 img.gone, .nopic { visibility: hidden; }
@@ -663,10 +711,14 @@ img.gone, .nopic { visibility: hidden; }
 .build-pics { display: grid; grid-template-columns: 1.18fr 1fr; background: var(--g-cotton); }
 .build-w { position: relative; overflow: hidden; background: var(--g-haldi); }
 .build-w .art { position: absolute; inset: 0; }
-.try { position: relative; aspect-ratio: 800 / 916; isolation: isolate; overflow: hidden; }
-.try::before { content: ""; position: absolute; inset: 40% 0 0; background: var(--c); transition: background-color 0.28s var(--ease); }
+.try { position: relative; aspect-ratio: var(--ar, 0.873); isolation: isolate; overflow: hidden; container-type: size; }
+/* the photo and its colours keep the photo's own shape, and cover the frame from the bottom up */
+.try-in { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; width: max(100cqw, 100cqh * var(--par)); aspect-ratio: var(--par); }
+.try.crop .try-in { left: var(--x); top: var(--y); bottom: auto; transform: none; width: var(--w); height: var(--h); aspect-ratio: auto; }
+.try-in::before { content: ""; position: absolute; inset: 40% 0 0; background: var(--c); transition: background-color 0.28s var(--ease); }
 .try img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .try .folds { mix-blend-mode: multiply; opacity: var(--f); }
+.tint { position: absolute; background: var(--t) var(--m) 0 0 / 100% 100%; background-blend-mode: multiply; -webkit-mask: var(--m) 0 0 / 100% 100%; mask: var(--m) 0 0 / 100% 100%; transition: background-color 0.28s var(--ease); }
 .rules { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .rules li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
 .rules li > span > b { display: block; font-weight: 500; }
@@ -681,7 +733,7 @@ b.n, .ph-n { display: inline-flex; align-items: center; justify-content: center;
 .sw[aria-pressed="true"] i { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.4), 0 0 0 3px var(--surface), 0 0 0 6px var(--accent); }
 .try-top { position: sticky; top: 0; z-index: 3; margin: 0 -16px; padding: 0 16px 8px; background: var(--bg); }
 .try-top .try { border-radius: 20px; aspect-ratio: auto; height: min(48vh, 410px); }
-.try-top .try img { object-fit: cover; object-position: 50% 100%; }
+.try-top .try.crop { height: auto; aspect-ratio: var(--ar); }
 .try-say { padding-inline: 4px; min-height: 64px; }
 input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); flex-shrink: 0; }
 /* picture tiles */
@@ -696,12 +748,22 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .tile-t span { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
 .tile-p.trio { padding: 12px 4px 0; align-items: stretch; }
 .trio .art { flex: 1; min-width: 0; margin-inline: -4px; }
+.tile.wide { grid-column: 1 / -1; }
+.tile-p.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--surface); }
+.tile.wide .tile-p.pair { height: 156px; }
+.pair > span { position: relative; min-width: 0; height: 100%; overflow: hidden; background: var(--g-cotton); }
+.pair > span.ok { background: var(--g-haldi); }
+.pair .art { height: 100%; }
+.pair b { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px; border-radius: 8px; background: #FFFFFF; color: var(--g-ink); font-size: 13px; font-weight: 500; line-height: 20px; }
+.pair b svg { width: 14px; height: 14px; stroke-width: 2.500; color: #B3261E; } .pair .ok b svg { color: #1A7348; }
+.pair.hi b { bottom: auto; top: 8px; }
 .tile-p.shelf { gap: 4px; padding: 12px 8px; }
+.tile.wide .shelf { height: 104px; }
 .shelf img { flex: 1; min-width: 0; height: 72px; object-fit: contain; }
 .tape { width: 132px; }
 /* one outfit, big */
 .fit-stage { height: 46vh; min-height: 320px; max-height: 480px; padding: 16px 0 8px; display: flex; justify-content: center; flex-shrink: 0; }
-.fit-stage .art { height: 100%; aspect-ratio: 200 / 520; }
+.fit-stage .art { height: 100%; aspect-ratio: 200 / 520; } .fit-stage .art.w { aspect-ratio: 168 / 384; }
 .fit-tag { position: absolute; left: 16px; top: 16px; background: var(--g-ink); color: #FFFFFF; }
 .fit-alts { margin-block: -4px; }
 .duo { display: inline-flex; margin-right: 8px; vertical-align: -3px; }
@@ -710,11 +772,19 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .cdot { width: 28px; height: 28px; flex-shrink: 0; }
 /* how each piece fits */
 .cuts { display: grid; gap: 8px; }
-.cuts.n1 { grid-template-columns: minmax(0, 220px); justify-content: center; } .cuts.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cuts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cuts.n1 { grid-template-columns: minmax(0, 220px); justify-content: center; } .cuts.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cuts.n3, .cuts.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cut { margin: 0; background: var(--g-cotton); color: var(--g-ink); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; }
 .cut.ok { background: var(--g-haldi); }
 .cut .art { padding: 8px 4px 0; flex: 1; }
 .cuts.n1 .art { height: 250px; }
+.cut.neck .art { padding: 0; aspect-ratio: 120 / 92; flex: none; }
+.cut-ph { width: 100%; aspect-ratio: 1; object-fit: cover; }
+/* hairstyles, two in a row, each with its reason */
+.styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.styles .art { height: 168px; padding: 12px 0 0; flex: none; }
+.styles .cut figcaption { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; justify-content: start; gap: 6px; padding: 10px 10px 14px; background: var(--surface); color: var(--ink); flex: 1; font-weight: 400; line-height: 1.35; }
+.styles .cut figcaption svg { margin-top: 2px; color: var(--bad); } .styles .cut.ok figcaption svg { color: var(--good); }
+.styles figcaption b { display: block; font-size: 15px; font-weight: 500; } .styles figcaption span span { color: var(--ink-2); }
 .cut figcaption { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px 10px; font-size: 13px; font-weight: 500; }
 .cut figcaption svg { width: 16px; height: 16px; stroke-width: 2.500; color: #B3261E; }
 .cut.ok figcaption svg { color: #1A7348; }
@@ -755,13 +825,15 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .care-row.on .care-main b { color: var(--ink-2); }
 .care-wait { padding: 12px 0; border-top: 1px solid var(--line); }
 .care-tip { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.care-gate { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.care-gate .btn { flex-shrink: 0; }
 .care-week .wday { cursor: default; }
 .ring { position: relative; background: conic-gradient(var(--accent) calc(var(--f) * 360deg), var(--surface-2) 0) !important; }
 .ring::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--surface); }
 .ring.full::before { display: none; }
 .ring.full { color: var(--accent-ink) !important; }
 /* the same routine on Today: only what is due now, as pictures you tap */
-.care-dots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px 8px 14px; border-top: 0; }
+.care-dots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 4px; padding: 4px 8px 14px; border-top: 0; } .care-dots.by3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .care-dot { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; line-height: 1.25; text-align: center; color: var(--ink-2); }
 .care-dot img, .care-dot .nopic { width: 60px; height: 60px; border-radius: 50%; background: var(--tile); object-fit: contain; padding: 11px; transition: transform 0.12s var(--ease); }
 .care-dot img[src^="/_blob/"], .care-dot img[src^="blob:"] { padding: 0; object-fit: cover; }
@@ -774,6 +846,7 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .where-p { object-fit: contain; padding: 28px; }
 .where-p[src^="/_blob/"], .where-p[src^="blob:"] { padding: 0; object-fit: cover; }
 .where-z { overflow: hidden; }
+.where.one { display: block; }
 .where-a { color: var(--ink-3); } .where-a svg { width: 24px; height: 24px; display: block; }
 /* your face, up close */
 .face { margin-inline: auto; flex-shrink: 0; }
@@ -807,6 +880,12 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .strip b { font-weight: 500; }
 .legend .sq { width: 14px; height: 14px; border-radius: 4px; }
 .find .ph { border-radius: 0; }
+.duo-ph { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
+.duo-ph img { width: 100%; height: 132px; object-fit: cover; }
+/* make-up: no colour is a ring with a line through it, and each step shows where it goes */
+.sw i.none { background: linear-gradient(to top left, transparent calc(50% - 1px), var(--ink-3) 0 calc(50% + 1px), transparent 0); }
+.face-pic { width: 56px; height: 56px; flex-shrink: 0; border-radius: 12px; overflow: hidden; background: var(--tile); }
+.look-now { margin-top: 12px; } .look-now .ph { border-radius: 0; }
 .move-pic { width: 84px; height: 64px; border-radius: 12px; background: var(--tile); object-fit: contain; padding: 4px; flex-shrink: 0; }
 .sub-h.post-h { margin: 0; padding: 14px 16px 6px; border-top: 1px solid var(--line); }
 .plan-day .sub-h.post-h { padding-inline: 0; }
@@ -840,7 +919,7 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
   @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes row-in { from { background-color: var(--good-wash); } to { background-color: transparent; } }
   @keyframes rest-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  @keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
   @keyframes slide { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 }

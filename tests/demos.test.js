@@ -13,6 +13,9 @@ const cases = {
   'Goblet squat to a box': 'goblet-box', 'Hack squat or front squat': 'hack', 'Lat pulldown': 'pulldown',
   'Seated cable row': 'cablerow', 'Assisted pull-up machine': 'assisted', 'Strict pull-ups': 'pullup',
   'Incline push-up, hands on a bench': 'inclinepush', 'Pec deck': 'pecdeck', 'Dumbbell Romanian deadlift': 'rdl', 'Plank, 45 s': 'plank',
+  'Sit to stand from a high box': 'sitstand', 'Goblet sit to stand, high box': 'gobletsit', 'Straight-leg raise': 'slr', 'Side-lying leg raise': 'sideleg',
+  'Clamshell with band': 'clamshell', 'Hip abduction machine': 'abduction', 'Leg press, partial range': 'legpress-part', 'Single-leg balance, holding a rail': 'balance',
+  'Wall push-up': 'wallpush', 'Low step-up': 'lowstep', 'Soft knees': 'softknees', 'Leg press': 'legpress', 'Step-up': 'stepup',
 };
 for (const [name, id] of Object.entries(cases)) assert.strictEqual((DEMO.find(name) || {}).id, id, name);
 assert.strictEqual(DEMO.forCardio('swim'), null);
@@ -44,4 +47,17 @@ for (const p of WEAR.parts.concat(['no-such-garment'])) for (const view of ['ful
   const svg = WEAR.draw({}, [{ p, c: '#22335A' }], { view });
   assert(svg.startsWith('<svg') && !/NaN|undefined|null/.test(svg), `garment ${p} in ${view}`);
 }
+// The drawn woman: every garment, hairstyle, neckline and marked zone, and an unknown one falls back or is left out.
+eval(fs.readFileSync(__dirname + '/../src/wearw.js', 'utf8') + ';global.WEARW = WEARW;');
+const clean = (svg, what) => assert(svg.startsWith('<svg') && !/NaN|undefined|null/.test(svg), what);
+for (const p of WEARW.parts.concat(['no-such-garment'])) for (const kind of ['', 'wide', 'heels', 'bun', 'nonsense']) clean(WEARW.draw({}, [{ p, kind, c: '#22335A' }], {}), `garment ${p} ${kind}`);
+for (const style of WEARW.styles.concat(['nonsense'])) clean(WEARW.head({}, { style }), 'hair ' + style);
+for (const z of ['face', 'neck', 'treat', 'trim', 'cheeks', 'brows', 'eyes', 'under', 'lips', 'scalp', 'ends']) clean(WEARW.head({}, { mark: [z], slice: true }), 'zone ' + z);
+for (const z of ['body', 'back', 'arms', 'elbows', 'knees', 'hands', 'legs', 'chest']) clean(WEARW.body({}, { mark: [z] }), 'zone ' + z);
+for (const k of ['v', 'wrap', 'collar', 'high', 'frill', 'boxy', 'nonsense']) clean(WEARW.neck({}, k, '#22335A'), 'neckline ' + k);
+assert(!/onload|script/.test(WEARW.draw({ skin: '"><script>', hair: 'red' }, [{ p: 'tee', c: '#22335A' }], {})), 'a colour that is not a colour never reaches the drawing');
+// The other figure in the demos also solves to real numbers.
+DEMO.figure('woman');
+for (const m of DEMO._all()) for (let t = 0; t < 6; t += 0.5) assert(!/NaN|undefined/.test(DEMO._scene(m, DEMO._stateAt(m, t).f, {})), `${m.id} at ${t}s, second figure`);
+DEMO.figure('');
 console.log('ok:', DEMO._all().length, 'demos,', Object.keys(YT).length, 'with a video');

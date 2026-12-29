@@ -1,6 +1,6 @@
 'use strict';
 /* ================= reference data ================= */
-const TIMED = /plank|hold|carry|stretch|hang\b/i;
+const TIMED = /plank|hold|carry|stretch|hang\b|wall sit|balance|soft knees/i;
 const CARDIO_KINDS = [['walk', 'Outdoor walk'], ['incline', 'Incline treadmill walk'], ['run', 'Run / walk-jog'], ['bike', 'Bike'], ['elliptical', 'Cross trainer'], ['row', 'Rowing machine'], ['stairs', 'Stair climber'], ['swim', 'Swim'], ['studio', 'Studio class']];
 const CARDIO_NAME = Object.fromEntries(CARDIO_KINDS);
 CARDIO_NAME.cardio = 'Cardio';
@@ -47,6 +47,8 @@ const ICON = {
   phone: I('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
   doc: I('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/>'),
   out: I('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  pair: I('<circle cx="8.500" cy="8" r="3"/><path d="M2.800 19c.6-3.400 2.800-5.200 5.700-5.200s5.100 1.800 5.700 5.200"/><circle cx="16.500" cy="9" r="2.500"/><path d="M16.500 14.200c2.500 0 4.200 1.500 4.800 4.300"/>'),
+  joint: I('<path d="M4.500 4.500l7 5.200M12.600 13.700l-1.800 6h4.700"/><circle cx="14" cy="11" r="2.700"/>'),
   more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>',
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
 };
@@ -348,7 +350,8 @@ function startLocal() {
   const d = LS.get(KEY_LOCAL, null);
   if (d) applyAll(d);
   // The phone build ships with the current plan: it fills an empty app and replaces an older plan. Logged sessions stay.
-  if (typeof DEFAULT_PLAN !== 'undefined' && (!S.plan || String(S.plan.generated || '') < DEFAULT_PLAN.generated)) { S.plan = clone(DEFAULT_PLAN); saveLocalSoon(); }
+  // A plan written for one person (`own`) stays until a file replaces it.
+  if (typeof DEFAULT_PLAN !== 'undefined' && (!S.plan || (!S.plan.own && String(S.plan.generated || '') < DEFAULT_PLAN.generated))) { S.plan = clone(DEFAULT_PLAN); saveLocalSoon(); }
   S.ready = true;
   render();
   if (window.indexedDB) idb('readonly', (st) => st.get('looks')).then((l) => { if (l && l.v) { S.looks = l; render(); } }, () => { /* no looks plan on this phone */ });
@@ -501,22 +504,47 @@ function abSwap(ph, date, key) {
 }
 // The plan has no fixed weekdays: its gym days are a cycle (Upper A, Lower A, Upper B, Lower B) that you do whenever you go.
 const CYCLE_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-function gymCycle(ph) {
+// `check` is how the joint you look after feels that day (see below); without it you get the plan as it stands.
+function gymCycle(ph, check) {
   if (!ph) return [];
-  return CYCLE_KEYS.map((k) => ph.week[k]).filter((d) => d && d.kind === 'gym' && (d.exercises || []).length).map((d) => fitDay(Object.assign({}, d, { phase: ph })));
+  return CYCLE_KEYS.map((k) => ph.week[k]).filter((d) => d && d.kind === 'gym' && (d.exercises || []).length).map((d) => fitDay(Object.assign({}, d, { phase: ph }), check));
+}
+/* ---------- a joint to look after, and a training partner ----------
+   Both come from the plan file, and an app without them looks as it always did.
+   joint: one question a day, what your physio has cleared, and the rules. An exercise marked `joint` loads it. Its `gentle`
+   version takes its place on a sore day, or until the physio has cleared what it `needs`; on a bad day it is left out.
+   partner: who trains next to you. `with` on an exercise is 'same' for a machine you share, or what they do meanwhile. */
+const planOf = (k) => (S.plan && S.plan[k]) || null;
+const jointOf = () => planOf('joint');
+const partnerOf = () => planOf('partner');
+const checkOf = (date) => (jointOf() && S.days[date] && S.days[date].check) || '';
+const cleared = (id) => !!(S.profile && S.profile.cleared && S.profile.cleared[id]);
+const avoidIds = () => new Set((planOf('avoid') || {}).ids || []);
+const hasStudio = () => !(S.plan && S.plan.studio === false);
+const lowFirst = (t) => String(t || '').charAt(0).toLowerCase() + String(t || '').slice(1);
+function jointFit(e, check) {
+  let out = Object.assign({}, e);
+  if (!e.joint || !jointOf()) return out;
+  if (check === 'bad') return null;
+  const ease = (why) => { out = Object.assign({}, out, { notes: '', alt: '', needs: '', gentle: null }, out.gentle, { from: e.name, why }); };
+  while (out.needs && !cleared(out.needs) && out.gentle) ease('wait');
+  if (check === 'sore' && out.gentle) ease('sore');
+  return out;
 }
 /* ---------- make it yours: the plan, fitted to the person ----------
    The choices live in the profile (on this device, and in the synced log), never in the plan file itself. */
 const PREF_DEFAULT = { minutes: 60, focus: ['Chest', 'Arms'], easy: [], cardio: 'jog' };
-const prefs = () => Object.assign({}, PREF_DEFAULT, S.profile && S.profile.prefs);
+const prefs = () => Object.assign({}, PREF_DEFAULT, planOf('prefs'), S.profile && S.profile.prefs);
 // Suggested start for a new lifter who wants to lose fat and build muscle: joint-friendly cardio, nothing skipped, chest, arms and back first.
 const SUGGESTED = { minutes: 60, focus: ['Chest', 'Arms', 'Back'], easy: [], cardio: 'low' };
-const isSuggested = () => { const pf = prefs(); return pf.minutes === SUGGESTED.minutes && pf.cardio === SUGGESTED.cardio && pf.easy.length === 0 && pf.focus.slice().sort().join() === SUGGESTED.focus.slice().sort().join(); };
+const suggested = () => Object.assign({}, SUGGESTED, planOf('prefs'));
+const isSuggested = () => { const pf = prefs(); const sg = suggested(); const same = (k) => pf[k].slice().sort().join() === sg[k].slice().sort().join(); return pf.minutes === sg.minutes && pf.cardio === sg.cardio && same('easy') && same('focus'); };
 const isFitted = () => { const pf = prefs(); return pf.minutes !== 60 || pf.easy.length > 0 || pf.cardio !== 'jog' || pf.focus.slice().sort().join() !== 'Arms,Chest'; };
-function fitCardio(c) {
+function fitCardio(c, check) {
   if (!c) return c;
+  if (check === 'bad') return null;
   const pf = prefs();
-  const o = Object.assign({}, c);
+  const o = Object.assign({}, c, check === 'sore' ? c.gentle : null);
   if ((pf.cardio !== 'jog' || pf.easy.includes('knee')) && o.kind === 'run') Object.assign(o, { kind: 'elliptical', notes: 'Cross trainer or bike at a steady pace you can talk at' });
   if (pf.cardio === 'more' && num(o.minutes)) o.minutes = num(o.minutes) + 10;
   return o;
@@ -526,22 +554,25 @@ function fitOther(d) {
   const c = fitCardio(d.cardio);
   return Object.assign({}, d, { cardio: c, title: c.kind !== d.cardio.kind ? 'Cross trainer or bike' : d.title, durationMin: num(c.minutes) || d.durationMin });
 }
-function fitDay(d) {
+function fitDay(d, check) {
   const pf = prefs();
+  const skip = avoidIds();
   const idOf = (e) => { const m = moveOf(e.name); return m ? m.id : ''; };
   const areaOf = (e) => { const m = moveOf(e.name); return m ? GUIDE.area(m) : ''; };
-  const given = (d.exercises || []).map((e) => Object.assign({}, e));
+  const have0 = new Set();
+  const given = (d.exercises || []).map((e) => jointFit(e, check)).filter((e) => { if (!e || have0.has(normName(e.name))) return false; have0.add(normName(e.name)); return true; });
   // posture work sits outside the session length: it is short, and it is never the part that gets cut
   let exs = given.filter((e) => !e.posture);
   const post = given.filter((e) => e.posture);
-  const planned = exs.length;
+  const lifts = (d.exercises || []).filter((e) => !e.posture);
+  const planned = lifts.length;
   // gentler swaps for the sore spots you chose
   for (const kind of pf.easy) for (const part of [exs, post]) {
     for (let i = 0; i < part.length; i++) {
       const opts = GUIDE.easy(kind, idOf(part[i]));
       if (!opts) continue;
       const have = new Set(exs.concat(post).map(idOf));
-      const pick = opts.find((id) => !have.has(id));
+      const pick = opts.find((id) => !have.has(id) && !skip.has(id));
       if (!pick) { part.splice(i--, 1); continue; }
       const m = DEMO.byId(pick);
       const timed = TIMED.test(m.name);
@@ -560,16 +591,16 @@ function fitDay(d) {
     const avoid = GUIDE.avoid(pf.easy);
     for (const a of pf.focus.filter((x) => fits.includes(x)).concat(fits)) {
       if (exs.length >= cap) break;
-      const id = GUIDE.bonus(a).find((x) => !avoid.has(x) && !exs.concat(post).some((e) => idOf(e) === x));
+      const id = GUIDE.bonus(a).find((x) => !avoid.has(x) && !skip.has(x) && !exs.concat(post).some((e) => idOf(e) === x));
       if (!id) continue;
       const m = DEMO.byId(id);
       const timed = TIMED.test(m.name);
       exs.push({ name: m.name, sets, reps: timed ? '20-40' : '12-15', restSec: 60, unit: timed ? 'sec' : 'reps' });
     }
   }
-  const cardio = fitCardio(d.cardio);
-  const out = Object.assign({}, d, { exercises: exs.concat(post), cardio });
-  if (exs.length !== planned || (cardio && d.cardio && cardio.minutes !== d.cardio.minutes)) out.durationMin = Math.round((8 + exs.length * 7 + post.length * 3 + (num(cardio && cardio.minutes) || 0)) / 5) * 5;
+  const cardio = fitCardio(d.cardio, check);
+  const out = Object.assign({}, d, { exercises: exs.concat(post), cardio, heavy: lifts.filter((e) => e.joint).length * 2 > lifts.length });
+  if (exs.length !== planned || !cardio !== !d.cardio || (cardio && d.cardio && cardio.minutes !== d.cardio.minutes)) out.durationMin = Math.round((8 + exs.length * 7 + post.length * 3 + (num(cardio && cardio.minutes) || 0)) / 5) * 5;
   return out;
 }
 function prefSummary() {
@@ -587,12 +618,17 @@ function lastGym(date, titles) {
 }
 // The next session is the one after the last plan session you did, whatever day it is today.
 function suggestedDay(date) {
-  const cyc = gymCycle(activePhase(date));
+  const check = checkOf(date);
+  const cyc = gymCycle(activePhase(date), check);
   if (!cyc.length) return planDay(date);
   const last = lastGym(date, cyc.map((d) => d.title));
   const i = last ? cyc.findIndex((d) => d.title === last.title) : -1;
-  return cyc[(i + 1) % cyc.length];
+  const from = cyc.map((_, k) => cyc[(i + 1 + k) % cyc.length]);
+  // On a bad day for the joint, the next session that is mostly about something else comes first.
+  return (check === 'bad' && from.find((d) => !d.heavy)) || from[0];
 }
+// How many gym days to aim for: what the phase asks for, else one for each session in the cycle.
+const weekGoal = (date) => { const ph = activePhase(date); return (ph && num(ph.gymDays)) || gymCycle(ph).length; };
 const agoText = (d, t) => { const n = daysBetween(d, t); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 function weekGymDays(t) {
   const mon = mondayOf(t);
@@ -688,7 +724,7 @@ function workoutBests(date, w) {
   }
   return out;
 }
-const BODYWEIGHT_IDS = new Set(['pushup', 'inclinepush', 'pullup', 'bridge', 'sideplank', 'plank', 'deadbug', 'birddog', 'kneeraise', 'abwheel', 'chintuck', 'doorstretch', 'backext']);
+const BODYWEIGHT_IDS = new Set(['pushup', 'inclinepush', 'pullup', 'bridge', 'sideplank', 'plank', 'deadbug', 'birddog', 'kneeraise', 'abwheel', 'chintuck', 'doorstretch', 'backext', 'wallpush', 'sitstand', 'wallsit', 'slr', 'quadset', 'sideleg', 'clamshell', 'lowstep', 'balance', 'squeeze', 'softknees']);
 // Does this lift take a weight? Bodyweight moves hide the weight stepper unless you add one.
 function usesWeight(ex, last) {
   if (ex.weighted || (ex.sets || []).some((s) => num(s.kg) > 0) || (last && last.sets.some((s) => num(s.kg) > 0))) return true;
@@ -754,6 +790,17 @@ function deloadKg(kg, deload) {
   if (v == null || !deload || deload.kind === 'taper') return kg;
   return String(Math.round(v * 0.9 * 2) / 2);
 }
+// One planned exercise, ready to log: the plan's numbers, and the weights from last time.
+function planEx(ex, date, deload) {
+  const o = {
+    key: uid('x'), name: String(ex.name),
+    target: { sets: ex.sets, reps: ex.reps, restSec: ex.restSec, unit: ex.unit || (TIMED.test(ex.name) ? 'sec' : 'reps') },
+    notes: ex.notes || '', alt: ex.alt || '',
+    sets: Array.from({ length: setCount(ex.sets, deload) }, (_, j) => ({ kg: deloadKg(prefillKg(ex.name, j, date), deload), reps: '', done: false })),
+  };
+  for (const k of ['posture', 'with', 'joint', 'gentle', 'from', 'why']) if (ex[k]) o[k] = ex[k];
+  return o;
+}
 function newWorkout(date, pd) {
   const kind = (pd && pd.kind) || 'gym';
   const deload = pd && kind === 'gym' ? deloadFor(date) : null;
@@ -762,19 +809,29 @@ function newWorkout(date, pd) {
     phase: pd && pd.phase ? pd.phase.name || '' : '',
     started: new Date().toISOString(), finished: null, notes: '', rpe: null, feel: '',
     warmup: (pd && pd.warmup) || '',
-    exercises: ((pd && pd.exercises) || []).filter((ex) => ex && ex.name).map((ex) => ({
-      key: uid('x'), name: String(ex.name),
-      target: { sets: ex.sets, reps: ex.reps, restSec: ex.restSec, unit: ex.unit || (TIMED.test(ex.name) ? 'sec' : 'reps') },
-      notes: ex.notes || '', alt: ex.alt || '', ...(ex.posture ? { posture: true } : {}),
-      sets: Array.from({ length: setCount(ex.sets, deload) }, (_, j) => ({ kg: deloadKg(prefillKg(ex.name, j, date), deload), reps: '', done: false })),
-    })),
+    exercises: ((pd && pd.exercises) || []).filter((ex) => ex && ex.name).map((ex) => planEx(ex, date, deload)),
     cardio: [],
     deload: deload ? deload.kind || 'deload' : '',
   };
   const c = pd && pd.cardio;
-  if (c && (c.minutes || c.kind)) w.cardio.push({ kind: c.kind || 'walk', minutes: c.minutes || '', km: '', done: false, notes: c.notes || '' });
+  if (c && (c.minutes || c.kind)) w.cardio.push({ kind: c.kind || 'walk', minutes: c.minutes || '', km: '', done: false, notes: c.notes || '', ...(jointOf() ? { plan: true } : {}) });
   else if (kind === 'walk' || kind === 'cardio') w.cardio.push({ kind: kind === 'walk' ? 'walk' : 'incline', minutes: (pd && pd.durationMin) || 40, km: '', done: false, notes: '' });
   return w;
+}
+// The answer about the joint changed while a session is going: the moves that load it and have no set logged change with it.
+function refit(w, date, check) {
+  const day = w && w.planned && !w.finished && gymCycle(activePhase(date), check).find((d) => d.title === w.title);
+  if (!day) return;
+  const id = (e) => normName(e.from || e.name);
+  const keep = w.exercises.filter((e) => !e.joint || e.sets.some((s) => s.done));
+  const out = [];
+  for (const e of day.exercises) {
+    const i = keep.findIndex((k) => id(k) === id(e));
+    if (i >= 0) out.push(keep.splice(i, 1)[0]);
+    else if (e.joint) out.push(planEx(e, date, deloadFor(date)));
+  }
+  w.exercises = out.concat(keep);
+  if (!w.cardio.some((c) => c.plan && c.done)) w.cardio = newWorkout(date, { kind: 'gym', cardio: day.cardio }).cardio.concat(w.cardio.filter((c) => !c.plan));
 }
 function deloadFor(date) {
   const d = S.plan && Array.isArray(S.plan.deloads) ? S.plan.deloads : [];
@@ -837,6 +894,8 @@ function suggestion(ex, last) {
   }
   return null;
 }
+// What a plan for one person can add: whose plan it is, the figure in the demos, a partner, a joint to look after, moves to leave out.
+const PLAN_EXTRAS = ['own', 'figure', 'studio', 'prefs', 'fitNote', 'partner', 'joint', 'avoid'];
 // The plan thread's app-plan.json (training and meals in one file): only the training half is used here.
 function planFromAppPlan(j) {
   if (!j || !j.training || !Array.isArray(j.training.phases)) return null;
@@ -844,6 +903,7 @@ function planFromAppPlan(j) {
   return {
     title: t.title || 'Training plan', notes: t.notes || '', source: j.source || '', generated: j.generated || '',
     phases: t.phases, deloads: Array.isArray(t.deloads) ? t.deloads : [], goal: j.goal || null,
+    ...Object.fromEntries(PLAN_EXTRAS.filter((k) => t[k] != null).map((k) => [k, t[k]])),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -893,7 +953,7 @@ function buildCsv() {
   return [head.join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\n');
 }
 function mergeImport(data) {
-  let days = 0;
+  let days = 0; const fresh = !inUse();
   const inDays = Array.isArray(data.days) ? data.days : Object.values(data.days || {});
   for (const d of inDays) {
     if (!d || !isYmd(d.date)) continue;
@@ -906,7 +966,7 @@ function mergeImport(data) {
   }
   if (!S.profile && data.profile && typeof data.profile === 'object') saveProfile(data.profile);
   let plan = false;
-  if (!S.plan && data.plan && Array.isArray(data.plan.phases)) { savePlan(data.plan); plan = true; }
+  if ((!S.plan || (fresh && ownerOf(data.plan))) && data.plan && Array.isArray(data.plan.phases)) { savePlan(data.plan); plan = true; }
   render();
   return { days, plan };
 }
@@ -935,11 +995,11 @@ function fmtSet(s, unit) {
   if (unit === 'sec') return `${r ?? '?'} s${kg ? ` @ ${kg} kg` : ''}`;
   return kg ? `${kg}×${r ?? '?'}` : `${r ?? '?'} reps`;
 }
-const fmtTarget = (ex) => (ex && ex.reps ? `${ex.sets || 3} × ${ex.reps}${ex.unit === 'sec' ? ' s' : ''}${ex.restSec ? ` · rest ${ex.restSec} s` : ''}` : '');
+const fmtTarget = (ex) => (ex && ex.reps ? `${ex.sets || 3} × ${ex.reps}${ex.unit === 'sec' ? ' s' : ''}${ex.restSec ? ` · rest ${ex.restSec} s` : ''}` : '');
 const moveOf = (name) => DEMO.find(name);
 function thumbOf(move, size) {
   // The drawing is filled in after the render pass (fillThumbs), so a re-render never parses or compares it again.
-  return move ? html`<span class="thumb${size === 'sm' ? ' sm' : ''}" data-thumb="${move.id}"></span>` : html`<span class="thumb none${size === 'sm' ? ' sm' : ''}">${icon('dumbbell')}</span>`;
+  return move ? html`<span class="thumb${size === 'sm' ? ' sm' : ''}" data-thumb="${move.id}|${planOf('figure') || ''}"></span>` : html`<span class="thumb none${size === 'sm' ? ' sm' : ''}">${icon('dumbbell')}</span>`;
 }
 const cardioMove = (c) => DEMO.forCardio(c && c.kind, c && c.notes);
 
@@ -1009,7 +1069,7 @@ function viewToday() {
   </main>`;
 }
 // What a new lifter does first, in one card: fit the plan to you, then the phase's short checklist.
-const needsFit = () => phases().length > 0 && !(S.profile && S.profile.prefs && S.profile.prefs.seen);
+const needsFit = () => phases().length > 0 && !planOf('own') && !(S.profile && S.profile.prefs && S.profile.prefs.seen);
 const startOpen = () => (U.startOpen == null ? needsFit() : U.startOpen);
 function gettingStarted() {
   const ph = activePhase(today());
@@ -1030,11 +1090,21 @@ function gettingStarted() {
 // The planned exercises as rows with their demo thumbnail; tapping one opens the demo.
 // The posture exercises come last in a session, under their own small heading.
 const postureHead = (exs, i) => (exs[i].posture && !(i && exs[i - 1].posture) ? html`<h4 class="sub-h post-h">For your posture</h4>` : '');
+// Under an exercise: what a gentle version stands in for, and what your partner does when it is not the same move.
+// Inside an open exercise (`full`) it also says how to share one that is the same.
+const onMachine = (name) => { const m = moveOf(name); return !!m && /machine|cable|station|pec deck/i.test(m.kit || ''); };
+function asideOf(ex, full) {
+  const p = partnerOf();
+  const same = ex.with === 'same';
+  const duo = p && ex.with && (!same || full) ? html`<span class="mate-l${same ? ' same' : ''}">${same ? html`${icon('pair')}${onMachine(ex.name) ? 'Take turns with' : 'Together with'} ${p.name}` : `${p.name}: ${lowFirst(ex.with)}`}</span>` : '';
+  return html`${ex.from ? html`<span class="meta held">Instead of ${lowFirst(ex.from)}${ex.why === 'wait' ? ', until your physio says yes' : ', for today'}</span>` : ''}${duo}`;
+}
 function planRows(pd, date) {
   const exs = (pd && pd.exercises) || [];
+  const lighter = pd && pd.kind === 'gym' ? deloadFor(date) : null;
   const rows = exs.map((ex, i) => {
     const m = moveOf(ex.name);
-    return html`${postureHead(exs, i)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pr-${date}-${i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}</span></span>${icon('right')}</button>`;
+    return html`${postureHead(exs, i)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pr-${date}-${i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(lighter ? Object.assign({}, ex, { sets: setCount(ex.sets, lighter) }) : ex)}</span>${asideOf(ex)}</span>${icon('right')}</button>`;
   });
   const c = pd && pd.cardio;
   if (c && (c.minutes || c.kind)) {
@@ -1046,7 +1116,8 @@ function planRows(pd, date) {
 // "Chest · Back · Arms": the muscle areas a list of exercises works, in the order they first appear.
 function focusOf(exs) {
   const seen = [];
-  for (const ex of exs || []) {
+  const main = (exs || []).filter((ex) => !ex.joint);
+  for (const ex of main.length * 2 > (exs || []).length ? main : exs || []) {
     const m = ex.posture ? null : moveOf(ex.name);
     const a = m && GUIDE.area(m);
     if (GUIDE.muscles.includes(a) && !seen.includes(a)) seen.push(a);
@@ -1094,20 +1165,76 @@ function sessionCard(date, pd, w, compact) {
     }
   }
   const focus = kind === 'rest' ? '' : focusOf(w ? w.exercises : pd && pd.exercises);
+  const mate = kind === 'gym' && !finished ? partnerOf() : null;
+  const shared = mate ? ((w || pd).exercises || []).filter((e) => e.with === 'same').length : 0;
   const list = !w && pd && kind !== 'rest' ? planRows(pd, date) : '';
   return html`<div class="session">
     <h2>${title}</h2>
     ${focus ? html`<p class="focus">${focus}</p>` : ''}
     ${finished || status ? html`<p class="meta">${finished ? html`<span class="ok-line">${icon('check')}Done</span>${status ? ' · ' : ''}` : ''}${status}</p>` : ''}
-    ${deload || test ? html`<div class="row-flex">${deload ? html`<span class="tag warn">${deload.kind === 'taper' ? 'Taper week' : 'Deload week'}</span>` : ''}${test ? html`<span class="tag warn">Test week</span>` : ''}</div>` : ''}
+    ${deload || test ? html`<div class="row-flex">${deload ? html`<span class="tag warn">${deload.name || (deload.kind === 'taper' ? 'Taper week' : 'Lighter week')}</span>` : ''}${test ? html`<span class="tag warn">Test week</span>` : ''}</div>` : ''}
     ${nextTime ? html`<p class="meta">${nextTime}</p>` : ''}
     ${!compact && test && typeof test === 'string' && test !== 'Test week' ? html`<p class="meta">Tests this week: ${test}</p>` : ''}
-    ${!compact && deload && !w ? html`<p class="meta">${deload.kind === 'taper' ? 'Half the sets at your usual weights. The app halves the sets for you.' : 'Half the sets, about 10% lighter. The app sets this up for you.'}</p>` : ''}
+    ${!compact && deload && !w ? html`<p class="meta">${deload.say || (deload.kind === 'taper' ? 'Half the sets at your usual weights. The app halves the sets for you.' : 'Half the sets, about 10% lighter. The app sets this up for you.')}</p>` : ''}
     ${!compact && block ? html`<p class="meta">This block: ${block}</p>` : ''}
+    ${mate && shared ? html`<button type="button" class="btn-link more" data-act="openPair" data-id="${title}" data-date="${date}">${icon('pair')}With ${mate.name}, ${shared} moves the same${icon('right')}</button>` : ''}
+    ${!w && kind === 'gym' && date === today() ? jointAsk(date) : ''}
     <div class="actions">${actions}</div>
     ${list && compact ? html`<button type="button" class="btn-link more" data-act="toggleList" aria-expanded="${U.todayList ? 'true' : 'false'}">${U.todayList ? 'Hide the exercises' : 'See the exercises'}${icon(U.todayList ? 'up' : 'down')}</button>` : ''}
     ${list && (!compact || U.todayList) ? list : ''}
   </div>`;
+}
+/* ---------- the joint you look after: one question a day, and a page with the rules ---------- */
+function jointAsk(date, bare) {
+  const j = jointOf();
+  if (!j) return '';
+  const v = checkOf(date);
+  const o = j.options.find((x) => x.k === v);
+  return html`<div class="jc" data-key="jc"><div class="jc-q" id="jc-q">${j.ask}</div>
+    <div class="seg" role="group" aria-labelledby="jc-q">${j.options.map((x) => html`<button type="button" data-act="setCheck" data-v="${x.k}" data-date="${date}" aria-pressed="${v === x.k ? 'true' : 'false'}">${x.label}</button>`)}</div>
+    <p class="jc-a">${o ? o.line : j.hint}${bare ? '' : html` <button type="button" class="jc-more" data-act="openJoint">${j.more}</button>`}</p></div>`;
+}
+const jointDays = (t, n) => Array.from({ length: n }, (_, i) => addDays(t, i - n + 1));
+// One dot a day, oldest first. The word under the row says the same thing, so nothing hangs on the colour.
+function jointDots(t, n) {
+  const j = jointOf();
+  const days = jointDays(t, n);
+  const count = (k) => days.filter((d) => checkOf(d) === k).length;
+  const say = j.options.filter((x) => count(x.k)).map((x) => `${x.label} ${plural(count(x.k), 'day')}`).join(' · ');
+  return html`<div class="jd" role="img" aria-label="Last ${n} days. ${say || 'No answers yet'}">${days.map((d) => html`<i class="${checkOf(d)}"></i>`)}</div>
+    <div class="spread tiny faint"><span>${fmtShort(days[0])}</span><span>${say || 'No answers yet'}</span><span>Today</span></div>`;
+}
+function jointSheet() {
+  const j = jointOf();
+  if (!j) return '';
+  const list = (r) => html`<h4 class="sub-h">${r.h}</h4><div class="group pad"><ul class="dolist ${r.tone || ''}">${r.items.map((x) => html`<li>${icon(r.tone === 'good' ? 'check' : r.tone === 'bad' ? 'close' : 'right')}<span>${x}</span></li>`)}</ul></div>`;
+  return html`<div class="group pad stack">${jointAsk(today(), true)}${jointDots(today(), 14)}</div>
+  <h4 class="sub-h">${j.clearTitle}</h4>
+  <div class="group">${j.clear.map((c) => { const on = cleared(c.id); return html`<button type="button" class="row" data-act="toggleClear" data-id="${c.id}" aria-pressed="${on ? 'true' : 'false'}" data-key="cl-${c.id}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span><span class="grow"><span class="title">${c.title}</span><span class="meta">${c.text}</span></span></button>`; })}</div>
+  ${j.lists.map(list)}
+  <div class="note bad">${icon('alert')}<div class="grow"><b>${j.stop.h}</b> ${j.stop.t}</div></div>`;
+}
+/* ---------- side by side: your session next to your partner's ---------- */
+function swapSheet(sh) {
+  const mine = ownerOf(S.plan); const who = sh.own ? `for ${sh.own}` : mine ? `for someone other than ${mine}` : 'for someone else';
+  return html`<div class="note warn">${icon('info')}<div class="grow">${sh.backup ? `This backup was made ${who}. Adding it here would mix two people’s sessions, so nothing was loaded.` : `This file was made ${who}. Loading it would replace your training plan${sh.looks && S.mode === 'local' ? ' and your looks plan' : ''} here. Your logged sessions would stay.`}</div></div>`;
+}
+const swapFoot = (sh) => (sh.backup ? html`<button type="button" class="btn primary block" data-act="closeSheet">OK</button>` : html`<div class="actions two"><button type="button" class="btn" data-act="swapYes">Replace mine</button><button type="button" class="btn primary" data-act="closeSheet">Keep my plan</button></div>`);
+function pairSheet(sh) {
+  const p = partnerOf();
+  const w = (S.days[sh.date] || {}).workout;
+  const day = w && !w.finished && w.title === sh.id ? w : gymCycle(activePhase(sh.date), checkOf(sh.date)).find((d) => d.title === sh.id);
+  if (!p || !day) return '';
+  const pic = (name, who) => { const m = moveOf(name); return m ? html`<span class="thumb" data-thumb="${m.id}|${who}"></span>` : html`<span class="thumb none">${icon('dumbbell')}</span>`; };
+  const me = planOf('figure') || '';
+  const row = (ex, i) => (ex.with === 'same'
+    ? html`<button type="button" class="mate same" data-act="openDemo" data-name="${ex.name}" data-key="du-${i}">${pic(ex.name, me)}<span class="mate-m"><b>${ex.name}</b><span>${onMachine(ex.name) ? 'Take turns' : 'Together'}</span></span>${pic(ex.name, p.figure || '')}</button>`
+    : html`<button type="button" class="mate" data-act="openDemo" data-name="${ex.name}" data-key="du-${i}">${pic(ex.name, me)}<span class="mate-m two"><b>${ex.name}</b><b>${ex.with}</b></span>${pic(ex.with, p.figure || '')}</button>`);
+  const c = Array.isArray(day.cardio) ? day.cardio.find((x) => x.plan) : day.cardio;
+  return html`<p class="small muted">${p.how}</p>
+  <div class="group"><div class="mate-h"><span>You</span><span>${p.name}</span></div>${(day.exercises || []).filter((ex) => ex.with).map(row)}</div>
+  ${c && p.cardio ? html`<p class="small muted px4">${p.cardio}</p>` : ''}
+  <div class="group"><button type="button" class="row" data-act="openPick" data-date="${sh.date}">${icon('swap')}<span class="grow"><span class="title">${p.other}</span><span class="meta">Choose the same one</span></span>${icon('right')}</button></div>`;
 }
 // Which days you trained this week; you choose the days, so nothing here is planned in advance.
 function weekStrip(t) {
@@ -1149,15 +1276,23 @@ function trainSession() {
     <div class="spread"><div class="tb-title"><div class="ex-name">${w.title || 'Workout'}</div><div class="small muted">${sessionLine(w, cs)}</div></div>
     <button type="button" class="btn sm primary" data-act="finishSession">Finish</button></div>
     ${cs.all ? html`<div class="meter" aria-hidden="true"><span style="transform:scaleX(${(cs.done / cs.all).toFixed(3)})"></span></div>` : ''}
-    ${w.deload ? html`<div class="note warn">${icon('info')}<div class="grow">${w.deload === 'taper' ? 'Taper week: half the sets at your usual weights.' : 'Deload week: sets halved and weights about 10% lighter.'}</div></div>` : ''}
+    ${w.deload ? html`<div class="note warn">${icon('info')}<div class="grow">${(deloadFor(d) || {}).say || (w.deload === 'taper' ? 'Taper week: half the sets at your usual weights.' : 'Lighter week: half the sets, about 10% less weight.')}</div></div>` : ''}
     ${w.warmup && !cs.done ? html`<p class="small muted">Warm-up: ${w.warmup}</p>` : ''}
+    ${jointLine(d, w)}
   </div>`}
   ${[false, true].map((post) => { const part = exs.map((ex, i) => [ex, i]).filter(([ex]) => !!ex.posture === post); return part.length ? html`${post ? html`<h2 class="sec-h"><span>Posture</span></h2>` : ''}<div class="stack${post ? '' : ' mt12'}">${part.map(([ex, i]) => exCard(ex, i, d, open))}</div>` : ''; })}
   ${[['Cardio', false], ['The Studio', true]].map(([h, st]) => ((w.cardio || []).some((c) => isStudio(c) === st) ? html`<h2 class="sec-h"><span>${h}</span></h2><div class="stack">${w.cardio.map((c, k) => (isStudio(c) === st ? cardioCard(c, k, d, open) : ''))}</div>` : ''))}
-  <div class="row-flex mt12">${exs.length ? '' : html`<button type="button" class="btn soft" data-act="openPick" data-date="${d}">${icon('plus')}Gym session</button>`}<button type="button" class="btn soft" data-act="openExPick" data-mode="add">${icon('plus')}Exercise</button><button type="button" class="btn soft" data-act="addCardio">${icon('plus')}Cardio</button><button type="button" class="btn soft" data-act="openStudio" data-date="${d}">${icon('plus')}Studio</button></div>
+  <div class="row-flex mt12">${exs.length ? '' : html`<button type="button" class="btn soft" data-act="openPick" data-date="${d}">${icon('plus')}Gym session</button>`}<button type="button" class="btn soft" data-act="openExPick" data-mode="add">${icon('plus')}Exercise</button><button type="button" class="btn soft" data-act="addCardio">${icon('plus')}Cardio</button>${hasStudio() ? html`<button type="button" class="btn soft" data-act="openStudio" data-date="${d}">${icon('plus')}Studio</button>` : ''}</div>
   <div class="mt16">${U.confirm === 'delSession'
     ? html`<div class="note bad">${icon('alert')}<div class="grow stack"><span>Delete this session and all its sets?</span><div class="row-flex"><button type="button" class="btn danger sm" data-act="deleteSession">Delete</button><button type="button" class="btn sm" data-act="cancelConfirm">Keep it</button></div></div></div>`
     : html`<button type="button" class="btn-link danger-link" data-act="askConfirm" data-what="delSession">Delete session</button>`}</div>`;
+}
+// While a session is going, the answer about the joint stays in view; tapping it opens the page where you can change it.
+function jointLine(date, w) {
+  const j = jointOf();
+  if (!j || w.kind !== 'gym' || date !== today()) return '';
+  const o = j.options.find((x) => x.k === checkOf(date));
+  return html`<button type="button" class="note-line jl ${o ? o.k : ''}" data-act="openJoint">${icon('joint')}<span>${o ? html`<b>${j.name}: ${lowFirst(o.label)}.</b> ${o.line}` : j.ask}</span>${icon('right')}</button>`;
 }
 function sessionLine(w, cs) {
   const [cardio, studio] = splitCardio(w);
@@ -1203,7 +1338,8 @@ function exCard(ex, i, date, open) {
   const sets = ex.sets || [];
   const done = sets.filter((s) => s.done).length;
   const complete = sets.length > 0 && done === sets.length;
-  const targetTxt = tg.reps ? `${tg.sets || sets.length} × ${tg.reps}${unit === 'sec' ? ' s' : ''}${tg.restSec ? ` · rest ${tg.restSec} s` : ''}` : '';
+  const light = ((S.days[date] || {}).workout || {}).deload;
+  const targetTxt = tg.reps ? `${tg.sets ? setCount(tg.sets, light) : sets.length} × ${tg.reps}${unit === 'sec' ? ' s' : ''}${tg.restSec ? ` · rest ${tg.restSec} s` : ''}` : '';
   const m = moveOf(ex.name);
   return html`<article class="ex${isOpen ? ' is-open' : ''}${complete ? ' is-done' : ''}" data-key="${key}">
     <div class="ex-head">
@@ -1237,8 +1373,9 @@ function exBody(ex, i, date, key) {
   const pbJ = pb ? pb.top.j : -1;
   return html`<div class="ex-body">
     ${m && !sets.some((s) => s.done) ? html`<div class="ex-tip">Form: ${m.cues[0]}</div>` : ''}
-    ${last ? html`<div class="ex-last"><span>Last time (${fmtShort(last.date)}): ${last.sets.map((s) => fmtSet(s, unit)).join(', ')}</span>${sg ? suggTag(sg, i) : ''}</div>` : html`<div class="ex-last">First time: pick a weight that leaves 2 reps in the tank.</div>`}
+    ${last ? html`<div class="ex-last"><span>Last time (${fmtShort(last.date)}): ${last.sets.map((s) => fmtSet(s, unit)).join(', ')}</span>${sg ? suggTag(sg, i) : ''}</div>` : html`<div class="ex-last">First time: ${withKg ? 'pick a weight that leaves 2 reps in the tank.' : unit === 'sec' ? 'stop while your form is still good.' : 'stop while you could still do 2 more.'}</div>`}
     ${ex.notes ? html`<div class="ex-notes">${ex.notes}</div>` : ''}
+    ${ex.from || ex.with ? html`<div class="ex-aside">${asideOf(ex, true)}</div>` : ''}
     ${U.editNote === key
     ? html`<form class="note-form" data-submit="saveNote" data-name="${ex.name}"><label class="field"><span>Your settings for ${ex.name}</span><input id="mn-input" name="note" type="text" maxlength="80" autocomplete="off" value="${note}" placeholder="Seat 4, back pad 3"></label><div class="row-flex"><button type="submit" class="btn sm primary">Save</button><button type="button" class="btn sm" data-act="cancelNote">Cancel</button></div></form>`
     : note ? html`<button type="button" class="note-line" data-act="editNote" data-key="${key}" aria-label="Your settings: ${note}. Tap to change">${icon('sliders')}<span>${note}</span></button>` : ''}
@@ -1282,6 +1419,11 @@ function setPanel(ex, i, j, last, withKg, hold) {
     : html`<button type="button" class="btn primary block log" data-act="toggleSet" data-i="${i}" data-j="${j}">Log set</button>`}`}
   </div>`;
 }
+// The kinds of cardio on offer: without the ones the plan leaves out, unless this block already is one.
+function cardioKinds(cur) {
+  const out = (planOf('avoid') || {}).cardio || [];
+  return CARDIO_KINDS.filter(([v]) => v === cur || (!out.includes(v) && (v !== 'studio' || hasStudio())));
+}
 function cardioCard(c, k, date, open) {
   const key = 'c' + k;
   const isOpen = open === key;
@@ -1296,13 +1438,19 @@ function cardioCard(c, k, date, open) {
       <button type="button" class="check" data-act="toggleCardio" data-k="${k}" aria-pressed="${c.done ? 'true' : 'false'}" aria-label="${cardioName(c)} done">${icon('check')}</button></div>
     ${isOpen ? html`<div class="ex-body">
       ${c.notes ? html`<div class="ex-notes">${c.notes}</div>` : ''}${block ? html`<div class="ex-notes">This block: ${block}</div>` : ''}
-      <label class="field"><span>Type</span><select id="ck-${k}" data-change="cardioField" data-k="${k}" data-f="kind">${Object.entries(CARDIO_NAME).map(([v, l]) => html`<option value="${v}"${attr(v === c.kind, 'selected')}>${l}</option>`)}</select></label>
+      <label class="field"><span>Type</span><select id="ck-${k}" data-change="cardioField" data-k="${k}" data-f="kind">${cardioKinds(c.kind).concat([['cardio', 'Cardio']]).map(([v, l]) => html`<option value="${v}"${attr(v === c.kind, 'selected')}>${l}</option>`)}</select></label>
       <div class="grid2">
         <label class="field"><span>Minutes</span><input id="cm-${k}" type="text" inputmode="numeric" value="${c.minutes ?? ''}" data-change="cardioField" data-k="${k}" data-f="minutes"></label>
         ${isStudio(c) ? '' : html`<label class="field"><span>Distance, km</span><input id="cd-${k}" type="text" inputmode="decimal" value="${c.km ?? ''}" data-change="cardioField" data-k="${k}" data-f="km"></label>`}
       </div>
       <div class="ex-foot"><span></span><button type="button" class="btn-link" data-act="removeCardio" data-k="${k}">Remove</button></div></div>` : ''}
   </div>`;
+}
+function jointRow() {
+  const j = jointOf();
+  if (!j) return '';
+  const n = j.clear.filter((c) => cleared(c.id)).length;
+  return html`<button type="button" class="row" data-act="openJoint">${icon('joint')}<span class="grow"><span class="title">${j.title}</span><span class="meta">${n ? `${n} of ${j.clear.length} cleared by your physio` : j.waiting}</span></span>${icon('right')}</button>`;
 }
 function trainPlan() {
   const ph = phases();
@@ -1315,7 +1463,7 @@ function trainPlan() {
   const others = CYCLE_KEYS.map((k) => sel.week[k]).filter((d) => d && d.kind !== 'gym' && d.kind !== 'rest' && d.cardio).map(fitOther);
   const rests = CYCLE_KEYS.filter((k) => sel.week[k] && sel.week[k].kind === 'rest').length;
   return html`
-  <div class="group mt12"><button type="button" class="row" data-act="openSetup">${icon('you')}<span class="grow"><span class="title">Make it yours</span><span class="meta">${prefSummary()}</span></span>${icon('right')}</button></div>
+  <div class="group mt12"><button type="button" class="row" data-act="openSetup">${icon('you')}<span class="grow"><span class="title">Make it yours</span><span class="meta">${prefSummary()}</span></span>${icon('right')}</button>${jointRow()}</div>
   <div class="chips mt8">${ph.map((p, i) => html`<button type="button" class="chip" data-act="planPhase" data-i="${i}" aria-pressed="${p === sel ? 'true' : 'false'}">${p.name}${p === cur ? ' · now' : ''}</button>`)}</div>
   <div class="group pad stack mt8">
     <div><div class="ex-name">${sel.name}</div><div class="small muted">${isYmd(sel.start) ? fmtShort(sel.start) : ''}${isYmd(sel.end) ? ' to ' + fmtDate(sel.end, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</div></div>
@@ -1328,11 +1476,11 @@ function trainPlan() {
     ${others.map((d, i) => { const c = d.cardio; const cm = cardioMove(c); return html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}" data-key="oth-${sel.name}-${i}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${d.title}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${c.notes || ''}</span></span>${cm ? icon('right') : ''}</button>`; })}
     ${rests ? html`<div class="row">${icon('moon')}<span class="grow"><span class="title">${plural(rests, 'rest day')}</span><span class="meta">Muscles grow while you rest</span></span></div>` : ''}
   </div>` : ''}
-  <h2 class="sec-h"><span>The Studio</span><span class="meta-r">Optional, 1 or 2 a week</span></h2>
-  ${studioList(t)}
+  ${hasStudio() ? html`<h2 class="sec-h"><span>The Studio</span><span class="meta-r">Optional, 1 or 2 a week</span></h2>
+  ${studioList(t)}` : ''}
   ${(S.plan && S.plan.notes) || dl.length ? html`<details class="plan-day mt12" data-key="plan-more"><summary><span class="grow"><b>How to progress</b>${dl.length ? html`<span class="small muted"> · and lighter weeks</span>` : ''}</span>${icon('down')}</summary>
   <div class="body">${S.plan && S.plan.notes ? html`<div>${S.plan.notes}</div>` : ''}
-  ${dl.length ? html`<div><b>Lighter weeks</b></div>${dl.map((x, i) => html`<div class="spread" data-key="dl-${i}"><span>${x.kind === 'taper' ? 'Taper' : 'Deload'}${x.week ? ` · week ${x.week}` : ''}</span><span class="small muted num">${isYmd(x.start) ? fmtShort(x.start) : ''} to ${isYmd(x.end) ? fmtShort(x.end) : ''}</span></div>`)}` : ''}</div></details>` : ''}`;
+  ${dl.length ? html`<div><b>Lighter weeks</b></div>${dl.map((x, i) => html`<div class="spread" data-key="dl-${i}"><span>${x.name || (x.kind === 'taper' ? 'Taper' : 'Lighter week')}${x.week ? ` · week ${x.week}` : ''}</span><span class="small muted num">${isYmd(x.start) ? fmtShort(x.start) : ''} to ${isYmd(x.end) ? fmtShort(x.end) : ''}</span></div>`)}` : ''}</div></details>` : ''}`;
 }
 /* ---------- the Studio: a list of its own, apart from the gym sessions ---------- */
 const studioThumb = () => html`<span class="thumb sm none">${icon('stretch')}</span>`;
@@ -1346,7 +1494,7 @@ function planSessionDetails(d, ph, i) {
   const cm = c ? cardioMove(c) : null;
   return html`<details class="plan-day" data-kind="gym" data-key="pd-${ph.name}-${i}"><summary><span class="day-tag n">${i + 1}</span><span class="grow"><b>${d.title || 'Session'}</b><span class="small muted"> · ${plural(exs.length, 'exercise')}${d.durationMin ? ` · ${d.durationMin} min` : ''}</span></span>${icon('down')}</summary>
   <div class="body">${d.warmup ? html`<div>Warm-up: ${d.warmup}</div>` : ''}
-    ${exs.map((ex, k) => { const m = moveOf(ex.name); return html`${postureHead(exs, k)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pdx-${i}-${k}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}${ex.alt ? ` · swap: ${ex.alt}` : ''}</span></span></button>`; })}
+    ${exs.map((ex, k) => { const m = moveOf(ex.name); return html`${postureHead(exs, k)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pdx-${i}-${k}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}${ex.alt ? ` · swap: ${ex.alt}` : ''}</span>${asideOf(ex)}</span></button>`; })}
     ${c ? html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${CARDIO_NAME[c.kind] || 'Cardio'}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${c.notes || ''}</span></span></button>` : ''}
     ${d.notes ? html`<div>${d.notes}</div>` : ''}</div></details>`;
 }
@@ -1361,7 +1509,10 @@ function viewMoves() {
   const q = U.movesQ.trim().toLowerCase();
   const ph = activePhase(today());
   const mine = ph ? phaseExercises(ph).map((ex) => [ex, moveOf(ex.name)]).filter(([, m]) => m) : [];
-  const secs = movesByArea().map(([a, l]) => [a, q ? l.filter((m) => (m.name + ' ' + m.kit + ' ' + a).toLowerCase().includes(q)) : l]).filter(([, l]) => l.length);
+  const skip = avoidIds();
+  const av = planOf('avoid');
+  const out = skip.size ? DEMO.list().filter((m) => skip.has(m.id) && (!q || m.name.toLowerCase().includes(q))).sort((x, y) => x.name.localeCompare(y.name)) : [];
+  const secs = movesByArea().map(([a, l]) => [a, skip.size ? l.filter((m) => !skip.has(m.id)) : l]).map(([a, l]) => [a, q ? l.filter((m) => (m.name + ' ' + m.kit + ' ' + a).toLowerCase().includes(q)) : l]).filter(([, l]) => l.length);
   const row = (m) => html`<button type="button" class="row" data-act="openDemo" data-id="${m.id}" data-key="mv-${m.id}">${thumbOf(m)}<span class="grow"><span class="title">${m.name}</span><span class="meta">${m.kit}</span></span>${icon('right')}</button>`;
   // One list is open at a time; the rest stay closed, so the screen starts short and only draws what you open.
   const card = (k, label, n, meta, rows, face) => {
@@ -1371,10 +1522,11 @@ function viewMoves() {
   return html`<div class="pv mt12" data-key="pv-moves">
   <input type="search" id="moves-q" data-input="movesQ" placeholder="Search" value="${U.movesQ}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search exercises">
   ${q
-    ? (secs.length ? secs.map(([name, list]) => html`<h2 class="sec-h"><span>${name}</span><span class="meta-r">${list.length}</span></h2><div class="group">${list.map(row)}</div>`) : html`<div class="group empty mt12">No exercise matches “${U.movesQ.trim()}”.</div>`)
+    ? (secs.length || out.length ? secs.concat(out.length ? [[av.title, out]] : []).map(([name, list]) => html`<h2 class="sec-h"><span>${name}</span><span class="meta-r">${list.length}</span></h2><div class="group">${list.map(row)}</div>`) : html`<div class="group empty mt12">No exercise matches “${U.movesQ.trim()}”.</div>`)
     : html`<div class="stack mt12">
       ${mine.length ? card('mine', 'In your plan now', mine.length, ph.name, mine.map(([ex, m], i) => html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="mm-${i}">${thumbOf(m)}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${ex.day} · ${fmtTarget(ex)}</span></span>${icon('right')}</button>`), html`<span class="thumb plan">${icon('doc')}</span>`) : ''}
-      ${secs.map(([name, list]) => card(name, name, list.length, '', list.map(row), thumbOf(AREA_FACE[name] ? DEMO.byId(AREA_FACE[name]) : list[0])))}
+      ${secs.map(([name, list]) => { const f = DEMO.byId(AREA_FACE[name]); return card(name, name, list.length, '', list.map(row), thumbOf(f && !skip.has(f.id) ? f : list[0])); })}
+      ${out.length ? card('out', av.title, out.length, av.meta, out.map(row), html`<span class="thumb none out">${icon('close')}</span>`) : ''}
     </div>`}
   <p class="foot-note">The demos show the movement, not your exact machine. Ask the gym staff to check your setup the first time you use one.</p>
   <button type="button" class="btn-link" data-act="openBasics">New to the gym? Read the basics</button>
@@ -1500,7 +1652,7 @@ function exerciseNames() {
 }
 function weekStats(mon) {
   const days = DOW_ORDER.map((_, i) => addDays(mon, i));
-  let gym = 0; let sets = 0; let vol = 0; let cmin = 0; let smin = 0; const planned = gymCycle(activePhase(mon)).length;
+  let gym = 0; let sets = 0; let vol = 0; let cmin = 0; let smin = 0; const planned = weekGoal(mon);
   for (const d of days) {
     const w = S.days[d] && S.days[d].workout;
     if (!w) continue;
@@ -1519,6 +1671,10 @@ const GOAL_TESTS = [
   ['pushUps', 'Push-ups in a row', /^push-?ups?( in a row)?$/i, 'reps'],
   ['strictPullUps', 'Strict pull-ups', /strict pull|^pull-?ups?$/i, 'reps'],
   ['run5kNonStop', '5 km run without stopping', null, 'run'],
+  ['walk5kUnderMin', '5 km walk', null, 'walk5'],
+  ['plankSec', 'Plank', /^(?!.*side).*plank/i, 'sec'],
+  ['inclinePushUps', 'Incline push-ups in a row', /incline push/i, 'reps'],
+  ['painFreeStepUps', 'Low step-ups without pain', /step-?up/i, 'calm'],
 ];
 function goalBest(re, mode) {
   let best = null;
@@ -1526,12 +1682,14 @@ function goalBest(re, mode) {
     const w = S.days[d] && S.days[d].workout;
     if (!w) continue;
     if (mode === 'run') { for (const c of w.cardio || []) if (c.done && c.kind === 'run' && num(c.km) >= 5) best = Math.max(best || 0, num(c.km)); continue; }
+    if (mode === 'walk5') { for (const c of w.cardio || []) if (c.done && ['walk', 'incline'].includes(c.kind) && num(c.km) >= 5 && num(c.minutes)) best = Math.min(best || 999, Math.round((num(c.minutes) / num(c.km)) * 5)); continue; }
     for (const ex of w.exercises || []) {
       if (!re.test(ex.name) || /romanian/i.test(ex.name)) continue;
       for (const s of ex.sets || []) {
         if (!s.done) continue;
         if (mode === 'kg5' && num(s.reps) >= 5 && num(s.kg) > 0) best = Math.max(best || 0, num(s.kg));
-        if (mode === 'reps' && num(s.reps) > 0) best = Math.max(best || 0, num(s.reps));
+        if ((mode === 'reps' || mode === 'sec') && num(s.reps) > 0) best = Math.max(best || 0, num(s.reps));
+        if (mode === 'calm' && num(s.reps) > 0 && checkOf(d) === 'ok' && checkOf(addDays(d, 1)) === 'ok') best = 1; // that day and the next were fine
       }
     }
   }
@@ -1545,9 +1703,9 @@ function goalTests() {
     const target = fit[k];
     const best = goalBest(re, mode);
     const tNum = typeof target === 'number' ? target : num(String(target).split('-').pop());
-    const pct = mode === 'run' ? (best ? 1 : 0) : best != null && tNum ? clamp(best / tNum, 0, 1) : 0;
-    const tTxt = mode === 'kg5' ? `${n0(target)} kg` : mode === 'run' ? 'Non-stop' : `${target}`;
-    const bTxt = best == null ? 'Not logged' : mode === 'kg5' ? `${n1(best).replace(/\.0$/, '')} kg` : mode === 'run' ? 'Done' : `${n0(best)}`;
+    const pct = mode === 'run' || mode === 'calm' ? (best ? 1 : 0) : best != null && tNum ? clamp(mode === 'walk5' ? tNum / best : best / tNum, 0, 1) : 0;
+    const tTxt = { kg5: `${n0(target)} kg`, run: 'Non-stop', walk5: `${target} min`, sec: `${target} s`, calm: 'No pain' }[mode] || `${target}`;
+    const bTxt = best == null ? 'Not logged' : { kg5: `${n1(best).replace(/\.0$/, '')} kg`, run: 'Done', walk5: `${n0(best)} min`, sec: `${n0(best)} s`, calm: 'Done' }[mode] || `${n0(best)}`;
     return html`<div class="goal-row" data-key="g-${k}"><span>${label}</span><span class="fig"><b>${bTxt}</b> / ${tTxt}</span><div class="meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct * 100)}"><span style="transform:scaleX(${pct.toFixed(3)})"></span></div></div>`;
   });
   if (!rows.length) return '';
@@ -1621,7 +1779,7 @@ function progOverview() {
   <section class="group pad stack mt12 week-card" aria-label="This week">
     <div class="spread"><div class="tb-title"><div class="ex-name">${a.gym} of ${target} gym days</div><div class="small muted">This week, Monday to Sunday</div></div>${streak ? html`<span class="tag good">${plural(streak, 'week')} in a row</span>` : ''}</div>
     <div class="segs" role="img" aria-label="${a.gym} of ${target} gym days done this week">${Array.from({ length: target }, (_, i) => html`<i class="${i < a.gym ? 'on' : ''}"></i>`)}</div>
-    <p class="small muted">${sub ? sub + '.' : 'No sets logged yet this week.'}${streak ? '' : ` Finish all ${target} gym days in a week to start a streak.`}</p>
+    <p class="small muted">${sub ? sub + '.' : 'No sets logged yet this week.'}${streak ? '' : ` Finish ${target === 2 ? 'both' : `all ${target}`} gym days in a week to start a streak.`}</p>
   </section>
   <h2 class="sec-h"><span>Sets by muscle</span><span class="meta-r">This week</span></h2>
   ${order.some((x) => cur[x] || prev[x]) ? html`<div class="group pad bars">
@@ -1629,7 +1787,13 @@ function progOverview() {
     <p class="tiny faint">Bold names are the muscles you want to grow most. The small number is the change since last week.</p>
   </div>` : html`<div class="group empty">Your sets for each muscle show here once you log a workout.</div>`}
   ${calendarCard(t)}
+  ${jointCard(t)}
   </div>`;
+}
+function jointCard(t) {
+  const j = jointOf();
+  return j ? html`<h2 class="sec-h"><span>${j.title}</span><span class="meta-r">Last 4 weeks</span></h2>
+  <div class="group"><div class="pad stack">${jointDots(t, 28)}</div><button type="button" class="row" data-act="openJoint"><span class="grow"><span class="title">${j.open}</span></span>${icon('right')}</button></div>` : '';
 }
 function calendarCard(t) {
   const ym = U.calMonth || t.slice(0, 7);
@@ -1719,7 +1883,7 @@ function viewYou() {
     <div class="row"><span class="grow"><span class="title">Where it's saved</span><span class="meta">${S.mode === 'cloud' ? 'Synced to this tracker. Only you can see it.' : S.mode === 'local' ? (HOSTED ? 'On this device only.' : 'On this phone only. Back up now and then.') : 'Connecting…'}</span></span>${HOSTED ? syncChip() : ''}</div>
     <button type="button" class="row" data-act="exportJson"${attr(!canSave, 'disabled')}>${icon('download')}<span class="grow"><span class="title">Download a backup</span><span class="meta">Your plan and every session in one file</span></span></button>
     <button type="button" class="row" data-act="exportCsv"${attr(!canSave, 'disabled')}>${icon('download')}<span class="grow"><span class="title">Download your sets</span><span class="meta">A CSV file for a spreadsheet</span></span></button>
-    <label class="row">${icon('upload')}<span class="grow"><span class="title">Import a backup or plan file</span><span class="meta">Adds sessions you don't have. Nothing is overwritten.</span></span><input class="vh" type="file" accept="application/json,.json" data-change="importFile"></label>
+    <label class="row">${icon('upload')}<span class="grow"><span class="title">Import a backup or plan file</span><span class="meta">A backup adds what’s missing. A plan file replaces your plan.</span></span><input class="vh" type="file" accept="application/json,.json" data-change="importFile"></label>
   </div>
   ${phoneSection()}
   <p class="foot-note">Kasrat (કસરત) means exercise.</p>
@@ -1770,6 +1934,9 @@ function sheetView() {
     studioClass: [sh.title, classSheet, classFoot],
     exMenu: ['Exercise options', exMenuSheet],
     sync: ['Saving and sync', syncSheet],
+    joint: [(jointOf() || {}).title, jointSheet],
+    pair: [sh.id, pairSheet],
+    swap: ['Someone else’s file', swapSheet, swapFoot],
   };
   const d = defs[sh.kind] || LOOKS.sheets(sh)[sh.kind];
   if (!d) return '';
@@ -1788,7 +1955,7 @@ function demoSheet(sh) {
   const inSession = sh.i != null && w && w.exercises && w.exercises[sh.i] && normName(w.exercises[sh.i].name) === normName(sh.name);
   const alt = (inSession && w.exercises[sh.i].alt) || (plan && plan.alt) || '';
   const altMove = alt ? moveOf(alt) : null;
-  return html`<div class="stage" data-own data-move="${m.id}" data-act="demoToggle" data-key="stage-${m.id}" role="group" aria-label="${m.name}, animated demo"></div>
+  return html`${avoidIds().has(m.id) ? html`<div class="note bad">${icon('alert')}<div class="grow">${planOf('avoid').why}</div></div>` : ''}<div class="stage" data-own data-move="${m.id}" data-act="demoToggle" data-key="stage-${m.id}" role="group" aria-label="${m.name}, animated demo"></div>
   <div class="legend"><span><i class="key muscle"></i>Working muscles</span>${m.load ? html`<span><i class="key load"></i>The weight</span>` : ''}</div>
   <div class="group pad stack">
     <dl class="kv">
@@ -1819,15 +1986,15 @@ function demoSheet(sh) {
 /* ---------- today's workout: pick from the plan, or build your own ---------- */
 function pickSheet(sh) {
   const date = sh.date || U.date;
-  const cyc = gymCycle(activePhase(date));
+  const cyc = gymCycle(activePhase(date), checkOf(date));
   const nx = suggestedDay(date);
-  return html`<p class="small muted">No fixed days: go when you can, then choose what to do.</p>
+  return html`<p class="small muted">${partnerOf() ? partnerOf().pick : 'No fixed days: go when you can, then choose what to do.'}</p>
   ${cyc.length ? html`<h4 class="sub-h">From your plan</h4><div class="group">${cyc.map((d, i) => { const last = lastGym(date, [d.title]); return html`<button type="button" class="row" data-act="startTpl" data-k="${i}" data-date="${date}" data-key="pk-${i}">${icon('dumbbell')}<span class="grow"><span class="title">${d.title}${nx && nx.title === d.title ? html` <span class="tag">Next</span>` : ''}</span><span class="meta">${plural(d.exercises.length, 'exercise')}${d.durationMin ? ` · ${d.durationMin} min` : ''} · ${last ? 'last ' + agoText(last.date, date) : 'not done yet'}</span></span>${icon('right')}</button>`; })}</div>` : ''}
   <h4 class="sub-h">Your own</h4>
   <div class="group">
     <button type="button" class="row" data-act="openBuild" data-date="${date}">${icon('plus')}<span class="grow"><span class="title">Build my own workout</span><span class="meta">Choose by muscle area, or start from a ready-made one</span></span>${icon('right')}</button>
     <button type="button" class="row" data-act="openWalk" data-date="${date}">${icon('walk')}<span class="grow"><span class="title">Log a walk or cardio</span></span>${icon('right')}</button>
-    <button type="button" class="row" data-act="openStudio" data-date="${date}">${icon('stretch')}<span class="grow"><span class="title">Do a Studio class</span><span class="meta">Optional reformer classes, 10 to 20 min</span></span>${icon('right')}</button>
+    ${hasStudio() ? html`<button type="button" class="row" data-act="openStudio" data-date="${date}">${icon('stretch')}<span class="grow"><span class="title">Do a Studio class</span><span class="meta">Optional reformer classes, 10 to 20 min</span></span>${icon('right')}</button>` : ''}
   </div>`;
 }
 /* ---------- the Studio list, and one class ---------- */
@@ -1846,7 +2013,7 @@ function classSheet(sh) {
 }
 function classFoot(sh) { return html`<button type="button" class="btn primary block" data-act="addClass" data-id="${sh.id}" data-date="${sh.date}">Add to ${dayLabel(sh.date)}</button>`; }
 const buildState = () => U.build || (U.build = { areas: [], names: [] });
-const presetNames = (p) => p.ids.map((id) => DEMO.byId(id).name);
+const presetNames = (p) => { const skip = avoidIds(); return p.ids.filter((id) => !skip.has(id)).map((id) => DEMO.byId(id).name); };
 function presetOn(p) {
   const b = buildState();
   const n = presetNames(p);
@@ -1854,7 +2021,8 @@ function presetOn(p) {
 }
 function buildSheet() {
   const b = buildState();
-  const all = DEMO.list().filter((m) => !b.areas.length || b.areas.includes(GUIDE.area(m)));
+  const skip = avoidIds();
+  const all = DEMO.list().filter((m) => !skip.has(m.id) && (!b.areas.length || b.areas.includes(GUIDE.area(m))));
   const row = (m) => { const on = b.names.includes(m.name); const g = GUIDE.of(m); return html`<div class="row" data-key="bp-${m.id}"><button type="button" class="plain pick-main" data-act="buildToggle" data-name="${m.name}" aria-pressed="${on ? 'true' : 'false'}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span>${thumbOf(m, 'sm')}<span class="grow"><span class="title">${m.name}</span><span class="meta">${m.kit}${g.askStaff ? ' · ask staff to watch your form' : ''}</span></span></button><button type="button" class="icon-btn" data-act="openDemo" data-id="${m.id}" aria-label="How to do ${m.name}">${icon('play')}</button></div>`; };
   return html`<p class="small muted">Start from a ready-made workout, or tick the exercises you want. Machines come first.</p>
   <div class="chips" role="group" aria-label="Ready-made workouts">${GUIDE.presets.map((p, i) => html`<button type="button" class="chip" data-act="buildPreset" data-i="${i}" aria-pressed="${presetOn(p) ? 'true' : 'false'}">${p.name}</button>`)}</div>
@@ -1863,7 +2031,7 @@ function buildSheet() {
   ${GUIDE.areas.map((a) => {
     const list = all.filter((m) => GUIDE.area(m) === a).sort((x, y) => GUIDE.rank(x) - GUIDE.rank(y) || x.name.localeCompare(y.name));
     return list.length ? html`<h4 class="sub-h" data-key="bh-${a}">${a}</h4><div class="group" data-key="bg-${a}">${list.map(row)}</div>` : '';
-  })}`;
+  })}${skip.size ? html`<p class="tiny faint px4">${planOf('avoid').note}</p>` : ''}`;
 }
 function buildFoot() {
   const n = buildState().names.length;
@@ -1872,18 +2040,18 @@ function buildFoot() {
 function setupSheet() {
   const pf = prefs();
   const chip = (act, v, label, on) => html`<button type="button" class="chip" data-act="${act}" data-v="${v}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
-  const cardio = [['low', 'Low impact'], ['jog', 'Walk, then jog'], ['more', 'More cardio']];
+  const cardio = [['low', 'Low impact'], ['jog', 'Walk, then jog'], ['more', 'More cardio']].filter(([k]) => k !== 'jog' || !((planOf('avoid') || {}).cardio || []).includes('run'));
   const note = { low: 'Walking, bike and cross trainer only. No running.', jog: 'The plan as written: walks now, walk-jog intervals from spring.', more: 'Low impact, with 10 extra minutes on every cardio block. Good for fat loss.' }[pf.cardio];
   return html`<p class="small muted">The plan changes as you choose. Your answers stay on your device${S.mode === 'cloud' ? ' and in your synced log' : ''}.</p>
-  <div class="note">${icon('info')}<div class="grow stack"><span><b>Suggested start.</b> 60 min, chest, arms and back first, low-impact cardio. Made for a new lifter who wants to lose fat and build muscle.</span>${isSuggested() ? html`<span class="ok-line">${icon('check')}You are using it</span>` : html`<div class="row-flex"><button type="button" class="btn sm primary" data-act="useSuggested">Use this</button></div>`}</div></div>
+  <div class="note">${icon('info')}<div class="grow stack"><span>${planOf('fitNote') || html`<b>Suggested start.</b> 60 min, chest, arms and back first, low-impact cardio. Made for a new lifter who wants to lose fat and build muscle.`}</span>${isSuggested() ? html`<span class="ok-line">${icon('check')}You are using it</span>` : html`<div class="row-flex"><button type="button" class="btn sm primary" data-act="useSuggested">Use this</button></div>`}</div></div>
   <h4 class="sub-h">How long is a gym session?</h4>
   <div class="seg" role="group" aria-label="Session length">${[45, 60, 90].map((n) => html`<button type="button" data-act="prefMinutes" data-v="${n}" aria-pressed="${pf.minutes === n ? 'true' : 'false'}">${n} min</button>`)}</div>
   <h4 class="sub-h">What do you want to grow most?</h4>
   <div class="chips wrap">${GUIDE.muscles.map((a) => chip('prefFocus', a, a, pf.focus.includes(a)))}</div>
   <p class="tiny faint px4">These come first, so a short session never skips them. On 90 minutes you get more of them.</p>
   <h4 class="sub-h">Go easy on</h4>
-  <div class="chips wrap">${GUIDE.easyKinds.map(([k, l]) => chip('prefEasy', k, l, pf.easy.includes(k)))}</div>
-  <p class="tiny faint px4">Swaps in gentler exercises. If something hurts, stop and ask a doctor or physio.</p>
+  <div class="chips wrap">${GUIDE.easyKinds.filter(([k]) => k !== (jointOf() || {}).easy).map(([k, l]) => chip('prefEasy', k, l, pf.easy.includes(k)))}</div>
+  <p class="tiny faint px4">${jointOf() ? jointOf().covered + ' ' : ''}Swaps in gentler exercises. If something hurts, stop and ask a doctor or physio.</p>
   <h4 class="sub-h">Cardio</h4>
   <div class="seg" role="group" aria-label="Cardio">${cardio.map(([k, l]) => html`<button type="button" data-act="prefCardio" data-v="${k}" aria-pressed="${pf.cardio === k ? 'true' : 'false'}">${l}</button>`)}</div>
   <p class="tiny faint px4">${note}</p>`;
@@ -1907,13 +2075,14 @@ function exPickSheet() {
   if (planNames.length) groups.push(['In your plan', planNames]);
   const logged = exerciseNames().filter((n) => !used.has(normName(n))).map((n) => { used.add(normName(n)); return n; }).filter(match).map((n) => [n, 'Logged before']);
   if (logged.length) groups.push(['Logged before', logged]);
-  const more = DEMO.list().filter((m) => m.g !== 'Cardio' && !used.has(normName(m.name)) && match(m.name)).map((m) => [m.name, m.kit]);
+  const skip = avoidIds();
+  const more = DEMO.list().filter((m) => m.g !== 'Cardio' && !skip.has(m.id) && !used.has(normName(m.name)) && match(m.name)).map((m) => [m.name, m.kit]);
   if (more.length) groups.push(['More exercises', more]);
   const exact = q && Array.from(used).concat(DEMO.list().map((m) => normName(m.name))).includes(normName(q));
   return html`<input type="search" id="ex-q" data-input="exQ" placeholder="Search exercises" value="${U.exQ || ''}" autocomplete="off" autocorrect="off" aria-label="Search exercises">
   ${q && !exact ? html`<div class="group"><button type="button" class="row add-row" data-act="pickEx" data-name="${(U.exQ || '').trim()}">${icon('plus')}<span class="grow">Add “${(U.exQ || '').trim()}”</span></button></div>` : ''}
   ${groups.map(([g, list]) => html`<h4 class="sub-h">${g}</h4><div class="group">${list.slice(0, 80).map(([n, meta]) => html`<button type="button" class="row" data-act="pickEx" data-name="${n}" data-key="ep-${n}">${thumbOf(moveOf(n), 'sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${meta}</span></span></button>`)}</div>`)}
-  ${!groups.length && !q ? html`<div class="group empty">No exercises found.</div>` : ''}`;
+  ${!groups.length && !q ? html`<div class="group empty">No exercises found.</div>` : ''}${skip.size ? html`<p class="tiny faint px4">${planOf('avoid').note}</p>` : ''}`;
 }
 function exMenuSheet(sh) {
   const w = curWorkout();
@@ -1922,10 +2091,11 @@ function exMenuSheet(sh) {
   const n = w.exercises.length;
   const tg = ex.target || {};
   const m = moveOf(ex.name);
-  return html`<div><div class="ex-name">${ex.name}</div>${tg.reps ? html`<div class="small muted">Plan: ${tg.sets} × ${tg.reps}${exUnit(ex) === 'sec' ? ' s' : ''}${tg.restSec ? `, rest ${tg.restSec} s` : ''}</div>` : ''}</div>
+  return html`<div><div class="ex-name">${ex.name}</div>${tg.reps ? html`<div class="small muted">Plan: ${tg.sets} × ${tg.reps}${exUnit(ex) === 'sec' ? ' s' : ''}${tg.restSec ? `, rest ${tg.restSec} s` : ''}</div>` : ''}</div>
   <div class="group">
     ${m ? html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-i="${sh.i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">How to do it</span><span class="meta">${m.kit}</span></span>${icon('right')}</button>` : ''}
     ${ex.alt ? html`<button type="button" class="row" data-act="exAlt" data-i="${sh.i}">${icon('swap')}<span class="grow"><span class="title">Swap to ${ex.alt}</span><span class="meta">The plan's alternative if the machine is busy</span></span></button>` : ''}
+    ${ex.gentle ? html`<button type="button" class="row" data-act="exGentle" data-i="${sh.i}">${icon('joint')}<span class="grow"><span class="title">Make it gentler: ${lowFirst(ex.gentle.name)}</span><span class="meta">Sets you have logged stay as they are</span></span></button>` : ''}
     <button type="button" class="row" data-act="openExPick" data-mode="swap" data-i="${sh.i}">${icon('search')}<span class="grow"><span class="title">Choose a different exercise</span></span></button>
     ${sh.i > 0 ? html`<button type="button" class="row" data-act="exMove" data-i="${sh.i}" data-d="-1">${icon('up')}<span class="grow"><span class="title">Move earlier</span></span></button>` : ''}
     ${sh.i < n - 1 ? html`<button type="button" class="row" data-act="exMove" data-i="${sh.i}" data-d="1">${icon('down')}<span class="grow"><span class="title">Move later</span></span></button>` : ''}
@@ -1936,7 +2106,7 @@ function walkSheet(sh) {
   const date = sh.date || U.date || today();
   return html`<form class="stack" data-submit="saveWalk">
     <div class="grid2">
-      <label class="field"><span>Type</span><select id="wk-kind" name="kind">${CARDIO_KINDS.map(([v, l]) => html`<option value="${v}"${attr(v === 'walk', 'selected')}>${l}</option>`)}</select></label>
+      <label class="field"><span>Type</span><select id="wk-kind" name="kind">${cardioKinds('walk').map(([v, l]) => html`<option value="${v}"${attr(v === 'walk', 'selected')}>${l}</option>`)}</select></label>
       <label class="field"><span>Day</span><input id="wk-date" name="date" type="date" value="${date}" max="${today()}"></label>
       <label class="field"><span>Minutes</span><input id="wk-min" name="minutes" type="text" inputmode="numeric" autocomplete="off" required></label>
       <label class="field"><span>Distance, km (optional)</span><input id="wk-km" name="km" type="text" inputmode="decimal" autocomplete="off"></label>
@@ -2077,8 +2247,16 @@ async function importFile(el) {
   if (file.size > 25 * 1024 * 1024) { toast('That file is too big to be a backup', 'bad'); return; }
   let data;
   try { data = JSON.parse(await file.text()); } catch (e) { toast("That file isn't a Kasrat backup", 'bad'); return; }
+  await loadData(data, false);
+}
+// Whose plan is it? A plan made for one person says so (`own`). A file for somebody else asks first, once there is something here to lose.
+const ownerOf = (p) => (p && p.own ? String(p.own) : '');
+const inUse = () => Object.keys(S.days).length > 0 || !!S.looks;
+async function loadData(data, sure) {
   const ap = planFromAppPlan(data);
   const looks = data && data.looks && data.looks.v ? data.looks : null;
+  const theirs = ap || (data && data.plan);
+  if (!sure && theirs && inUse() && ownerOf(theirs) !== ownerOf(S.plan)) { U.swap = data; openSheet({ kind: 'swap', own: ownerOf(theirs), backup: !ap, looks: !!looks }); return; }
   if (ap) { savePlan(ap); const more = looks && await saveLooks(looks); toast(more ? 'Training plan and looks loaded' : 'Training plan loaded'); return; }
   if (looks && !data.days) { toast(await saveLooks(looks) ? 'Looks plan loaded' : 'You already have a looks plan here'); return; }
   if (!data || typeof data !== 'object' || (data.app !== 'kasrat' && data.app !== 'rotli-reps' && !data.days)) { toast("That file isn't a Kasrat backup", 'bad'); return; }
@@ -2117,7 +2295,7 @@ function openDemo(el) {
   const i = el.dataset.i != null ? +el.dataset.i : (U.sheet && U.sheet.kind === 'demo' ? U.sheet.i : null);
   const title = name && !/^(cardio|outdoor walk)$/i.test(name) ? name : m.name;
   const cur = U.sheet;
-  const from = cur && (cur.kind === 'build' || cur.kind === 'pick' || cur.kind === 'posture') ? cur : cur && cur.kind === 'demo' ? cur.from || null : null;
+  const from = cur && ['build', 'pick', 'posture', 'pair'].includes(cur.kind) ? cur : cur && cur.kind === 'demo' ? cur.from || null : null;
   openSheet({ kind: 'demo', id: m.id, name, i, title, from });
   const body = document.querySelector('.sheet-body');
   if (body) body.scrollTop = 0;
@@ -2158,6 +2336,32 @@ const ACT = {
   },
   openWalk: (el) => openSheet({ kind: 'walk', date: el.dataset.date || U.date }),
   openPick: (el) => openSheet({ kind: 'pick', date: el.dataset.date || U.date }),
+  setCheck: (el) => {
+    const date = el.dataset.date || today();
+    const v = checkOf(date) === el.dataset.v ? '' : el.dataset.v;
+    mutateDay(date, (d) => { if (v) d.check = v; else delete d.check; refit(d.workout, date, v); });
+  },
+  openJoint: () => openSheet({ kind: 'joint' }),
+  toggleClear: (el) => {
+    const id = el.dataset.id; const date = today();
+    saveProfile({ cleared: Object.assign({}, S.profile && S.profile.cleared, { [id]: !cleared(id) }) });
+    if ((S.days[date] || {}).workout) mutateDay(date, (d) => refit(d.workout, date, d.check || ''));
+  },
+  openPair: (el) => openSheet({ kind: 'pair', id: el.dataset.id, date: el.dataset.date || U.date, sub: `You and ${(partnerOf() || {}).name}, side by side` }),
+  // The gentle version takes over for the sets that are left; sets already logged stay with the exercise they belong to.
+  exGentle: (el) => {
+    const i = +el.dataset.i; const date = U.date;
+    const g = curWorkout() && curWorkout().exercises[i] && curWorkout().exercises[i].gentle;
+    if (!g) return;
+    editWorkoutOn(date, (w) => {
+      const ex = w.exercises[i];
+      const next = planEx(Object.assign({ joint: true, posture: ex.posture }, g, { from: ex.name, why: 'sore' }), date, deloadFor(date));
+      const done = ex.sets.filter((s) => s.done);
+      if (done.length) { ex.sets = done; ex.gentle = null; w.exercises.splice(i + 1, 0, next); } else w.exercises[i] = next;
+    });
+    closeSheet();
+    toast(`Swapped to ${lowFirst(g.name)}`);
+  },
   openStudio: (el) => openSheet({ kind: 'studio', date: el.dataset.date || U.date, from: U.sheet && U.sheet.kind === 'pick' ? U.sheet : null }),
   openClass: (el) => {
     const c = GUIDE.studio.find((x) => x.id === el.dataset.id);
@@ -2183,7 +2387,7 @@ const ACT = {
   openBasics: () => openSheet({ kind: 'basics', from: U.sheet && U.sheet.kind === 'demo' ? U.sheet : null }),
   startTpl: (el) => {
     const date = el.dataset.date || U.date;
-    const pd = gymCycle(activePhase(date))[+el.dataset.k];
+    const pd = gymCycle(activePhase(date), checkOf(date))[+el.dataset.k];
     if (!pd) return;
     mutateDay(date, (d) => {
       const had = d.workout;
@@ -2209,7 +2413,7 @@ const ACT = {
   demoSpeed: (el) => DEMO.speed(el.closest('.stage')),
   openSetup: () => { if (!(S.profile && S.profile.prefs && S.profile.prefs.seen)) setPrefs({ seen: true }); openSheet({ kind: 'setup' }); },
   dismissSetup: () => setPrefs({ seen: true }),
-  useSuggested: () => { setPrefs(Object.assign({}, SUGGESTED, { seen: true })); toast('Plan fitted to you'); },
+  useSuggested: () => { setPrefs(Object.assign({}, suggested(), { seen: true })); toast('Plan fitted to you'); },
   prefMinutes: (el) => setPrefs({ minutes: +el.dataset.v }),
   prefCardio: (el) => setPrefs({ cardio: el.dataset.v }),
   prefFocus: (el) => { const v = el.dataset.v; const cur = prefs().focus; setPrefs({ focus: cur.includes(v) ? cur.filter((x) => x !== v) : cur.concat([v]) }); },
@@ -2383,6 +2587,7 @@ const ACT = {
   },
   planPhase: (el) => { U.planPhase = +el.dataset.i; render(); },
   exportCsv: () => download(`kasrat-sets-${today()}.csv`, buildCsv(), 'text/csv'),
+  swapYes: () => { const d = U.swap; U.swap = null; closeSheet(); if (d) loadData(d, true); },
   exportJson: async () => { const all = Object.assign(exportState(), { looks: await packLooks() }); download(`kasrat-backup-${today()}.json`, JSON.stringify(all), 'application/json'); },
   restAdd: () => { if (U.rest) { U.rest.end += 30000; scheduleBeep(); render(); } },
   restSkip: () => stopRest(),
@@ -2569,6 +2774,7 @@ function renderNow() {
   const tpl = document.createElement('template');
   tpl.innerHTML = booting ? loadingView() : fmtv(view());
   morphChildren(root, tpl.content);
+  DEMO.figure(planOf('figure'));
   fillThumbs(root);
   DEMO.mount(root);
   document.body.style.overflow = U.sheet ? 'hidden' : '';
@@ -2593,7 +2799,8 @@ function renderNow() {
 function fillThumbs(root) {
   for (const el of root.querySelectorAll('[data-thumb]:empty')) {
     if (el.closest('details:not([open])')) continue;
-    el.innerHTML = DEMO.thumb(DEMO.byId(el.getAttribute('data-thumb')));
+    const [id, who] = el.getAttribute('data-thumb').split('|');
+    el.innerHTML = DEMO.thumb(DEMO.byId(id), who);
   }
   for (const el of root.querySelectorAll('[data-art]:empty')) el.innerHTML = LOOKS.draw(el.getAttribute('data-art'));
 }

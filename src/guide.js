@@ -4,13 +4,13 @@
 const GUIDE = (() => {
   'use strict';
   const AREA = {
-    Chest: ['pushup', 'inclinepush', 'dbbench', 'incline', 'bench', 'chestpress', 'pecdeck', 'fly'],
+    Chest: ['pushup', 'inclinepush', 'wallpush', 'dbbench', 'incline', 'bench', 'chestpress', 'pecdeck', 'fly'],
     Back: ['pulldown', 'assisted', 'pullup', 'cablerow', 'csrow', 'onearm', 'bbrow', 'facepull'],
     Shoulders: ['ohp', 'machinepress', 'dbpress', 'lateral', 'reardelt'],
     Arms: ['pushdown', 'ohext', 'dip', 'hammer', 'cablecurl', 'curl'],
-    Legs: ['goblet', 'goblet-box', 'squat', 'hack', 'legpress', 'rdl', 'rdlbb', 'trapbar', 'deadlift', 'pullthrough', 'hipthrust', 'bridge', 'bulgarian', 'split', 'lunge', 'revlunge', 'stepup', 'legext', 'lyingcurl', 'seatedcurl', 'calf'],
+    Legs: ['goblet', 'goblet-box', 'squat', 'hack', 'legpress', 'rdl', 'rdlbb', 'trapbar', 'deadlift', 'pullthrough', 'hipthrust', 'bridge', 'bulgarian', 'split', 'lunge', 'revlunge', 'stepup', 'legext', 'lyingcurl', 'seatedcurl', 'calf', 'sitstand', 'gobletsit', 'wallsit', 'slr', 'quadset', 'sideleg', 'clamshell', 'abduction', 'legpress-part', 'lowstep', 'balance'],
     Core: ['sideplank', 'plank', 'deadbug', 'birddog', 'pallof', 'cablecrunch', 'kneeraise', 'abwheel', 'carry'],
-    Posture: ['chintuck', 'doorstretch', 'backext'],
+    Posture: ['chintuck', 'squeeze', 'doorstretch', 'softknees', 'backext'],
     Cardio: ['incline-walk', 'run', 'bike', 'rower', 'elliptical', 'stairs', 'walk'],
   };
   const AREA_OF = {};
@@ -19,12 +19,12 @@ const GUIDE = (() => {
   // What kind of equipment it is decides the "start light" advice and the order in the picker (machines first).
   const TYPE = {};
   for (const [t, ids] of Object.entries({
-    machine: ['chestpress', 'pecdeck', 'machinepress', 'pulldown', 'assisted', 'dip', 'cablerow', 'legpress', 'hack', 'legext', 'lyingcurl', 'seatedcurl', 'calf', 'pushdown', 'cablecurl', 'facepull', 'pullthrough', 'cablecrunch', 'pallof', 'fly', 'hipthrust', 'reardelt'],
-    dumbbell: ['goblet', 'goblet-box', 'rdl', 'incline', 'dbbench', 'dbpress', 'lateral', 'ohext', 'hammer', 'curl', 'csrow', 'onearm', 'bulgarian', 'carry'],
+    machine: ['chestpress', 'pecdeck', 'machinepress', 'pulldown', 'assisted', 'dip', 'cablerow', 'legpress', 'hack', 'legext', 'lyingcurl', 'seatedcurl', 'calf', 'pushdown', 'cablecurl', 'facepull', 'pullthrough', 'cablecrunch', 'pallof', 'fly', 'hipthrust', 'reardelt', 'abduction', 'legpress-part'],
+    dumbbell: ['goblet', 'goblet-box', 'gobletsit', 'rdl', 'incline', 'dbbench', 'dbpress', 'lateral', 'ohext', 'hammer', 'curl', 'csrow', 'onearm', 'bulgarian', 'carry'],
     barbell: ['squat', 'rdlbb', 'deadlift', 'trapbar', 'bench', 'ohp', 'bbrow'],
-    body: ['pushup', 'inclinepush', 'bridge', 'pullup', 'stepup', 'lunge', 'revlunge', 'split', 'kneeraise', 'abwheel', 'birddog', 'deadbug', 'backext'],
-    gentle: ['chintuck', 'doorstretch'],
-    hold: ['plank', 'sideplank'],
+    body: ['pushup', 'inclinepush', 'wallpush', 'sitstand', 'slr', 'sideleg', 'clamshell', 'lowstep', 'bridge', 'pullup', 'stepup', 'lunge', 'revlunge', 'split', 'kneeraise', 'abwheel', 'birddog', 'deadbug', 'backext'],
+    gentle: ['chintuck', 'doorstretch', 'squeeze', 'softknees', 'quadset'],
+    hold: ['plank', 'sideplank', 'wallsit', 'balance'],
     cardio: ['incline-walk', 'run', 'bike', 'rower', 'elliptical', 'stairs', 'walk'],
   })) for (const id of ids) TYPE[id] = t;
   const ASK_STAFF = new Set(['squat', 'rdlbb', 'deadlift', 'trapbar', 'bench', 'ohp', 'bbrow', 'pullup', 'abwheel', 'bulgarian']);
@@ -99,6 +99,20 @@ const GUIDE = (() => {
     kneeraise: ['Swinging your legs', 'Using momentum instead of your abs'],
     abwheel: ['Letting your hips sag', 'Rolling out too far too soon'],
     carry: ['Leaning to one side', 'Shrugging your shoulders up'],
+    sitstand: ['Dropping the last part onto the box', 'Letting your knees fall inward', 'Snapping your knees straight at the top'],
+    gobletsit: ['Dropping the last part onto the box', 'Letting your knees fall inward', 'Going up in weight before your knee has had a quiet day after'],
+    wallsit: ['Sliding down too far, so your knees bend past 90°', 'Holding your breath'],
+    slr: ['Letting the knee bend as you lift', 'Arching your lower back', 'Swinging the leg up fast'],
+    quadset: ['Holding your breath', 'Lifting the whole leg instead of pressing the knee down'],
+    sideleg: ['Rolling your hips back', 'Turning your toes up to the ceiling'],
+    clamshell: ['Rolling your hips back to open wider', 'Letting your feet come apart'],
+    abduction: ['Swinging the pads out', 'Letting the plates slam as you come back'],
+    'legpress-part': ['Lowering past 90°', 'Locking your knees at the top', 'Letting your knees fall inward'],
+    lowstep: ['Pushing off the back foot', 'Letting your knee fall inward', 'Dropping down instead of stepping down'],
+    balance: ['Locking the knee you stand on', 'Letting that knee fall inward', 'Turning your body on a planted foot'],
+    wallpush: ['Letting your hips sag', 'Shrugging your shoulders up'],
+    squeeze: ['Shrugging your shoulders up', 'Pushing your ribs forward'],
+    softknees: ['Bending so much that it becomes a squat', 'Pushing your hips forward again after a few seconds'],
     chintuck: ['Tipping your head up or down instead of sliding it back', 'Pushing so hard that your neck aches'],
     doorstretch: ['Arching your lower back to get further', 'Shrugging your shoulders up to your ears'],
     backext: ['Coming up past a straight line', 'Rounding your back and dropping down fast'],

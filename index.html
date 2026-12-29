@@ -346,7 +346,7 @@ select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 
 }
 .session > .meta { font-size: 14px; color: var(--on-hero-2); }
 /* The muscles today works, in haldi on the indigo. */
-.session .focus { font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--hero-focus); margin-block: -4px -4px; position: relative; z-index: 1; }
+.session .focus { font-size: 14px; font-weight: 500; color: var(--hero-focus); margin-block: -4px -4px; position: relative; z-index: 1; }
 .session > .meta .ok-line { color: var(--hero-cta); }
 .session > .row-flex .tag.warn { background: rgba(244, 190, 69, 0.2); color: var(--hero-focus); }
 .session .actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -650,6 +650,53 @@ button.cal-d { cursor: pointer; }
 .cal-key .dot ~ .dot { margin-left: 12px; }
 .dot.gym { background: var(--accent); }
 .dot.cardio { border: 2px solid var(--haldi); }
+/* ---------- a joint to look after, and a training partner ---------- */
+/* On the indigo card: one question, three answers, one line that says what the answer changes. */
+.jc { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; }
+.jc-q { font-size: 15px; font-weight: 500; }
+.jc-a { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.jc-more { border: 0; background: none; padding: 8px 4px; margin: -8px 0; font: inherit; font-weight: 500; color: var(--accent); white-space: nowrap; }
+.session .jc { padding: 12px; border-radius: 14px; background: var(--hero-ghost); }
+.session .jc-a { color: var(--on-hero-2); }
+.session .jc-more { color: var(--hero-focus); }
+.session .jc .seg { background: rgba(13, 15, 28, 0.28); }
+.session .jc .seg button { color: var(--on-hero); }
+.session .jc .seg button[aria-pressed="true"] { background: #FFFFFF; color: #161A30; }
+.note-line.jl { width: 100%; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.note-line.jl span { flex: 1; min-width: 0; }
+.note-line.jl b { color: var(--ink); }
+.note-line.jl.sore { background: var(--warn-wash); } .note-line.jl.sore > svg:first-child { color: var(--warn); }
+.note-line.jl.bad { background: var(--bad-wash); } .note-line.jl.bad > svg:first-child { color: var(--bad); }
+/* one dot a day: filled is fine, half is sore, a ring with a bar is not good */
+.jd { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 8px 4px; justify-items: center; }
+.jd i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--axis); }
+.jd i.ok { background: var(--good); border-color: var(--good); }
+.jd i.sore { border-color: var(--haldi); background: linear-gradient(90deg, var(--haldi) 50%, transparent 50%); }
+.jd i.bad { border-color: var(--bad); background: linear-gradient(var(--bad), var(--bad)) 50% 50% / 100% 3px no-repeat; }
+.dolist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.4; }
+.dolist li { display: flex; gap: 12px; }
+.dolist svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; stroke-width: 2; color: var(--ink-3); }
+.dolist.good svg { color: var(--good); } .dolist.bad svg { color: var(--bad); }
+/* who does what next to you */
+.mate-l { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink-3); }
+.mate-l.same { color: var(--accent); }
+.mate-l svg { width: 16px; height: 16px; flex-shrink: 0; }
+.row .meta.held, .ex-aside .meta { font-size: 13px; color: var(--warn); }
+.ex-aside { display: flex; flex-direction: column; gap: 4px; }
+.mate-h { display: flex; justify-content: space-between; padding: 12px 12px 4px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.mate { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px; border: 0; border-top: 1px solid var(--line); background: none; text-align: center; }
+.mate-h + .mate { border-top: 0; }
+.mate.same { background: var(--accent-wash); }
+.mate.same .thumb { background: var(--surface); }
+.mate:active { background: var(--surface-2); }
+.mate b { font-weight: 500; }
+.mate-m { display: flex; flex-direction: column; font-size: 14px; line-height: 1.3; }
+.mate-m span { font-size: 13px; color: var(--accent); }
+.mate-m.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mate-m.two b:first-child { text-align: left; } .mate-m.two b:last-child { text-align: right; font-weight: 400; color: var(--ink-2); }
+.session .more { margin-left: -4px; }
+.thumb.out { background: var(--bad-wash); color: var(--bad); }
+
 /* ---------- looks: clothes, skin care, hair and posture ----------
    Pictures carry this tab. The outfits stand on dyed grounds with the same bandhani dots as the session card. */
 :root { --g-haldi: #F3C95F; --g-cotton: #E6DBC6; --g-sky: #C9DCE6; --g-rose: #EFC9BC; --g-ink: #161A30; --mark: #FFC21A; --tile: #EDE6D8; }
@@ -658,6 +705,7 @@ button.cal-d { cursor: pointer; }
 .lead { font-size: 17px; font-weight: 600; line-height: 1.3; }
 main[data-key="looks"] .topbar { margin-inline: -16px; padding-inline: 16px; }
 main[data-key="looks"] .seg button { padding-inline: 4px; }
+:is(main[data-key="looks"], .jc) .seg { grid-auto-columns: minmax(max-content, 1fr); }
 .art { display: block; }
 .art svg { display: block; width: 100%; height: 100%; }
 img.gone, .nopic { visibility: hidden; }
@@ -682,10 +730,14 @@ img.gone, .nopic { visibility: hidden; }
 .build-pics { display: grid; grid-template-columns: 1.18fr 1fr; background: var(--g-cotton); }
 .build-w { position: relative; overflow: hidden; background: var(--g-haldi); }
 .build-w .art { position: absolute; inset: 0; }
-.try { position: relative; aspect-ratio: 800 / 916; isolation: isolate; overflow: hidden; }
-.try::before { content: ""; position: absolute; inset: 40% 0 0; background: var(--c); transition: background-color 0.28s var(--ease); }
+.try { position: relative; aspect-ratio: var(--ar, 0.873); isolation: isolate; overflow: hidden; container-type: size; }
+/* the photo and its colours keep the photo's own shape, and cover the frame from the bottom up */
+.try-in { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; width: max(100cqw, 100cqh * var(--par)); aspect-ratio: var(--par); }
+.try.crop .try-in { left: var(--x); top: var(--y); bottom: auto; transform: none; width: var(--w); height: var(--h); aspect-ratio: auto; }
+.try-in::before { content: ""; position: absolute; inset: 40% 0 0; background: var(--c); transition: background-color 0.28s var(--ease); }
 .try img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .try .folds { mix-blend-mode: multiply; opacity: var(--f); }
+.tint { position: absolute; background: var(--t) var(--m) 0 0 / 100% 100%; background-blend-mode: multiply; -webkit-mask: var(--m) 0 0 / 100% 100%; mask: var(--m) 0 0 / 100% 100%; transition: background-color 0.28s var(--ease); }
 .rules { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .rules li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
 .rules li > span > b { display: block; font-weight: 500; }
@@ -700,7 +752,7 @@ b.n, .ph-n { display: inline-flex; align-items: center; justify-content: center;
 .sw[aria-pressed="true"] i { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.4), 0 0 0 3px var(--surface), 0 0 0 6px var(--accent); }
 .try-top { position: sticky; top: 0; z-index: 3; margin: 0 -16px; padding: 0 16px 8px; background: var(--bg); }
 .try-top .try { border-radius: 20px; aspect-ratio: auto; height: min(48vh, 410px); }
-.try-top .try img { object-fit: cover; object-position: 50% 100%; }
+.try-top .try.crop { height: auto; aspect-ratio: var(--ar); }
 .try-say { padding-inline: 4px; min-height: 64px; }
 input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); flex-shrink: 0; }
 /* picture tiles */
@@ -715,12 +767,22 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .tile-t span { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
 .tile-p.trio { padding: 12px 4px 0; align-items: stretch; }
 .trio .art { flex: 1; min-width: 0; margin-inline: -4px; }
+.tile.wide { grid-column: 1 / -1; }
+.tile-p.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--surface); }
+.tile.wide .tile-p.pair { height: 156px; }
+.pair > span { position: relative; min-width: 0; height: 100%; overflow: hidden; background: var(--g-cotton); }
+.pair > span.ok { background: var(--g-haldi); }
+.pair .art { height: 100%; }
+.pair b { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px; border-radius: 8px; background: #FFFFFF; color: var(--g-ink); font-size: 13px; font-weight: 500; line-height: 20px; }
+.pair b svg { width: 14px; height: 14px; stroke-width: 2.500; color: #B3261E; } .pair .ok b svg { color: #1A7348; }
+.pair.hi b { bottom: auto; top: 8px; }
 .tile-p.shelf { gap: 4px; padding: 12px 8px; }
+.tile.wide .shelf { height: 104px; }
 .shelf img { flex: 1; min-width: 0; height: 72px; object-fit: contain; }
 .tape { width: 132px; }
 /* one outfit, big */
 .fit-stage { height: 46vh; min-height: 320px; max-height: 480px; padding: 16px 0 8px; display: flex; justify-content: center; flex-shrink: 0; }
-.fit-stage .art { height: 100%; aspect-ratio: 200 / 520; }
+.fit-stage .art { height: 100%; aspect-ratio: 200 / 520; } .fit-stage .art.w { aspect-ratio: 168 / 384; }
 .fit-tag { position: absolute; left: 16px; top: 16px; background: var(--g-ink); color: #FFFFFF; }
 .fit-alts { margin-block: -4px; }
 .duo { display: inline-flex; margin-right: 8px; vertical-align: -3px; }
@@ -729,11 +791,19 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .cdot { width: 28px; height: 28px; flex-shrink: 0; }
 /* how each piece fits */
 .cuts { display: grid; gap: 8px; }
-.cuts.n1 { grid-template-columns: minmax(0, 220px); justify-content: center; } .cuts.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cuts.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cuts.n1 { grid-template-columns: minmax(0, 220px); justify-content: center; } .cuts.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cuts.n3, .cuts.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cut { margin: 0; background: var(--g-cotton); color: var(--g-ink); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; }
 .cut.ok { background: var(--g-haldi); }
 .cut .art { padding: 8px 4px 0; flex: 1; }
 .cuts.n1 .art { height: 250px; }
+.cut.neck .art { padding: 0; aspect-ratio: 120 / 92; flex: none; }
+.cut-ph { width: 100%; aspect-ratio: 1; object-fit: cover; }
+/* hairstyles, two in a row, each with its reason */
+.styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.styles .art { height: 168px; padding: 12px 0 0; flex: none; }
+.styles .cut figcaption { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; justify-content: start; gap: 6px; padding: 10px 10px 14px; background: var(--surface); color: var(--ink); flex: 1; font-weight: 400; line-height: 1.35; }
+.styles .cut figcaption svg { margin-top: 2px; color: var(--bad); } .styles .cut.ok figcaption svg { color: var(--good); }
+.styles figcaption b { display: block; font-size: 15px; font-weight: 500; } .styles figcaption span span { color: var(--ink-2); }
 .cut figcaption { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px 10px; font-size: 13px; font-weight: 500; }
 .cut figcaption svg { width: 16px; height: 16px; stroke-width: 2.500; color: #B3261E; }
 .cut.ok figcaption svg { color: #1A7348; }
@@ -774,13 +844,15 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .care-row.on .care-main b { color: var(--ink-2); }
 .care-wait { padding: 12px 0; border-top: 1px solid var(--line); }
 .care-tip { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.care-gate { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.care-gate .btn { flex-shrink: 0; }
 .care-week .wday { cursor: default; }
 .ring { position: relative; background: conic-gradient(var(--accent) calc(var(--f) * 360deg), var(--surface-2) 0) !important; }
 .ring::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--surface); }
 .ring.full::before { display: none; }
 .ring.full { color: var(--accent-ink) !important; }
 /* the same routine on Today: only what is due now, as pictures you tap */
-.care-dots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px 8px 14px; border-top: 0; }
+.care-dots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 4px; padding: 4px 8px 14px; border-top: 0; } .care-dots.by3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .care-dot { position: relative; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; line-height: 1.25; text-align: center; color: var(--ink-2); }
 .care-dot img, .care-dot .nopic { width: 60px; height: 60px; border-radius: 50%; background: var(--tile); object-fit: contain; padding: 11px; transition: transform 0.12s var(--ease); }
 .care-dot img[src^="/_blob/"], .care-dot img[src^="blob:"] { padding: 0; object-fit: cover; }
@@ -793,6 +865,7 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .where-p { object-fit: contain; padding: 28px; }
 .where-p[src^="/_blob/"], .where-p[src^="blob:"] { padding: 0; object-fit: cover; }
 .where-z { overflow: hidden; }
+.where.one { display: block; }
 .where-a { color: var(--ink-3); } .where-a svg { width: 24px; height: 24px; display: block; }
 /* your face, up close */
 .face { margin-inline: auto; flex-shrink: 0; }
@@ -826,6 +899,12 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
 .strip b { font-weight: 500; }
 .legend .sq { width: 14px; height: 14px; border-radius: 4px; }
 .find .ph { border-radius: 0; }
+.duo-ph { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
+.duo-ph img { width: 100%; height: 132px; object-fit: cover; }
+/* make-up: no colour is a ring with a line through it, and each step shows where it goes */
+.sw i.none { background: linear-gradient(to top left, transparent calc(50% - 1px), var(--ink-3) 0 calc(50% + 1px), transparent 0); }
+.face-pic { width: 56px; height: 56px; flex-shrink: 0; border-radius: 12px; overflow: hidden; background: var(--tile); }
+.look-now { margin-top: 12px; } .look-now .ph { border-radius: 0; }
 .move-pic { width: 84px; height: 64px; border-radius: 12px; background: var(--tile); object-fit: contain; padding: 4px; flex-shrink: 0; }
 .sub-h.post-h { margin: 0; padding: 14px 16px 6px; border-top: 1px solid var(--line); }
 .plan-day .sub-h.post-h { padding-inline: 0; }
@@ -859,7 +938,7 @@ input[type="color"].anyc { width: 48px; height: 44px; padding: 4px; border: 1px 
   @keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes row-in { from { background-color: var(--good-wash); } to { background-color: transparent; } }
   @keyframes rest-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  @keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
   @keyframes slide { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 }
@@ -2087,7 +2166,9 @@ const DEFAULT_PLAN = {
    Colours: figure = ink, working muscles = madder, the weight that moves = haldi, padding = indigo tint. */
 const DEMO = (() => {
   'use strict';
-  const TOR = 46, NECK = 5, HR = 9, UA = 27, FA = 25, TH = 38, SH = 37, FT = 12, SW = 13, HW = 8;
+  const TOR = 46, NECK = 5, HR = 9, UA = 27, FA = 25, TH = 38, SH = 37, FT = 12;
+  let WOMAN = false; // the figure the plan asks for: DEMO.figure('woman')
+  const SW = () => (WOMAN ? 12 : 13), HW = () => (WOMAN ? 8.6 : 8); // half the width of the shoulders and of the hips
   const G = 188; // floor line
   const R = Math.PI / 180;
   const DEP = [-3, -2]; // far-side limbs sit a little up and back
@@ -2142,10 +2223,10 @@ const DEMO = (() => {
     const c = f.hip;
     const nk = at(c, f.t, TOR);
     const head = at(nk, f.t, NECK + HR);
-    const shoR = [nk[0] + SW, nk[1] + 3];
-    const shoL = [nk[0] - SW, nk[1] + 3];
-    const hipR = [c[0] + HW, c[1]];
-    const hipL = [c[0] - HW, c[1]];
+    const shoR = [nk[0] + SW(), nk[1] + 3];
+    const shoL = [nk[0] - SW(), nk[1] + 3];
+    const hipR = [c[0] + HW(), c[1]];
+    const hipL = [c[0] - HW(), c[1]];
     const mir = (p) => [2 * c[0] - p[0], p[1]];
     let elbR, handR, elbL, handL;
     if (f.h) {
@@ -2155,15 +2236,19 @@ const DEMO = (() => {
     } else {
       const ul = f.uaL ?? UA;
       elbR = at(shoR, f.ua, ul); handR = at(elbR, f.fa, FA);
-      elbL = at(shoL, -f.ua, ul); handL = at(elbL, -f.fa, FA);
+      elbL = at(shoL, f.ua2 ?? -f.ua, ul); handL = at(elbL, f.fa2 ?? -f.fa, FA); // ua2, fa2: the other arm does something else
     }
+    // thL and shL: a thigh or shin that points at you looks shorter. The names ending in 2 are the other leg.
     const tl = f.thL || TH;
-    const kneeR = at(hipR, f.th || 3, tl);
-    const ankR = at(kneeR, f.sn || 2, SH);
-    const kneeL = at(hipL, -(f.th || 3), tl);
-    const ankL = at(kneeL, -(f.sn || 2), SH);
-    return { view: 'front', c, neck: nk, head, shoR, shoL, hipR, hipL, elbR, handR, elbL, handL, kneeR, ankR, kneeL, ankL, hand: handR, handF: handL, ld: f.ld || 0 };
+    const sl = f.shL || SH;
+    const kneeR = at(hipR, f.th ?? 3, tl);
+    const ankR = at(kneeR, f.sn ?? 2, sl);
+    const kneeL = at(hipL, f.th2 ?? -(f.th ?? 3), f.thL2 || tl);
+    const ankL = at(kneeL, f.sn2 ?? -(f.sn ?? 2), f.shL2 || sl);
+    return { view: 'front', c, neck: nk, head, shoR, shoL, hipR, hipL, elbR, handR, elbL, handL, kneeR, ankR, kneeL, ankL, hand: handR, handF: handL, ld: f.ld || 0, sq: f.sq || 0, lie: f.lie || 0 };
   }
+  // A figure lying on its side is the front figure turned a quarter to the left: head left, feet right, the R side on top.
+  const turn = (c, p) => [c[0] + p[1] - c[1], c[1] - p[0] + c[0]];
   function mix(a, b, k) {
     const o = {};
     for (const key of new Set(Object.keys(a).concat(Object.keys(b)))) {
@@ -2217,6 +2302,7 @@ const DEMO = (() => {
   const closedPath = (A, B, col) => `<path d="M${pt(A[0])}${smooth(A)}L${pt(B[B.length - 1])}${smooth(B.slice().reverse())}Z" fill="${col}"/>`;
   // Side torso from the shoulder (0) to the hip (1): [t, front half-width, back half-width]
   const TORSO = [[0, 5.4, 6], [0.16, 8.8, 6.6], [0.4, 7.8, 6.2], [0.68, 6.9, 6], [1, 7.3, 8]];
+  const TORSO_W = [[0, 5, 5.4], [0.2, 9, 6], [0.42, 6.8, 5.2], [0.68, 6, 5.6], [1, 7.4, 8.9]];
   function torsoShape(J, t0, t1, grow, col) {
     const [ux, uy] = unit(J.sho, J.hip);
     const nx = uy, ny = -ux;
@@ -2224,15 +2310,24 @@ const DEMO = (() => {
     for (let k = 0; k <= 8; k++) {
       const t = t0 + (t1 - t0) * (k / 8);
       const c = mid(J.sho, J.hip, t);
-      const wf = tableAt(TORSO, t, 1) + grow; const wb = tableAt(TORSO, t, 2) + grow;
+      const wf = tableAt(WOMAN ? TORSO_W : TORSO, t, 1) + grow; const wb = tableAt(WOMAN ? TORSO_W : TORSO, t, 2) + grow;
       A.push([c[0] + nx * wf, c[1] + ny * wf]); B.push([c[0] - nx * wb, c[1] - ny * wb]);
     }
     return closedPath(A, B, col);
+  }
+  // A loose plait that hangs down from the back of the head, whichever way the body leans.
+  function plait(p, sho, C) {
+    const back = Math.sign(p[0] - sho[0]) || -1;
+    const room = G - 4 - p[1]; // lying down, the plait rests on the floor instead of going through it
+    const pts = room > 21 ? [p, [p[0] + back * 1.6, p[1] + 7], [p[0] + back * 1.2, p[1] + 14], [p[0] + back * 0.4, p[1] + 20.5]]
+      : [p, [p[0] + back * 5, p[1] + Math.min(room, 4)], [p[0] + back * 12, p[1] + Math.min(room, 7)], [p[0] + back * 18, p[1] + Math.min(room, 8)]];
+    return pts.map((q, i) => ci(q, [3.8, 3.5, 3, 2][i], C.hair)).join('') + ln(pts[0], pts[2], 4.6, C.hair) + ln(pts[2], pts[3], 3, C.hair);
   }
   function headSide(J, C) {
     const hu = J.up || unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const f = [d[1], -d[0]]; // up: the eyes stay level while the head slides
     const c = J.head;
     let s = shape(J.sho, c, 3.9, 3.3, C.skin);
+    if (WOMAN) s = plait(away(away(c, f, -HR + 0.6), d, 2.5), J.sho, C) + s;
     if (C.mono) return s + ci(c, HR, C.skin);
     s += ci(away(away(c, f, -0.8), hu, 0.5), HR + 0.7, C.hair); // hair: a crescent behind and above the face
     s += ci(away(away(c, f, 1.1), d, 0.7), HR - 0.6, C.skin); // face
@@ -2278,12 +2373,13 @@ const DEMO = (() => {
   }
   // Front torso from the neck (0) to the hips (1): [t, half-width]
   const FRONT = [[0, 15.5], [0.2, 13.8], [0.5, 10.2], [0.78, 8.6], [1, 9.8]];
+  const FRONT_W = [[0, 14], [0.2, 12.8], [0.5, 8.8], [0.78, 8.8], [1, 11]];
   function frontTorso(J, t0, t1, grow, col) {
     const [ux, uy] = unit(J.neck, J.c); const px = uy; const py = -ux;
     const R = []; const L = [];
     for (let k = 0; k <= 8; k++) {
       const t = t0 + (t1 - t0) * (k / 8);
-      const c = mid(J.neck, J.c, t); const w = tableAt(FRONT, t, 1) + grow;
+      const c = mid(J.neck, J.c, t); const w = tableAt(WOMAN ? FRONT_W : FRONT, t, 1) + grow;
       R.push([c[0] + px * w, c[1] + py * w]); L.push([c[0] - px * w, c[1] - py * w]);
     }
     return closedPath(R, L, col);
@@ -2295,9 +2391,11 @@ const DEMO = (() => {
     for (const [hip, knee, ank, dx] of [[J.hipR, J.kneeR, J.ankR, 1], [J.hipL, J.kneeL, J.ankL, -1]]) {
       s += shape(hip, knee, 7, 5.2, C.skin, 0.8, 0.8) + shape(knee, ank, 5, 3.3, C.skin, 0.7, 0.9) + shape(hip, mid(hip, knee, 0.56), 7.9, 6.8, C.shorts, 0.4, 0.4);
       s += `<ellipse cx="${f1(ank[0] + dx * 2.4)}" cy="${f1(ank[1] + 2.2)}" rx="5.8" ry="3.6" fill="${C.shoe}"/>`;
+      if (m.includes('hipside') && (dx > 0 || !J.lie)) s += `<g opacity="0.82">${shape([hip[0] + dx * 4, hip[1] - 4], [hip[0] + dx * 4 + (knee[0] - hip[0]) * 0.32, hip[1] + (knee[1] - hip[1]) * 0.32], 4.4, 3, MUS, 0.6, 0.6)}</g>`; // the side of the hip
     }
     s += frontTorso(J, 0.03, 0.78, 0, C.shirt) + frontTorso(J, 0.7, 1, 0.8, C.shorts);
     if (m.includes('chest')) s += `<g opacity="0.82"><ellipse cx="${f1(J.neck[0] - 7.2)}" cy="${f1(J.neck[1] + 12)}" rx="6.6" ry="4.4" fill="${MUS}"/><ellipse cx="${f1(J.neck[0] + 7.2)}" cy="${f1(J.neck[1] + 12)}" rx="6.6" ry="4.4" fill="${MUS}"/></g>`;
+    if (m.includes('upperback')) s += `<g opacity="0.82">${[-1, 1].map((k) => shape([J.neck[0] + k * (7 - 2.6 * (J.sq || 0)), J.neck[1] + 9], [J.neck[0] + k * (5 - 2.4 * (J.sq || 0)), J.neck[1] + 21], 3.2, 2.6, MUS, 0.8, 0.8)).join('')}</g>`; // between the shoulder blades
     s += shape(J.neck, J.head, 4.2, 3.8, C.skin);
     const hu = unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const h = J.head;
     if (C.mono) s += ci(h, HR, C.skin);
@@ -2309,6 +2407,7 @@ const DEMO = (() => {
         s += `<ellipse cx="${f1(h[0])}" cy="${f1(h[1] - 6)}" rx="7.6" ry="3.2" fill="${C.hair}"/>`;
         s += ci([h[0] - 3.2, h[1] + 0.2], 0.9, C.hair) + ci([h[0] + 3.2, h[1] + 0.2], 0.9, C.hair);
       }
+      if (WOMAN) s += backToCamera ? ln([h[0], h[1] + 6], [h[0], h[1] + 28], 5.4, C.hair) + ci([h[0], h[1] + 31], 2.2, C.hair) : ln([h[0] - 8.4, h[1] + 2], [h[0] - 9.2, h[1] + 13], 4, C.hair) + ln([h[0] - 9.2, h[1] + 13], [h[0] - 8.6, h[1] + 21], 3, C.hair); // the plait
     }
     for (const [so, el, ha] of [[J.shoR, J.elbR, J.handR], [J.shoL, J.elbL, J.handL]]) {
       s += ci(so, 5.4, C.skin) + shape(so, el, 5, 4, C.skin, 0.6, 0.6) + shape(el, ha, 4, 3, C.skin, 0.4, 0.4) + ci(ha, 3.4, C.skin);
@@ -2318,7 +2417,7 @@ const DEMO = (() => {
   }
   // A soft shadow on the floor under whatever the figure stands, sits or lies on.
   function groundShadow(J) {
-    const xs = (J.view === 'front' ? [J.ankR, J.ankL] : [J.ank, J.ankF, J.hip]).map((p) => p[0]);
+    const xs = (J.lie ? [turn(J.c, J.head), turn(J.c, J.ankL)] : J.view === 'front' ? [J.ankR, J.ankL] : [J.ank, J.ankF, J.hip]).map((p) => p[0]);
     const a = Math.min(...xs); const b = Math.max(...xs);
     return `<ellipse cx="${f1((a + b) / 2)}" cy="${G + 2}" rx="${f1((b - a) / 2 + 22)}" ry="3.4" fill="var(--ground-shadow)"/>`;
   }
@@ -2440,6 +2539,10 @@ const DEMO = (() => {
     chair: () => rc(88, 52, 8, 64, 3, PAD) + rc(100, 88, 36, 6, 3, PAD) + pl([[92, 116], [92, G]], 3.5, STEEL) + pl([[132, 94], [132, G]], 3.5, STEEL) + pl([[92, 160], [132, 160]], 3, STEEL),
     footplate: (J, o) => ln(o.a, o.b, 5, STEEL),
     armPads: (J) => ln(J.elbR, J.handR, 13, PAD) + ln(J.elbL, J.handL, 13, PAD),
+    // hip abduction machine: two pads outside the knees, on arms that swing out from under the seat
+    kneeWings: (J, o) => [[J.kneeR, 1], [J.kneeL, -1]].map(([k, dx]) => pl([[o.x, o.y], [o.x + dx * 10, o.y + 6], [k[0] + dx * 9.5, k[1] + 9]], 3, STEEL) + ln([k[0] + dx * 9.5, k[1] - 7], [k[0] + dx * 9.5, k[1] + 9], 7, PAD)).join(''),
+    roll: (J, o) => ci(o.at, o.r || 5, PAD), // a rolled towel
+    plumb: (J) => `<line x1="${f1(J.ank[0])}" y1="${f1(J.head[1] - 14)}" x2="${f1(J.ank[0])}" y2="${G}" stroke="${LOAD}" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>`, // a straight line up from the ankle
   };
   function roller(J, o) {
     // a pad on the shin: o.at along the shin, o.side +1 behind the leg, -1 in front
@@ -2450,7 +2553,7 @@ const DEMO = (() => {
     const s = o.side || -1;
     return [p[0] + (-vy / L) * 8 * s, p[1] + (vx / L) * 8 * s];
   }
-  const FRONT_PROPS = new Set(['db', 'bar', 'rope', 'handle', 'wheel', 'lever', 'roller', 'shoulderPad', 'sled', 'hackRig', 'kneePad', 'cable']);
+  const FRONT_PROPS = new Set(['db', 'bar', 'rope', 'handle', 'wheel', 'lever', 'roller', 'shoulderPad', 'sled', 'hackRig', 'kneePad', 'kneeWings', 'cable']);
 
   /* ---------- the library ---------- */
   const STAND = { hip: [112, 108], t: 180, f: [112, 183], kh: [1, 0] };
@@ -2470,6 +2573,74 @@ const DEMO = (() => {
   const ell = Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return [[118 + 20 * Math.cos(a), 170 + 6 * Math.sin(a)], [118 - 20 * Math.cos(a), 170 - 6 * Math.sin(a)], Math.cos(a)]; });
 
   const RAW = [
+    /* ---------------- knee-friendly: small bends, slow, easy to stop ---------------- */
+    { id: 'gobletsit', name: 'Goblet sit to stand', g: 'Legs', re: /goblet.*(sit|high (box|bench))/i,
+      frames: [pose(STAND, { t: 178, h: [123, 76], eh: [0, 1] }), pose(STAND, { hip: [95, 121], t: 152, h: [130, 96], eh: [0, 1] }), pose(STAND, { hip: [86, 130], t: 168, h: [110, 100], eh: [0, 1] }), pose(STAND, { hip: [95, 121], t: 150, h: [131, 97], eh: [0, 1] })],
+      beats: [['Push your hips back', 1], ['Sit down slowly', 1.2], ['Lean your chest forward', 0.6], ['Stand up through your heels', 1]],
+      props: [['box', { x1: 50, x2: 96, y: 139 }, 'b'], ['db', { who: 'mid', style: 'vert', dy: 2 }]], mus: ['quads', 'glutes'], thumb: 2,
+      kit: 'A bench or box a little above knee height, and one dumbbell', setup: 'Stand just in front of the box, feet hip-width. Hold the dumbbell upright against your chest.',
+      cues: ['Push your hips back and sit down slowly, over 3 seconds', 'Knees stay in line with your toes and never past 90°', 'Stand up through your heels, and stop just short of locking your knees'], feel: 'Thighs and glutes' },
+    { id: 'sitstand', name: 'Sit to stand', g: 'Legs', re: /sit[- ]to[- ]stand|chair stand|box squat to a high/i,
+      frames: [pose(STAND, { t: 178, ua: 84, fa: 92 }), pose(STAND, { hip: [95, 121], t: 152, ua: 92, fa: 98 }), pose(STAND, { hip: [86, 130], t: 168, ua: 86, fa: 94 }), pose(STAND, { hip: [95, 121], t: 150, ua: 92, fa: 98 })],
+      beats: [['Push your hips back', 1], ['Sit down slowly', 1.2], ['Lean your chest forward', 0.6], ['Stand up through your heels', 1]],
+      props: [['box', { x1: 50, x2: 96, y: 139 }, 'b']], mus: ['quads', 'glutes'], thumb: 2,
+      kit: 'A bench, box or firm chair a little above knee height', setup: 'Stand just in front of the box, feet hip-width, arms reaching forward for balance.',
+      cues: ['Push your hips back and sit down slowly, over 3 seconds', 'Knees stay in line with your toes', 'Stand up through your heels, and stop just short of locking your knees'], feel: 'Thighs and glutes' },
+    { id: 'wallsit', name: 'Wall sit', g: 'Legs', re: /wall sit/i, hold: true,
+      frames: [{ hip: [97, 111], t: 180, f: [112, 183], kh: [1, 0], ua: 4, fa: 10 }, { hip: [97, 122], t: 180, f: [120, 183], kh: [1, 0], ua: 6, fa: 34 }, { hip: [97, 122], t: 180, f: [120, 183], kh: [1, 0], ua: 6, fa: 34 }],
+      beats: [['Slide down a little', 1.4], ['Hold, weight in your heels', 4], ['Slide back up', 1.4]],
+      props: [['wall', { x1: 52, x2: 89 }, 'b']], mus: ['quads', 'glutes'],
+      kit: 'A smooth wall', setup: 'Lean your back flat on the wall with your feet about one step in front of it, hip-width.',
+      cues: ['Slide down only until your knees bend a little', 'Keep your knees over your ankles, not past your toes', 'Breathe, and slide back up before it shakes'], feel: 'Front of your thighs' },
+    { id: 'slr', name: 'Straight-leg raise', g: 'Legs', re: /straight[- ]leg raise/i,
+      frames: [{ hip: [92, 180], t: -90, th: 90, sn: 90, ft: 178, ff: [126, 182], khF: [0, -1], ua: 90, fa: 90 }, { hip: [92, 180], t: -90, th: 124, sn: 124, ft: 210, ff: [126, 182], khF: [0, -1], ua: 90, fa: 90 }],
+      beats: [['Tighten your thigh, lift the straight leg', 1.2], ['Lower in 2 seconds', 2]],
+      props: [['mat', { x1: 20, x2: 186 }, 'b']], mus: ['quads', 'hipflex'],
+      kit: 'Floor mat (later, a light ankle weight)', setup: 'Lie on your back. Bend one knee with that foot flat. Keep the other leg straight.',
+      cues: ['Tighten the thigh first, so the knee stays straight', 'Lift only as high as the other knee', 'Lower slowly, then change legs after the set'], feel: 'Front of your thigh' },
+    { id: 'quadset', name: 'Thigh squeeze', g: 'Legs', re: /thigh squeeze|quad set/i,
+      frames: [{ hip: [84, 178], t: -166, th: 104, sn: 74, ft: 168, ff: [120, 182], khF: [0, -1], h: [58, 180], eh: [-1, 0] }, { hip: [84, 178], t: -166, th: 98, sn: 82, ft: 184, ff: [120, 182], khF: [0, -1], h: [58, 180], eh: [-1, 0] }, { hip: [84, 178], t: -166, th: 98, sn: 82, ft: 184, ff: [120, 182], khF: [0, -1], h: [58, 180], eh: [-1, 0] }],
+      beats: [['Press the back of your knee down', 1], ['Hold for 5 seconds', 2.6], ['Let go', 0.9]],
+      props: [['mat', { x1: 40, x2: 180 }, 'b'], ['roll', { at: [122, 181], r: 6 }, 'b']], mus: ['quads'], thumb: 1,
+      kit: 'Floor mat and a small rolled towel', setup: 'Sit with one leg straight and a small rolled towel under that knee. Lean back on your hands.',
+      cues: ['Press the back of your knee down into the towel', 'Feel the front of your thigh go hard, and hold for 5 seconds', 'Let go fully before the next one'], feel: 'Front of your thigh' },
+    { id: 'sideleg', name: 'Side-lying leg raise', g: 'Legs', re: /side[- ]lying (leg|hip)|side leg raise/i, view: 'front',
+      frames: [{ lie: 1, hip: [100, 169], t: 180, th: 1, sn: 1, th2: -1, sn2: -1, ua: 10, fa: -20, ua2: -177, fa2: -180 }, { lie: 1, hip: [100, 169], t: 180, th: 27, sn: 27, th2: -1, sn2: -1, ua: 10, fa: -20, ua2: -177, fa2: -180 }],
+      beats: [['Lift the top leg', 1.2], ['Lower slowly', 2]],
+      props: [['mat', { x1: 22, x2: 196 }, 'b']], mus: ['hipside'],
+      kit: 'Floor mat (later, a light ankle weight)', setup: 'Lie on your side in one straight line, head on your arm. Bend the bottom knee a little if you wobble.',
+      cues: ['Keep the top leg straight, toes pointing forward', 'Lift about 30 cm without rolling back', 'Lower slowly. Do both sides'], feel: 'Side of your hip' },
+    { id: 'clamshell', name: 'Clamshell', g: 'Legs', re: /clam/i, view: 'front',
+      frames: [{ lie: 1, hip: [112, 165], t: 180, th: -14, thL: 29, sn: 16, shL: 29, th2: -14, thL2: 29, sn2: 16, shL2: 29, ua: 10, fa: -20, ua2: -177, fa2: -180 }, { lie: 1, hip: [112, 165], t: 180, th: 43, thL: 36, sn: -40, shL: 36, th2: -14, thL2: 29, sn2: 16, shL2: 29, ua: 10, fa: -20, ua2: -177, fa2: -180 }],
+      beats: [['Open the top knee, feet together', 1.2], ['Close slowly', 1.8]],
+      props: [['mat', { x1: 30, x2: 186 }, 'b']], mus: ['hipside'],
+      kit: 'Floor mat (and a loop band above your knees to make it harder)', setup: 'Lie on your side with your knees bent and your feet together, in line with your back.',
+      cues: ['Keep your feet touching and open the top knee', 'Don’t roll your hips back', 'Close slowly. Do both sides'], feel: 'Side of your hip and glutes' },
+    { id: 'abduction', name: 'Hip abduction machine', g: 'Legs', re: /abduct/i, view: 'front',
+      frames: [{ hip: [120, 142], t: 180, thL: 15, th: 6, sn: 0, shL: 31, h: [146, 134], eh: [1, 0.2], ld: 0 }, { hip: [120, 142], t: 180, thL: 27, th: 64, sn: 6, shL: 32, h: [146, 134], eh: [1, 0.2], ld: 1 }],
+      beats: [['Press your knees out', 1], ['Bring them in slowly', 2]],
+      props: [['stack', { x: 190, top: 70 }, 'b'], ['padline', { a: [120, 68], b: [120, 138], w: 40 }, 'b'], ['seat', { x1: 96, x2: 144, y: 148 }, 'b'], ['kneeWings', { x: 120, y: 160 }]], mus: ['hipside'],
+      kit: 'Hip abduction machine', setup: 'Sit with your back on the pad and your knees inside the pads. Start with the pads close together.',
+      cues: ['Press your knees out as far as is comfortable', 'Keep your back on the pad', 'Come back slowly, without letting the plates touch'], feel: 'Side of your hips. These muscles stop your knee from falling inward' },
+    { id: 'legpress-part', name: 'Leg press, partial range', g: 'Legs', re: /leg press.*(partial|part|half|short)|(partial|half)[- ](range )?leg press/i,
+      frames: [{ hip: [92, 150], t: 225, f: [154.4, 117.4], kh: [0.3, -1], ft: 225, h: [96, 152], eh: [0, -1] }, { hip: [92, 150], t: 225, f: [144.8, 127], kh: [0.3, -1], ft: 225, h: [96, 152], eh: [0, -1] }],
+      beats: [['Lower a short way', 2], ['Press through your heels', 1]],
+      props: [['steel', { pts: [[118, 166], [186, 98], [186, G]], w: 4 }, 'b'], ['padTor', { off: -9, e0: 4, e1: 12, post: 70 }, 'b'], ['padline', { a: [80, 159], b: [104, 159] }, 'b'], ['sled', {}]], mus: ['quads', 'glutes'],
+      kit: '45° leg press machine', setup: 'Back and hips flat on the pads, feet hip-width and high on the platform. Set the safety stop so it can’t come lower than you want.',
+      cues: ['Lower only a short way: your knees never pass 90°', 'Knees follow the line of your toes, never falling in', 'Press through your heels and stop before your knees lock'], feel: 'Thighs and glutes' },
+    { id: 'lowstep', name: 'Low step-up', g: 'Legs', re: /low step|step-?ups?.*\blow\b/i,
+      frames: [{ hip: [114, 111], t: 172, f: [140, 164], ff: [108, 183], kh: [1, 0], ...HANG }, { hip: [130, 95], t: 175, f: [140, 164], ff: [126, 164], khF: [1, -0.3], ...HANG }, { hip: [139, 90], t: 180, f: [140, 164], ff: [136, 163], ...HANG }, { hip: [130, 95], t: 175, f: [140, 164], ff: [126, 164], khF: [1, -0.3], ...HANG }],
+      beats: [['Press through the top foot', 0.8], ['Stand tall', 0.5], ['Step down slowly', 0.9], ['Back foot to the floor', 0.6]],
+      props: [['box', { x1: 126, x2: 180, y: 170 }, 'b']], mus: ['quads', 'glutes'], thumb: 0,
+      kit: 'A step 15-20 cm high, about one stair', setup: 'Stand close to the step with one whole foot on it. Hold a rail if you want to.',
+      cues: ['Press through the whole top foot', 'Knee points the same way as your toes', 'Step down slowly and quietly'], feel: 'Thigh and glutes of the top leg' },
+    { id: 'balance', name: 'Single-leg balance', g: 'Legs', re: /(single|one)[- ]leg (balance|stand)/i, hold: true,
+      frames: [{ hip: [112, 109], t: 180, th: 9, sn: -9, thF: 9, snF: -9, h: [143, 103], eh: [0, 1], hf: null, uaF: 2, faF: 6 }, { hip: [112, 109], t: 180, th: 9, sn: -9, thF: 34, snF: -42, ftF: 60, h: [143, 103], eh: [0, 1], hf: null, uaF: 2, faF: 6 }, { hip: [112, 109], t: 180, th: 9, sn: -9, thF: 34, snF: -42, ftF: 60, h: [143, 103], eh: [0, 1], hf: null, uaF: 2, faF: 6 }],
+      beats: [['Lift one foot', 1.2], ['Stand still, knee soft', 4], ['Put it down', 1.2]],
+      props: [['steel', { pts: [[132, 106], [172, 106]], w: 5 }, 'b'], ['steel', { pts: [[152, 106], [152, G]], w: 4 }, 'b'], ['steel', { pts: [[138, G - 1], [166, G - 1]], w: 4 }, 'b']], mus: ['quads', 'glutes'],
+      kit: 'A rail, a machine or the back of a chair to hold', setup: 'Stand on one leg with that knee slightly bent. Rest a hand on the rail.',
+      cues: ['Keep your knee soft, over your middle toes', 'Hips level, eyes on one spot', 'Hold on as much as you need. Do both legs'], feel: 'Around your knee, hip and ankle' },
+
     /* ---------------- legs ---------------- */
     { id: 'goblet', name: 'Goblet squat', g: 'Legs', re: /goblet/i,
       frames: [pose(STAND, { t: 178, h: [123, 76], eh: [0, 1] }), pose(STAND, { hip: [90, 150], t: 152, h: [122, 124], kh: [1, -0.2] })],
@@ -2593,6 +2764,12 @@ const DEMO = (() => {
       cues: ['Lower your heels for a deep stretch', 'Rise as high as you can onto your toes', 'Pause at the top; knees straight but not locked'], feel: 'Calves' },
 
     /* ---------------- push ---------------- */
+    { id: 'wallpush', name: 'Wall push-up', g: 'Push', re: /wall push/i,
+      frames: [pose(plank([92, 183], [124, 66.5]), { h: [170, 74], eh: [-0.3, 1], ft: 88 }), pose(plank([92, 183], [146, 74.6]), { h: [170, 74], eh: [-0.3, 1], ft: 78 })],
+      beats: [['Bring your chest to the wall', 1.6], ['Push away', 1]],
+      props: [['wall', { x1: 173, x2: 214 }, 'b']], mus: ['chest', 'triceps'],
+      kit: 'A wall', setup: 'Stand an arm’s length from the wall, hands on it at shoulder height, body in one straight line.',
+      cues: ['Bend your elbows and bring your chest toward the wall', 'Stay straight from head to heels', 'Push away. Step your feet back to make it harder'], feel: 'Chest and the back of your arms' },
     { id: 'inclinepush', name: 'Incline push-up', g: 'Push', re: /incline push/i,
       frames: [pose(plank(ipu.a, ipu.top), { h: [170, 150], eh: [-0.6, -1], ft: 20 }), pose(plank(ipu.a, ipu.bot), { h: [170, 150], eh: [-0.6, -1], ft: 20 })],
       beats: [['Lower your chest to the bench', 1.6], ['Push the bench away', 1]],
@@ -2836,6 +3013,18 @@ const DEMO = (() => {
       props: [['wall', { x1: 60, x2: 101 }, 'b']], mus: ['neck'],
       kit: 'A wall', setup: 'Stand with your back and shoulders against a wall, eyes level, arms relaxed.',
       cues: ['Slide your chin straight back, as if making a double chin', 'Let the back of your head touch the wall without tipping it up', 'Hold for 5 seconds, then ease off'], feel: 'The front of your neck, and a light stretch at the base of your skull' },
+    { id: 'squeeze', name: 'Shoulder blade squeeze', g: 'Posture', re: /shoulder[- ]blade squeeze|scap(ular)? (squeeze|retraction)/i, view: 'front', away: true, vb: [66, 24, 108, 90],
+      frames: [{ hip: [120, 108], t: 180, ua: 14, fa: 8, th: 4, sn: 2, sq: 0 }, { hip: [120, 108], t: 180, ua: 30, uaL: 25, fa: -4, th: 4, sn: 2, sq: 1 }, { hip: [120, 108], t: 180, ua: 30, uaL: 25, fa: -4, th: 4, sn: 2, sq: 1 }],
+      beats: [['Pull your shoulder blades together', 1], ['Hold for 5 seconds', 2.6], ['Let go', 0.9]],
+      props: [], mus: ['upperback'], thumb: 1,
+      kit: 'Nothing', setup: 'Sit or stand tall with your arms by your sides.',
+      cues: ['Pull your shoulder blades back and together', 'Keep your shoulders down, away from your ears', 'Hold for 5 seconds, then let go'], feel: 'Between your shoulder blades' },
+    { id: 'softknees', name: 'Soft knees', g: 'Posture', re: /soft knees?/i,
+      frames: [{ hip: [118, 109], t: 185, th: -10, sn: 2, ...HANG }, { hip: [111, 111], t: 180, th: 15, sn: -14, ...HANG }, { hip: [111, 111], t: 180, th: 15, sn: -14, ...HANG }],
+      beats: [['Bend your knees a tiny bit', 1.3], ['Hips stay over your ankles', 3], ['This is what locked looks like', 1.6]],
+      props: [['plumb', {}, 'f']], mus: ['quads', 'abs'],
+      kit: 'Nothing', setup: 'Stand side-on to a mirror. Check whether your knees push backwards past straight.',
+      cues: ['Unlock your knees: a tiny bend is enough', 'Bring your hips back, over your ankles', 'Do it every time you wait in a line'], feel: 'Lightly in your thighs and lower belly' },
     { id: 'doorstretch', name: 'Doorway chest stretch', g: 'Posture', re: /door.*stretch|(chest|pec) stretch/i,
       frames: [
         { hip: [104, 112], t: 178, f: [128, 183], ff: [90, 180], ftF: 60, ua: -90, uaL: -5.4, fa: 180 },
@@ -2993,27 +3182,31 @@ const DEMO = (() => {
   function scene(m, fr, opts) {
     const o = opts || {};
     const J = solve(m, fr);
-    const body = m.view === 'front' ? figFront(J, m.mus, o.mono, m.away) : figSide(J, m.mus, o.mono);
+    const lay = (K, svg) => (K.lie ? `<g transform="rotate(-90 ${f1(K.c[0])} ${f1(K.c[1])})">${svg}</g>` : svg);
+    const body = m.view === 'front' ? lay(J, figFront(J, m.mus, o.mono, m.away)) : figSide(J, m.mus, o.mono);
     let s = '';
     if (!o.mono) s += `<rect x="-40" y="${G}" width="320" height="40" fill="var(--floor)"/>` + ln([-40, G], [280, G], 1.5, 'var(--floor-line)') + groundShadow(J);
     if (o.ghost) {
       const Jg = solve(m, o.ghost);
-      s += `<g opacity="0.28">${m.view === 'front' ? figFront(Jg, [], true, m.away) : figSide(Jg, [], true)}</g>`;
+      s += `<g opacity="0.28">${m.view === 'front' ? lay(Jg, figFront(Jg, [], true, m.away)) : figSide(Jg, [], true)}</g>`;
     }
     s += drawProps(m, J, 'b') + body + drawProps(m, J, 'f');
     return s;
   }
   function bounds(m, fr) {
     const J = solve(m, fr);
-    const pts = Object.values(J).filter((v) => Array.isArray(v) && v.length === 2 && typeof v[0] === 'number');
+    const pts = Object.values(J).filter((v) => Array.isArray(v) && v.length === 2 && typeof v[0] === 'number').map((p) => (J.lie ? turn(J.c, p) : p));
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     return [x0 - 14, y0 - 14, x1 + 14, y1 + 12];
   }
   const THUMBS = new Map();
-  function thumb(m) {
+  function thumb(m, who) {
     if (!m) return '';
-    if (THUMBS.has(m.id)) return THUMBS.get(m.id);
+    const key = m.id + (who === 'woman' ? '|w' : '');
+    if (THUMBS.has(key)) return THUMBS.get(key);
+    const was = WOMAN;
+    WOMAN = who === 'woman';
     const fr = m.frames[Math.min(m.thumb, m.frames.length - 1)];
     const [x0, y0, x1, y1] = m.vb ? [m.vb[0], m.vb[1], m.vb[0] + m.vb[2], m.vb[1] + m.vb[3]] : bounds(m, fr);
     const w = x1 - x0;
@@ -3022,7 +3215,8 @@ const DEMO = (() => {
     const vx = x0 - (s - w) / 2;
     const vy = y0 - (s - h) / 2;
     const svg = `<svg viewBox="${f1(vx)} ${f1(vy)} ${f1(s)} ${f1(s)}" aria-hidden="true">${scene(m, fr, { mono: true })}</svg>`;
-    THUMBS.set(m.id, svg);
+    WOMAN = was;
+    THUMBS.set(key, svg);
     return svg;
   }
 
@@ -3091,8 +3285,10 @@ const DEMO = (() => {
     if (document.visibilityState === 'visible') for (const st of live) st.last = performance.now();
   });
 
+  const figure = (kind) => { WOMAN = kind === 'woman'; }; // which person the big demo shows; the plan says
+
   return {
-    find, forCardio, thumb, mount, toggle, speed, byId: (id) => BY_ID[id] || null,
+    figure, find, forCardio, thumb, mount, toggle, speed, byId: (id) => BY_ID[id] || null,
     list: () => MOVES.concat([BOX_GOBLET]).filter((m) => m.id !== 'goblet-box'),
     groups: ['Legs', 'Push', 'Pull', 'Core', 'Posture', 'Cardio'],
     _scene: scene, _stateAt: stateAt, _all: () => MOVES.concat([BOX_GOBLET]),
@@ -3105,13 +3301,13 @@ const DEMO = (() => {
 const GUIDE = (() => {
   'use strict';
   const AREA = {
-    Chest: ['pushup', 'inclinepush', 'dbbench', 'incline', 'bench', 'chestpress', 'pecdeck', 'fly'],
+    Chest: ['pushup', 'inclinepush', 'wallpush', 'dbbench', 'incline', 'bench', 'chestpress', 'pecdeck', 'fly'],
     Back: ['pulldown', 'assisted', 'pullup', 'cablerow', 'csrow', 'onearm', 'bbrow', 'facepull'],
     Shoulders: ['ohp', 'machinepress', 'dbpress', 'lateral', 'reardelt'],
     Arms: ['pushdown', 'ohext', 'dip', 'hammer', 'cablecurl', 'curl'],
-    Legs: ['goblet', 'goblet-box', 'squat', 'hack', 'legpress', 'rdl', 'rdlbb', 'trapbar', 'deadlift', 'pullthrough', 'hipthrust', 'bridge', 'bulgarian', 'split', 'lunge', 'revlunge', 'stepup', 'legext', 'lyingcurl', 'seatedcurl', 'calf'],
+    Legs: ['goblet', 'goblet-box', 'squat', 'hack', 'legpress', 'rdl', 'rdlbb', 'trapbar', 'deadlift', 'pullthrough', 'hipthrust', 'bridge', 'bulgarian', 'split', 'lunge', 'revlunge', 'stepup', 'legext', 'lyingcurl', 'seatedcurl', 'calf', 'sitstand', 'gobletsit', 'wallsit', 'slr', 'quadset', 'sideleg', 'clamshell', 'abduction', 'legpress-part', 'lowstep', 'balance'],
     Core: ['sideplank', 'plank', 'deadbug', 'birddog', 'pallof', 'cablecrunch', 'kneeraise', 'abwheel', 'carry'],
-    Posture: ['chintuck', 'doorstretch', 'backext'],
+    Posture: ['chintuck', 'squeeze', 'doorstretch', 'softknees', 'backext'],
     Cardio: ['incline-walk', 'run', 'bike', 'rower', 'elliptical', 'stairs', 'walk'],
   };
   const AREA_OF = {};
@@ -3120,12 +3316,12 @@ const GUIDE = (() => {
   // What kind of equipment it is decides the "start light" advice and the order in the picker (machines first).
   const TYPE = {};
   for (const [t, ids] of Object.entries({
-    machine: ['chestpress', 'pecdeck', 'machinepress', 'pulldown', 'assisted', 'dip', 'cablerow', 'legpress', 'hack', 'legext', 'lyingcurl', 'seatedcurl', 'calf', 'pushdown', 'cablecurl', 'facepull', 'pullthrough', 'cablecrunch', 'pallof', 'fly', 'hipthrust', 'reardelt'],
-    dumbbell: ['goblet', 'goblet-box', 'rdl', 'incline', 'dbbench', 'dbpress', 'lateral', 'ohext', 'hammer', 'curl', 'csrow', 'onearm', 'bulgarian', 'carry'],
+    machine: ['chestpress', 'pecdeck', 'machinepress', 'pulldown', 'assisted', 'dip', 'cablerow', 'legpress', 'hack', 'legext', 'lyingcurl', 'seatedcurl', 'calf', 'pushdown', 'cablecurl', 'facepull', 'pullthrough', 'cablecrunch', 'pallof', 'fly', 'hipthrust', 'reardelt', 'abduction', 'legpress-part'],
+    dumbbell: ['goblet', 'goblet-box', 'gobletsit', 'rdl', 'incline', 'dbbench', 'dbpress', 'lateral', 'ohext', 'hammer', 'curl', 'csrow', 'onearm', 'bulgarian', 'carry'],
     barbell: ['squat', 'rdlbb', 'deadlift', 'trapbar', 'bench', 'ohp', 'bbrow'],
-    body: ['pushup', 'inclinepush', 'bridge', 'pullup', 'stepup', 'lunge', 'revlunge', 'split', 'kneeraise', 'abwheel', 'birddog', 'deadbug', 'backext'],
-    gentle: ['chintuck', 'doorstretch'],
-    hold: ['plank', 'sideplank'],
+    body: ['pushup', 'inclinepush', 'wallpush', 'sitstand', 'slr', 'sideleg', 'clamshell', 'lowstep', 'bridge', 'pullup', 'stepup', 'lunge', 'revlunge', 'split', 'kneeraise', 'abwheel', 'birddog', 'deadbug', 'backext'],
+    gentle: ['chintuck', 'doorstretch', 'squeeze', 'softknees', 'quadset'],
+    hold: ['plank', 'sideplank', 'wallsit', 'balance'],
     cardio: ['incline-walk', 'run', 'bike', 'rower', 'elliptical', 'stairs', 'walk'],
   })) for (const id of ids) TYPE[id] = t;
   const ASK_STAFF = new Set(['squat', 'rdlbb', 'deadlift', 'trapbar', 'bench', 'ohp', 'bbrow', 'pullup', 'abwheel', 'bulgarian']);
@@ -3200,6 +3396,20 @@ const GUIDE = (() => {
     kneeraise: ['Swinging your legs', 'Using momentum instead of your abs'],
     abwheel: ['Letting your hips sag', 'Rolling out too far too soon'],
     carry: ['Leaning to one side', 'Shrugging your shoulders up'],
+    sitstand: ['Dropping the last part onto the box', 'Letting your knees fall inward', 'Snapping your knees straight at the top'],
+    gobletsit: ['Dropping the last part onto the box', 'Letting your knees fall inward', 'Going up in weight before your knee has had a quiet day after'],
+    wallsit: ['Sliding down too far, so your knees bend past 90°', 'Holding your breath'],
+    slr: ['Letting the knee bend as you lift', 'Arching your lower back', 'Swinging the leg up fast'],
+    quadset: ['Holding your breath', 'Lifting the whole leg instead of pressing the knee down'],
+    sideleg: ['Rolling your hips back', 'Turning your toes up to the ceiling'],
+    clamshell: ['Rolling your hips back to open wider', 'Letting your feet come apart'],
+    abduction: ['Swinging the pads out', 'Letting the plates slam as you come back'],
+    'legpress-part': ['Lowering past 90°', 'Locking your knees at the top', 'Letting your knees fall inward'],
+    lowstep: ['Pushing off the back foot', 'Letting your knee fall inward', 'Dropping down instead of stepping down'],
+    balance: ['Locking the knee you stand on', 'Letting that knee fall inward', 'Turning your body on a planted foot'],
+    wallpush: ['Letting your hips sag', 'Shrugging your shoulders up'],
+    squeeze: ['Shrugging your shoulders up', 'Pushing your ribs forward'],
+    softknees: ['Bending so much that it becomes a squat', 'Pushing your hips forward again after a few seconds'],
     chintuck: ['Tipping your head up or down instead of sliding it back', 'Pushing so hard that your neck aches'],
     doorstretch: ['Arching your lower back to get further', 'Shrugging your shoulders up to your ears'],
     backext: ['Coming up past a straight line', 'Rounding your back and dropping down fast'],
@@ -3636,8 +3846,163 @@ const WEAR = (() => {
   return { draw, parts: Object.keys(PARTS), mix: mixc, lum, _b: B };
 })();
 
+/* ================= outfits, for a woman =================
+   The same idea as WEAR: one figure seen from the front, dressed from parts, each part in one colour with its own shade side
+   and folds. The left arm hangs down, the right hand rests on the hip. Skin, hair, lips and jewellery colours come with the
+   person's own looks plan. Units: the figure stands on y 380, the head is drawn at double size and scaled down. */
+const WEARW = (() => {
+  'use strict';
+  const { mix, lum } = WEAR;
+  const MARK = '#FFC21A'; const INK = '#161A30'; const NAVY = '#22335A';
+  const f1 = (v) => v.toFixed(1);
+  // The shade side, a fold line and a lit seam for a cloth colour. Near-black cloth gets lighter folds.
+  const dark = (c) => (lum(c) < 0.05 ? mix(c, '#FFFFFF', 0.08) : lum(c) > 0.7 ? mix(c, '#5C5148', 0.16) : mix(c, '#05070F', 0.24));
+  const fold = (c) => (lum(c) < 0.05 ? mix(c, '#FFFFFF', 0.2) : lum(c) > 0.7 ? mix(c, '#5C5148', 0.32) : mix(c, '#05070F', 0.42));
+  const lite = (c) => mix(c, '#FFFFFF', 0.2);
+  const P = (d, f) => `<path d="${d}" fill="${f}"/>`;
+  const L = (d, c, w = 1.4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const hexOr = (c, d) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : d);
+  const PERSON = { skin: '#C9A27E', skinShade: '#A47C5B', hair: '#3A302B', lips: '#A5605A', gold: '#E0A83A', top: '#22335A' };
+  const who = (p) => { const o = {}; for (const k of Object.keys(PERSON)) o[k] = hexOr(p && p[k], PERSON[k]); return o; };
+
+  /* ---------- the face, 120 units wide. A zone in `on` turns yellow, to show where a product goes ---------- */
+  function face(o, on) {
+    const has = (z) => on.includes(z); const y = (z, c) => (has(z) ? MARK : c); const D = o.hair; const N = o.skinShade;
+    return P('M29 57c0-17 13-27 31-27s31 10 31 27v14c0 13-1.500 22-6 30.500-5 10-14 17-25 17s-20-7-25-17c-4.500-8.500-6-17.500-6-30.500z', y('face', o.skin))
+      + (has('treat') ? P('M31 56c1-14 12-23 29-23s28 9 29 23c-4-3-9-5-15-5-6 0-10 2-14 2s-8-2-14-2-11 2-15 5zM31 78c4 3 9 4 14 3 3 0 5 3 5 7-1 5-4 8-5 12-1 3 0 6 2 8 3 4 8 5 13 5s10-1 13-5c2-2 3-5 2-8-1-4-4-7-5-12 0-4 2-7 5-7 5 1 10 0 14-3-1 10-3 18-8 25-5 9-12 14-21 14s-16-5-21-14c-5-7-7-15-8-25z', MARK) : '')
+      + (has('trim') ? P('M31 74c3 5 6 9 9 16 2 6 4 9 8 11l-4 8c-8-8-12-20-13-35zM89 74c-3 5-6 9-9 16-2 6-4 9-8 11l4 8c8-8 12-20 13-35zM50 97q10-6 20 0l2-4q-12-6-24 0zM49 109q11 7 22 0-3 8-11 8t-11-8z', MARK) : '')
+      + (has('cheeks') ? P('M30.500 87c5-7 12-10 17-8 2 5-1 12-7 15-4 2-7 1-8-1zM89.500 87c-5-7-12-10-17-8-2 5 1 12 7 15 4 2 7 1 8-1z', MARK) : '')
+      + P('M53.500 58.900c-5-1.800-10-2.400-14.200-1.500-3.500.7-5.600 2.900-7 5.800 2.600-1.600 4.900-2.300 7.700-2.400 4-.2 8.400.5 12.500 1.900 2.300.8 3.300-3 1-3.800zM66.500 58.900c5-1.800 10-2.400 14.200-1.500 3.500.7 5.600 2.900 7 5.800-2.600-1.600-4.900-2.300-7.700-2.400-4-.2-8.400.5-12.500 1.900-2.300.8-3.300-3-1-3.800z', y('brows', D))
+      + P('M37 73c2-3.600 5-5 8-5s6 1.500 7.500 5c-2 2-4.500 2.800-7.500 2.800S39 75 37 73zM83 73c-2-3.600-5-5-8-5s-6 1.500-7.500 5c2 2 4.500 2.800 7.500 2.800S81 75 83 73z', '#FBF6F0')
+      + `<g fill="#2A1A14"><circle cx="45.200" cy="71.800" r="3.500"/><circle cx="74.800" cy="71.800" r="3.500"/></g>` + L('M34.500 71.500c3-4 6.500-5 10.500-5s7 2 8.500 6M85.500 71.500c-3-4-6.500-5-10.500-5s-7 2-8.500 6', D, 2.200)
+      + (has('eyes') ? L('M33 72c3-5 7-6.500 12-6.500s8 2 9.500 7M87 72c-3-5-7-6.500-12-6.500s-8 2-9.500 7M36.500 76.500q8.500 4.500 16.500 0M83.500 76.500q-8.500 4.500-16.500 0', MARK, 3) : '')
+      + (has('under') ? P('M37 79q8 5 16 0l0 4q-8 4-16-1zM83 79q-8 5-16 0l0 4q8 4 16-1z', MARK) : '')
+      + L('M54 88c-1.500 3 0 5.500 2.500 5M66 88c1.500 3 0 5.500-2.500 5M57.500 93.500q2.500 1.500 5 0', N, 1.700)
+      + P('M47.500 100c4.500.4 7.500-2.200 9.800-2.200 1.100 0 1.800.8 2.700.8s1.600-.8 2.700-.8c2.300 0 5.300 2.600 9.800 2.200-2.300 6.600-7.300 9.900-12.500 9.900s-10.200-3.300-12.500-9.900z', y('lips', o.lips)) + L('M48.200 100.300q5.600 3.900 11.800 3.300 6.200.6 11.800-3.300', has('lips') ? '#E0A20D' : mix(o.lips, '#1A0A0C', 0.45), 1.100)
+      + `<g fill="${o.gold}"><circle cx="28.500" cy="88" r="2.200"/><path d="M28.500 90.500l2.800 5.500a2.900 2.900 0 1 1-5.600 0z"/><circle cx="91.500" cy="88" r="2.200"/><path d="M91.500 90.500l2.800 5.500a2.900 2.900 0 1 1-5.600 0z"/></g>`;
+  }
+  /* ---------- hair: [behind the head, in front of the face], one pair for each style ---------- */
+  const STYLES = ['open', 'layers', 'half', 'bun', 'plait', 'pony', 'bob'];
+  function hair(o, kind) {
+    const D = o.hair; const S = mix(D, '#FFFFFF', 0.17);
+    const H = (d, s) => P(d, D) + (s ? L(s, S, 1.400) : '');
+    const open = H('M60 11C36 11 21 27 20 50c-1 28-5 58-9 92h98c-4-34-8-64-9-92-1-23-16-39-40-39z', 'M24 50q-2 24-6 44M96 50q2 24 6 44');
+    const pulled = H('M28 62C26 36 40 21 60 21s34 15 32 41c-2-10-5-17-10-22-9-6-35-6-44 0-5 5-8 12-10 22z', 'M35 35q9-9 20-11M65 24q12 2 20 11');
+    const cap = H('M27 62C26 34 40 16 60 16s34 18 33 46l-4 38H31z');
+    switch (kind) {
+      case 'layers': return [H('M60 11C36 11 21 27 20 50c-1 20-2 32-9 45 4 0 7-1 9-3-1 14-6 26-13 35 5 0 9-1 13-4-1 7-3 13-6 19h92c-3-6-5-12-6-19 4 3 8 4 13 4-7-9-12-21-13-35 2 2 5 3 9 3-7-13-8-25-9-45-1-23-16-39-40-39z', 'M23 54q-1 20-4 33M97 54q1 20 4 33M20 104q-2 12-7 20M100 104q2 12 7 20'), H('M52 16c-17 2-26 16-26 35 0 17 1 31-4 45 7-6 10-17 10-28 2-22 9-39 22-51zM50 16c26-4 43 9 44 35 0 17-1 31 4 45-7-6-10-17-10-29-2-22-14-38-38-50z', 'M34 30q7-9 15-12M66 17q14 4 21 17')];
+      case 'half': return [H('M60 7c-7 0-12 4-12 9h24c0-5-5-9-12-9z') + open, pulled + H('M29 58c-3 14-2 28-6 42 7-7 10-20 9-34zM91 58c3 14 2 28 6 42-7-7-10-20-9-34z')];
+      case 'bun': return [cap + H('M36 116a24 12 0 0 0 48 0a24 12 0 0 0-48 0z'), pulled + H('M29.500 58c-3 12-2 24-5 34 6-5 8-16 7-28zM90.500 58c3 12 2 24 5 34-6-5-8-16-7-28z')];
+      case 'plait': return [cap, pulled + H('M29.500 58c-3 12-2 24-5 34 6-5 8-16 7-28z')];
+      case 'pony': return [H('M54 14C50 2 60-4 70 0c22 6 34 32 37 72-9-22-20-34-37-46z') + cap, H('M28.500 60C27 37 41 23 60 23s33 14 31.500 37c-2-11-7-19-14-23-9-5-26-5-35 0-7 4-12 12-14 23z', 'M39 35L55 21M49 31L59 20M71 31L63 20M81 35L67 21') + '<rect x="51" y="11" width="18" height="8" rx="4" fill="#D8493E"/>'];
+      case 'bob': return [H('M60 12C36 12 20 28 19 54l-3 54h30V60h28v48h30l-3-54c-1-26-17-42-41-42z'), H('M27 66C24 32 40 17 60 17s36 15 33 49c-1-6-2-11-4-15-12 4-46 4-58 0-2 4-3 9-4 15z', 'M40 28v21M50 23v27M60 22v29M70 23v27M80 28v21')];
+      default: return [open, H('M58 18c-17 2-28 12-29 34-1 13 0 25-1 38-3-14-3-28-2-41 1-20 14-31 37-33zM56 16c20-2 34 8 36 32 1 14 0 28-2 42-2-11-1-24-3-36-3-18-14-28-31-32z', 'M35 27q9-8 20-9M66 17q12 3 19 12')];
+    }
+  }
+  const svg = (box, s, q) => `<svg viewBox="${box}"${q && q.slice ? ' preserveAspectRatio="xMidYMid slice"' : ''} aria-hidden="true">${s}${(q && q.over) || ''}</svg>`;
+  // Head and shoulders: for hairstyles, and for a step that goes on the face, scalp, ends or neck.
+  function head(person, opts) {
+    const q = opts || {}; const o = who(person); const on = q.mark || []; const kind = STYLES.includes(q.style) ? q.style : 'layers'; const [b, f] = hair(o, kind);
+    const y = (z, c) => (on.includes(z) ? MARK : c); const T = o.top; const D = o.hair;
+    let s = b + (on.includes('ends') ? P('M13 112c-1 10-2 20-3 30h28c2-10 2-20 1-30zM107 112c1 10 2 20 3 30H82c-2-10-2-20-1-30z', MARK) : '');
+    s += P('M47 104h26v28H47z', y('neck', o.skinShade)) + P('M46 122h28L60 142z', y('neck', o.skinShade));
+    s += P('M8 142c2-10 12-14 28-17l12-3 12 14 12-14 12 3c16 3 26 7 28 17z', T) + P('M48 122l12 14 12-14 3 1-15 19-15-19z', dark(T)) + face(o, on) + f;
+    if (kind === 'plait') s += [96, 107, 118, 129, 140].map((v, i) => P(`M${84 - (i % 2)} ${v}c-1-7 4-9 8-9s9 2 8 9c-1 6-5 8-8 8s-7-2-8-8z`, D) + L(`M${86 - (i % 2)} ${v + 5}q6 4 12-1`, mix(D, '#FFFFFF', 0.17), 1.500)).join('');
+    if (on.includes('scalp')) s += P('M60 11C41 11 28 20 23 35c8 3 10 4 12 1 5-9 13-14 23-16 12 2 21 7 26 16 2 3 5 2 13-1C92 20 79 11 60 11z', MARK) + L('M58 12l-1 9', D, 1.600);
+    const low = q.slice && on.some((z) => ['lips', 'neck', 'trim', 'ends'].includes(z));
+    return svg(`10 ${low ? 34 : kind === 'pony' ? -3 : 6} 100 ${q.slice ? 100 : 133.3}`, s, q);
+  }
+  // Head to feet, from the front or the back: for a step that goes on the body.
+  function body(person, opts) {
+    const q = opts || {}; const o = who(person); const on = q.mark || []; const B = on.includes('back'); const D = o.hair; const T = o.top;
+    const c = (z) => (on.includes(z) || (on.includes('body') && z !== 'face') ? MARK : o.skin); const S = (d, z, w) => `<path d="${d}" fill="none" stroke="${c(z)}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#E0A20D" stroke="${D}" stroke-width="1.500"/>`;
+    let s = B ? '' : P('M60 5c-13 0-18 9-18 20 0 13-3 22-5 34h46c-2-12-5-21-5-34 0-11-5-20-18-20z', D);
+    s += S('M51 106L50 129L49 147M69 106L70 129L71 147', 'legs', 13) + S('M46 152h-3M74 152h3', 'legs', 7) + P('M54.500 34h11v13h-11z', c('neck'));
+    s += P('M43 48Q60 42 77 48Q82 50 81 58Q79 72 78 78Q80 88 82 96H38Q40 88 42 78Q41 72 39 58Q38 50 43 48Z', B ? c('back') : c('chest'));
+    s += S('M40.500 54L32 77L29 96M79.500 54L88 77L91 96', 'arms', 9.500) + S('M29 101v3M91 101v3', 'hands', 9);
+    s += B ? L('M48.500 45l1 28M71.500 45l-1 28', T, 3.500) + P('M41.500 72q18.500 7 37 0-1 5-.5 9 1.500 8 3.500 15H38.500q2-7 3.500-15 .5-4-.5-9z', T) : P('M47 45l3 1q2 9 10 12 8-3 10-12l3-1 2 13q1 5 5 8-1 7-2 12 2 9 4 18H38q2-9 4-18-1-5-2-12 4-3 5-8z', T);
+    s += P('M38 93h44l2 24H62l-2-9-2 9H36z', NAVY) + (on.includes('elbows') ? ring(31, 78, 5.500) + ring(89, 78, 5.500) : '') + (on.includes('knees') ? ring(50.500, 127, 6) + ring(69.500, 127, 6) : '');
+    s += B ? P('M48 25c0-10 5-14 12-14s12 4 12 14-4 14-7 15h-10c-3-1-7-5-7-15z', D) + `<circle cx="60" cy="10" r="8" fill="${D}"/>` + L('M54 13q6 4 12 0', T, 2.500)
+      : P('M48 24c0-9 5-14 12-14s12 5 12 14c0 9-5 16-12 16s-12-7-12-16z', c('face')) + P('M59 8c-9 1-13 7-13 18 5-4 9-9 11-14 3 6 8 10 17 14 0-11-5-18-15-18z', D) + `<g fill="${D}"><circle cx="55" cy="25" r="1.400"/><circle cx="65" cy="25" r="1.400"/></g>` + L('M56.500 33q3.500 2.500 7 0', o.lips, 1.800);
+    return svg('0 0 120 160', s, q);
+  }
+
+  /* ---------- clothes ---------- */
+  // A sleeve through shoulder, elbow and wrist.
+  function limb(p, w0, w1, f) {
+    const o = []; const q = []; const W = [w0, (w0 + w1) / 2, w1];
+    p.forEach((a, i) => { const b = p[Math.min(i + 1, 2)]; const c = p[Math.max(i - 1, 0)]; const h = Math.atan2(b[1] - c[1], b[0] - c[0]) + Math.PI / 2; const r = W[i] / 2; o.push([a[0] + Math.cos(h) * r, a[1] + Math.sin(h) * r]); q.unshift([a[0] - Math.cos(h) * r, a[1] - Math.sin(h) * r]); });
+    const [a, b, c] = o; const [d, e, g] = q;
+    return `<path d="M${a.map(f1)}Q${b.map(f1)} ${c.map(f1)}L${d.map(f1)}Q${e.map(f1)} ${g.map(f1)}Z" fill="${f}" stroke="${f}" stroke-width="3" stroke-linejoin="round"/><circle cx="${p[0][0]}" cy="${p[0][1]}" r="${w0 / 2 + 1.5}" fill="${f}"/>`;
+  }
+  const AL = [[67, 98], [50, 146], [52, 196]]; const AR = [[133, 98], [160, 146], [133, 172]];
+  const hand = (o, x, y) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="7.500" fill="${o.skin}"/>`;
+  const armL = (o, a, b, c) => hand(o, 52, 203) + limb(AL, a, b, c); const armR = (o, a, b, c) => hand(o, 130, 172) + limb(AR, a, b, c);
+  const SHOES = {
+    heels: ['M56 370h38v5q-1 5-8 5H64q-9 0-8-10zM106 370h38q1 10-8 10h-22q-7 0-8-5z'], flats: ['M62 370h32v5q-1 5-7 5H70q-9 0-8-10zM106 370h32q1 10-8 10h-17q-6 0-7-5z'],
+    sandals: ['M80 364h15v8q0 6-6 7l-14 1q-4-6 5-16zM105 364h15q9 10 5 16l-14-1q-6-1-6-7z'], juti: ['M72 364h22v6q0 10-10 10-14 0-12-16zM106 364h22q2 16-12 16-10 0-10-10z'],
+    sneaker: ['M58 364h34v10q0 6-6 6H62q-8 0-7-7zM108 364h34l3 9q1 7-7 7h-24q-6 0-6-6z', 'M56 377h36M108 377h37'],
+  };
+  const LEGS = {
+    wide: (c) => P('M72 158h56q9 20 11 48l8 164h-43l-4-132-4 132H53l8-164q2-28 11-48z', c) + P('M100 160h28q9 20 11 48l8 164h-21l-10-164z', dark(c)) + L('M80 172L74 366M120 172L128 366', lite(c), 1.200) + P('M71 156h58v8H71z', fold(c)),
+    straight: (c) => P('M74 160h52q7 20 8 44l4 166h-30l-8-134-8 134H62l4-166q1-24 8-44z', c) + P('M100 160h26q7 20 8 44l4 166h-14l-8-166z', dark(c)) + P('M73 157h54v7H73z', fold(c)),
+    slim: (c) => P('M73 160h54q6 22 5 48l-7 158h-18l-7-128-7 128H76l-8-158q-1-26 5-48z', c) + P('M100 160h27q6 22 5 48l-7 158h-9l-6-158z', dark(c)),
+  };
+  const V_TOP = 'M86 81L64 88Q58 104 63 122Q67 142 71 160H129Q133 142 137 122Q142 104 136 88L114 81L100 ';
+  const PARTS = {
+    legs: (p, o) => P('M82 330h12l-1 36H84zM106 330h12l-2 36h-9z', o.skin),
+    shoes: (p) => { const [a, sole] = SHOES[p.kind] || SHOES.flats; const pale = lum(p.c) > 0.7; return P(a, p.c) + (pale ? L(a, fold(p.c), 1.300) : '') + (sole ? L(sole, pale ? '#B9B2A6' : fold(p.c), 3) : ''); },
+    trousers: (p) => (LEGS[p.kind] || LEGS.straight)(p.c),
+    jeans: ({ c }) => P('M72 166h56q8 18 9 42l3 158h-30l-9-128-9 128H60l3-158q1-24 9-42z', c) + P('M100 166h28q8 18 9 42l3 158h-14l-7-158z', dark(c)) + L('M82 180L77 356M118 180L124 356', lite(c), 1.200),
+    blouse: ({ c }, o) => armL(o, 21, 15, c) + P(V_TOP + '112Z', c) + P('M114 81L136 88Q142 104 137 122Q133 142 129 160H112Q122 130 114 81Z', dark(c)) + armR(o, 21, 15, dark(c)) + L('M100 112V156M76 150q6-8 6-18M124 150q-6-8-6-18', dark(c)) + L('M86 81L100 112L114 81', dark(c), 2.400),
+    inner: ({ c }) => P('M84 84L72 160H128L116 84L100 106Z', c),
+    blazer: ({ c }, o) => armL(o, 22, 17, c) + P('M88 80L63 88Q57 106 62 126Q65 176 60 222L86 226Q93 176 89 134Z', c) + P('M112 80L137 88Q143 106 138 126Q135 176 140 222L114 226Q107 176 111 134Z', dark(c)) + P('M88 80L78 96L84 104L80 110L89 134L93 104Z', dark(c)) + P('M112 80L122 96L116 104L120 110L111 134L107 104Z', fold(c)) + armR(o, 22, 17, dark(c)) + L('M66 176h14M120 176h14', fold(c), 1.800),
+    tee: ({ c }, o) => armL(o, 20, 13, c) + P('M86 81L64 88Q58 104 63 122Q67 144 68 176Q100 184 116 170L132 176Q133 142 137 122Q142 104 136 88L114 81Q111 100 100 108Q89 100 86 81Z', c) + P('M114 81L136 88Q142 104 137 122Q133 142 132 176L116 170Q122 130 114 81Z', dark(c)) + armR(o, 20, 13, dark(c)) + L('M76 150q8-6 9-18M124 146q-7-6-8-16M84 176q6-8 14-10', dark(c)) + L('M86 81Q89 100 100 108Q111 100 114 81', dark(c), 2.400),
+    dress: ({ c }, o) => P('M72 158h56q8 40 24 172q-52 16-104 0q16-132 24-172z', c) + P('M108 158h20q8 40 24 172-14 5-30 7 4-100-14-179z', dark(c)) + P('M112 158Q96 240 104 337Q90 338 78 336Q84 230 104 158Z', dark(c)) + L('M66 200q-6 60-10 126M134 200q8 60 10 124', fold(c)) + armL(o, 22, 14, c) + P(V_TOP + '116Z', c) + P('M114 81L136 88Q142 104 137 122Q133 142 129 160H71Q88 134 100 116Z', dark(c)) + P('M70 154h60v10H70z', fold(c)) + P('M84 162l-12 34 8 1 9-34zM84 162l-3 42 8-1 4-40z', fold(c)) + `<circle cx="87" cy="159" r="5" fill="${dark(c)}"/>` + armR(o, 22, 14, dark(c)) + L('M86 81L103 121', fold(c), 1.800),
+    kurta: (p, o) => { const c = p.c; const t = p.trim || o.gold; return armL(o, 21, 15, c) + P('M88 80L64 88Q58 104 63 122Q68 144 71 160Q64 200 60 292H140Q136 200 129 160Q132 144 137 122Q142 104 136 88L112 80L100 112Z', c) + P('M112 80L136 88Q142 104 137 122Q132 144 129 160Q136 200 140 292H118Q124 180 112 80Z', dark(c)) + L('M62 286H138', t, 5) + L('M88 80L100 112L112 80M100 112V146', t, 3) + [122, 132, 142].map((y) => `<circle cx="100" cy="${y}" r="2" fill="#FFFFFF"/>`).join('') + L('M70 214L66 288M130 214L134 288', fold(c), 1.600) + L('M45 190l14 2', t, 4) + armR(o, 21, 15, dark(c)) + L('M128 165l10 12', t, 4); },
+    scarf: (p, o) => P('M88 79Q70 84 64 92L58 250h18Q78 150 92 92Z', p.c) + P('M80 84Q70 86 64 92L58 250h7Q70 150 82 92Z', dark(p.c)) + L('M60 244h14', p.trim || o.gold, 4),
+    // a sari is three layers: the pleated skirt, the blouse, and the drape over the shoulder
+    sari: (p, o) => P('M69 138h62q9 40 11 118l6 120q-48 10-96 0l6-120q2-78 11-118z', p.c) + P('M118 138h13q9 40 11 118l6 120-24 5q2-120-6-243z', dark(p.c)) + [84, 91, 98, 105].map((x, i) => L(`M${x + 4} 168Q${x} 260 ${x - 6 + i * 3} 378`, fold(p.c), 1.600)).join('') + L('M54 368q46 10 92 0', p.trim || o.gold, 7),
+    choli: (p, o) => armL(o, 20, 14, p.c) + L('M46 188l14 1', p.trim || o.gold, 4) + P('M87 81L64 88Q58 104 63 122Q66 132 68 140H132Q134 132 137 122Q142 104 136 88L113 81L100 108Z', p.c) + armR(o, 20, 14, dark(p.c)) + L('M126 166l9 12', p.trim || o.gold, 4),
+    drape: (p, o) => P('M92 80L64 88Q58 112 62 146Q90 186 124 206Q134 204 138 196Q134 170 130 150Q112 122 92 80Z', p.c) + L('M92 80Q112 122 131 152', p.trim || o.gold, 5) + L('M80 90Q100 134 130 172M72 98Q92 142 128 188', dark(p.c), 1.600) + P('M92 80L64 88Q54 100 47 140Q42 200 44 262h24Q66 190 70 130Q76 100 92 80Z', p.c) + P('M72 90Q58 104 53 150Q50 200 52 262h-8Q42 200 47 140Q54 100 64 88Z', dark(p.c)) + L('M46 256h20', p.trim || o.gold, 6),
+    bag: ({ c }) => L('M72 90L126 176', c, 3) + P('M112 172h30q4 0 4 4v18q0 6-6 6h-24q-6 0-6-6v-18z', c) + P('M110 176h36v8h-36z', dark(c)),
+    chain: (p, o) => L('M89 82Q95 96 100 100Q105 96 111 82', p.c || o.gold, 1.300) + `<circle cx="100" cy="101" r="1.800" fill="${p.c || o.gold}"/>`,
+    hair: () => '', // which hairstyle goes with the outfit; read by draw()
+  };
+  /* The whole figure in one outfit, layers from the feet up. view: 'full', 'top', 'legs' or a viewBox of your own. */
+  const VIEW = { full: [16, 4, 168, 384], top: [36, 4, 128, 190], legs: [30, 140, 140, 248] };
+  function draw(person, layers, opts) {
+    const q = opts || {}; const o = who(person); const v = Array.isArray(q.view) ? q.view : VIEW[q.view] || VIEW.full;
+    const h = layers.find((l) => l.p === 'hair'); const kind = h && STYLES.includes(h.kind) ? h.kind : 'open'; const [back, front] = hair(o, kind);
+    const long = P('M100 10C80 10 74 24 74 40c0 30-4 54-9 80 22 6 48 6 70 0-5-26-9-50-9-80 0-16-6-30-26-30z', o.hair);
+    const tied = ['bun', 'plait', 'pony', 'bob'].includes(kind); const headAt = 'translate(70 4.500) scale(.5)';
+    const bare = !layers.some((l) => l.p === 'blazer');
+    let s = q.shadow === false ? '' : `<ellipse cx="100" cy="381" rx="62" ry="6" fill="${INK}" opacity=".16"/>`;
+    s += tied ? `<g transform="${headAt}">${back}</g>` : long;
+    s += `<g transform="translate(-10 0) scale(1.1 1)">${P('M92 60h16v22l10 4-18 38-18-38 10-4z', o.skinShade)}${bare ? P('M86 80L100 122L114 80Z', o.skinShade) : ''}${layers.map((l) => (PARTS[l.p] ? PARTS[l.p](l, o) : '')).join('')}</g>`;
+    s += `<g transform="${headAt}">${face(o, [])}${front}</g>`;
+    return svg(v.join(' '), s, q);
+  }
+  /* ---------- necklines, close up ---------- */
+  const TOP = 'M34 22L10 32Q2 44 0 78L0 100H120V78Q118 44 110 32L86 22';
+  const NECKS = {
+    v: (c) => P(TOP + 'L60 68Z', c) + L('M34 22L60 68L86 22', dark(c), 3),
+    wrap: (c) => P(TOP + 'L54 74L40 92L34 22Z', c) + P('M86 22L110 32Q118 44 120 78V100H30Q44 84 58 66Q76 44 86 22Z', dark(c)) + P('M34 22Q42 48 62 66L36 100H0V78Q2 44 10 32Z', c) + L('M34 22Q42 48 62 66M86 22Q76 48 34 96', fold(c), 2.400),
+    collar: (c) => P(TOP + 'L60 74Z', c) + P('M36 16L26 28L46 46L58 70Z', dark(c)) + P('M84 16L94 28L74 46L62 70Z', dark(c)) + L('M60 72V92', fold(c), 2) + [80, 90].map((y) => `<circle cx="60" cy="${y}" r="1.800" fill="#FFFFFF"/>`).join(''),
+    high: (c) => P('M44 4Q60 12 76 4L78 20L110 32Q118 44 120 78V100H0V78Q2 44 10 32L42 20Z', c) + L('M43 16Q60 24 77 16', dark(c), 2.400),
+    frill: (c) => P(TOP + 'Q60 48 34 22Z', c) + [34, 48, 62].map((y, i) => P(`M${34 - i * 4} ${y}H${86 + i * 4}v11${`q${-(52 + i * 8) / 16} 9 ${-(52 + i * 8) / 8} 0`.repeat(8)}Z`, i % 2 ? fold(c) : dark(c))).reverse().join(''),
+    boxy: (c) => P('M26 82h68v14H26z', NAVY) + P('M36 20L-6 30V66H16V84H104V66H126V30L84 20Q60 44 36 20Z', c) + L('M16 38V84M104 38V84', dark(c), 2.400) + L('M16 80H104', fold(c), 3),
+  };
+  function neck(person, kind, colour) {
+    const o = who(person); const c = hexOr(colour, o.top);
+    return svg('0 0 120 92', P('M36-8C34 24 30 60 26 92h68C90 60 86 24 84-8z', o.hair) + P('M46-8h28v26l14 6-28 56L32 24l14-6z', o.skinShade) + (NECKS[kind] || NECKS.v)(c), { slice: true });
+  }
+  return { draw, head, body, neck, parts: Object.keys(PARTS), styles: STYLES };
+})();
+
 /* ================= looks =================
-   Clothes, skin care, hair and posture, in one tab. Everything personal (the texts, photos, colours and products) comes from
+   Clothes, skin care, hair, make-up and posture, in one tab. A plan may leave any part out, and then nothing of it shows. Everything personal (the texts, photos, colours and products) comes from
    the person's own looks plan: a private document in the synced app, an imported file on the phone. This file only knows how
    to show such a plan, so it says nothing about anyone. Texts are escaped like everywhere else, and every picture, also a
    drawing that came with the plan, is shown through <img>, so a plan can never run code. */
@@ -3684,11 +4049,12 @@ const LOOKS = (() => {
   // A drawing is filled in after the render pass (fillArt), so a re-render never parses it again.
   const art = (key, cls) => html`<span class="art${cls ? ' ' + cls : ''}" data-art="${key}|${data().generated}" aria-hidden="true"></span>`;
 
-  /* ---------- the drawn man and his clothes ---------- */
+  /* ---------- the drawn person and the clothes ---------- */
+  const her = () => (data().person || {}).figure === 'woman';
   const man = (extra) => { const p = data().person || {}; return Object.assign({ skin: okHex(p.skin, '#C9A27E'), skinShade: okHex(p.skinShade, '#A47C5B'), hair: okHex(p.hair, '#3A302B'), moustache: !!p.moustache, glasses: !!p.glasses, beard: clamp(+p.beard || 0, 0, 1) }, extra); };
   const WORDS = ['kind', 'neck', 'fit', 'sleeve']; const COLOURS = ['c', 'square', 'trim', 'stripe', 'sole']; const FLAGS = ['tucked', 'open', 'rolled']; const NUMS = ['hem', 'top', 'leg'];
   function layers(ls, colours) {
-    return list(ls).filter((l) => l && WEAR.parts.includes(l.p)).map((l, i) => {
+    return list(ls).filter((l) => l && (her() ? WEARW : WEAR).parts.includes(l.p)).map((l, i) => {
       const o = { p: l.p };
       for (const k of WORDS) if (/^[a-z]{1,12}$/.test(l[k] || '')) o[k] = l[k];
       for (const k of COLOURS) if (l[k]) o[k] = okHex(l[k]);
@@ -3702,11 +4068,25 @@ const LOOKS = (() => {
   const viewOf = (v) => (Array.isArray(v) && v.length === 4 && v.every(Number.isFinite) ? v : /^[a-z]+$/.test(v || '') ? v : 'full');
   const outfit = (id) => list(data() && data().clothes && data().clothes.outfits).find((o) => o.id === id);
   const garment = (id) => list(data().clothes.garments).find((g) => g.id === id);
+  const firstCut = () => (list(data().clothes.garments)[0] || {}).id || 'tee';
   const altOf = (o) => clamp((U.looks.alt[o.id] || 0), 0, Math.max(0, list(o.alts).length - 1));
   const dressed = (o, n) => layers(o.layers, (list(o.alts)[n] || {}).c);
+  // Yellow measuring lines over a drawing, each [x1, y1, x2, y2], with a small bar at both ends.
+  const measure = (ls) => { const d = list(ls).filter((l) => Array.isArray(l) && l.length === 4 && l.every(Number.isFinite)).map(([a, b, c, e]) => { const w = Math.hypot(c - a, e - b) || 1; const x = -(e - b) / w * 4; const y = (c - a) / w * 4; return `M${a} ${b}L${c} ${e}M${a - x} ${b - y}l${2 * x} ${2 * y}M${c - x} ${e - y}l${2 * x} ${2 * y}`; }).join(''); return d ? `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="#161A30" stroke-opacity=".5" stroke-width="3.600"/><path d="${d}" stroke="#FFC21A" stroke-width="2"/></g>` : ''; };
+  const BODY = ['body', 'back', 'arms', 'elbows', 'knees', 'hands', 'legs', 'chest'];
+  function drawHer(k, id, n) {
+    const p = Object.assign({}, data().person);
+    if (k === 'fit') { const o = outfit(id); return o ? WEARW.draw(p, dressed(o, +n || 0)) : ''; }
+    if (k === 'cut') { const g = garment(id); const c = g && list(g.pics)[+n]; return !c ? '' : c.neck ? WEARW.neck(p, c.neck, c.c) : WEARW.draw(p, layers(c.layers), { view: viewOf(c.view), shadow: false }); }
+    if (k === 'waist') { const w = data().clothes.build.waist; return WEARW.draw(p, layers(w.layers), { view: viewOf(w.view), shadow: false, slice: true, over: measure(w.lines) }); }
+    if (k === 'style') return WEARW.head(p, { style: id });
+    if (k === 'zone' || k === 'face') { const z = String(id).split('-'); return z.some((x) => BODY.includes(x)) ? WEARW.body(p, { mark: z }) : WEARW.head(p, { mark: z, slice: k === 'face' }); }
+    return '';
+  }
   function draw(key) {
     if (!data()) return '';
     const [k, id, n] = String(key).split('|');
+    if (her()) return drawHer(k, id, n);
     if (k === 'fit') { const o = outfit(id); return o ? WEAR.draw(man(), dressed(o, +n || 0)) : ''; }
     if (k === 'cut') { const g = garment(id); const p = g && list(g.pics)[+n]; return p ? WEAR.draw(man(), layers(p.layers), { view: viewOf(p.view), shadow: false }) : ''; }
     if (k === 'waist') { const w = data().clothes.build.waist; return WEAR.draw(man(), layers(w.layers), { view: viewOf(w.view), shadow: false, slice: true, over: '<path d="M62 206H178M62 197v18M178 197v18" fill="none" stroke="#161A30" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/><path d="M62 206H178M62 197v18M178 197v18" fill="none" stroke="#FFC21A" stroke-width="2.600" stroke-linecap="round"/>' }); }
@@ -3720,32 +4100,45 @@ const LOOKS = (() => {
   /* ================= clothes ================= */
   const GROUNDS = ['haldi', 'cotton', 'sky', 'rose'];
   function viewClothes(d) {
-    const c = d.clothes; const b = c.build;
+    const c = d.clothes; const b = c.build; const fc = firstCut(); const m = c.metal; const line = (k, t) => (c.lines && c.lines[k]) || t;
     return html`<div class="lookbook" role="group" aria-label="Outfits">${list(c.outfits).map((o) => {
       const n = altOf(o);
       return html`<button type="button" class="look" data-ground="${GROUNDS.includes(o.bg) ? o.bg : 'haldi'}" data-act="openOutfit" data-id="${o.id}" data-key="look-${o.id}"><span class="look-h"><b>${o.name}</b><span>${o.line}</span></span>${art(`fit|${o.id}|${n}`)}</button>`;
     })}</div>
-    <h2 class="sec-h"><span>What suits your build</span></h2>
+    <h2 class="sec-h"><span>${b.heading || 'What suits your build'}</span></h2>
     <section class="group build">
-      <div class="build-pics">${tryOn(okHex(b.tee), html`${pic(b.over, 'over')}${list(b.marks).map(mark)}`)}<div class="build-w">${art('waist')}${b.waist && b.waist.mark ? mark(b.waist.mark) : ''}</div></div>
+      <div class="build-pics">${tryOn(okHex(b.tee), html`${pic(b.over, 'over')}${list(b.marks).map(mark)}`)}<div class="build-w">${art('waist')}${b.waist && b.waist.mark ? mark(b.waist.mark) : ''}${b.waist ? list(b.waist.marks).map(mark) : ''}</div></div>
       <div class="pad stack"><p class="lead">${b.title}</p><p class="small muted">${b.text}</p>
       <ol class="rules">${list(b.rules).map(([h, t], i) => html`<li><b class="n">${i + 1}</b><span><b>${h}</b><span class="small muted">${t}</span></span></li>`)}</ol></div>
     </section>
     <h2 class="sec-h"><span>Your colours</span><button type="button" class="btn-link" data-act="openColour" data-i="0">Try them on</button></h2>
     <div class="group pad">${swatches(c.colours.wear, 0, 'openColour', -1)}</div>
     <div class="tiles mt12">
-      <button type="button" class="tile" data-act="openGarment" data-id="tee"><span class="tile-p trio">${[0, 1, 2].map((n) => art(`cut|tee|${n}`))}</span><span class="tile-t"><b>How each piece fits</b><span>Tees, shirts, trousers, suits</span></span></button>
-      <button type="button" class="tile" data-act="openSizes"><span class="tile-p">${tape()}</span><span class="tile-t"><b>Sizes and shopping</b><span>What to buy now, and later</span></span></button>
+      <button type="button" class="tile${her() ? ' wide' : ''}" data-act="openGarment" data-id="${fc}">${her() ? duel(list(garment(fc) && garment(fc).pics), (x, i) => art(`cut|${fc}|${i}`)) : html`<span class="tile-p trio">${[0, 1, 2].map((n) => art(`cut|${fc}|${n}`))}</span>`}<span class="tile-t"><b>How each piece fits</b><span>${line('garments', 'Tees, shirts, trousers, suits')}</span></span></button>
+      ${m ? html`<button type="button" class="tile" data-act="openGarment" data-id="${m.id}">${duel(list(m.pics), (x) => pic(x.photo, 'fill', '', x.pos), ' hi')}<span class="tile-t"><b>${m.title}</b><span>${m.text}</span></span></button>` : ''}
+      <button type="button" class="tile" data-act="openSizes"><span class="tile-p">${tape()}</span><span class="tile-t"><b>Sizes and shopping</b><span>${line('sizes', 'What to buy now, and later')}</span></span></button>
     </div>`;
   }
+  // One card, two pictures: the first that suits you next to the first that does not.
+  const duel = (pics, show, cls) => html`<span class="tile-p pair${cls || ''}">${[pics.findIndex((x) => x.ok), pics.findIndex((x) => !x.ok)].filter((i) => i >= 0).map((i) => html`<span class="${pics[i].ok ? 'ok' : ''}">${show(pics[i], i)}<b>${icon(pics[i].ok ? 'check' : 'close')}${pics[i].label}</b></span>`)}</span>`;
   // A tape measure, drawn: the picture for the sizes card.
   const tape = () => raw('<svg class="tape" viewBox="0 0 160 110" aria-hidden="true"><path d="M58 88H150V62H96" fill="none" stroke="#C98F00" stroke-width="0"/><path d="M56 62h96v26H56z" fill="#F4BE45"/><path d="M56 62h96v5H56z" fill="#FFD77A"/><path d="M68 88V77M80 88V73M92 88V77M104 88V73M116 88V77M128 88V73M140 88V77" stroke="#161A30" stroke-width="2.500" stroke-linecap="round"/><path d="M150 58h5v34h-5z" fill="#6B7190"/><circle cx="50" cy="55" r="37" fill="#2D3E9A"/><path d="M50 18a37 37 0 0 1 0 74c12-6 20-20 20-37s-8-31-20-37z" fill="#22307C"/><circle cx="50" cy="55" r="22" fill="#F6F1E7"/><circle cx="50" cy="55" r="8" fill="#B4412E"/></svg>');
   const swatches = (cols, from, act, on) => html`<div class="sws">${list(cols).map(([name, c], i) => html`<button type="button" class="sw" data-act="${act}" data-i="${from + i}"${on === -1 ? '' : raw(` aria-pressed="${on === from + i ? 'true' : 'false'}"`)}><i style="background:${okHex(c)}"></i>${name}</button>`)}</div>`;
   /* Trying a colour needs no pixel work: the colour lies at the back, the folds of the cloth are multiplied over it, and the
      photo with the shirt cut out goes on top. Light cloth gets softer folds, or it looks grey. */
-  function tryOn(colour, on) {
+  function tryOn(colour, on, crop) {
     const l = WEAR.lum(colour); const folds = l > 0.6 ? 0.62 : l > 0.35 ? 0.85 : 1;
-    return html`<div class="try" style="--c:${colour};--f:${folds}">${pic('tryFolds', 'folds')}${pic('tryHole', 'hole', 'Your photo with this shirt colour')}${on || ''}</div>`;
+    const p = (data().photos || {}).tryHole || {}; const mk = more().makeup;
+    // `crop` shows a part of the photo, [x, y, width, height] in percent of it
+    const c = crop && list(crop).every(Number.isFinite) && crop.length === 4 ? crop : [0, 0, 100, 100];
+    return html`<div class="try${crop ? ' crop' : ''}" style="--c:${colour};--f:${folds};--ar:${((+p.w || 800) * c[2] / ((+p.h || 916) * c[3])).toFixed(4)};--par:${((+p.w || 800) / (+p.h || 916)).toFixed(4)};--w:${(1e4 / c[2]).toFixed(2)}%;--h:${(1e4 / c[3]).toFixed(2)}%;--x:${(-1e2 * c[0] / c[2]).toFixed(2)}%;--y:${(-1e2 * c[1] / c[3]).toFixed(2)}%"><div class="try-in">${pic('tryFolds', 'folds')}${pic('tryHole', 'hole', 'Your photo in this colour')}${mk ? [tint('cheeks', mk), tint('lips', mk)] : ''}</div>${on || ''}</div>`;
+  }
+  // Lip and cheek colour on the photo: one soft patch each. Its grey is the light on the skin, its alpha is the shape.
+  const PAINT = { lips: ['tryLips', 0.7], cheeks: ['tryCheeks', 0.3] };
+  const paintAt = (k, mk) => { const all = list(mk[k]); return all[clamp(U.looks[k] || 0, 0, Math.max(0, all.length - 1))] || []; };
+  function tint(k, mk) {
+    const c = paintAt(k, mk)[1]; const u = picUrl(PAINT[k][0]); const z = (mk.zones || {})[k];
+    return c && u && Array.isArray(z) && z.length === 4 && z.every(Number.isFinite) ? html`<i class="tint" style="left:${z[0]}%;top:${z[1]}%;width:${z[2]}%;height:${z[3]}%;opacity:${PAINT[k][1]};--t:${okHex(c)};--m:url('${u}')"></i>` : '';
   }
   const colourAt = (i) => { const c = data().clothes.colours; const all = list(c.wear).concat(list(c.skip)); const hit = all[i]; return hit ? { name: hit[0], c: okHex(hit[1]), why: hit[2], ok: i < list(c.wear).length } : { name: 'Your own pick', c: okHex(U.looks.any, '#7A3B8F'), why: c.any, own: true }; };
   function colourSheet() {
@@ -3763,20 +4156,20 @@ const LOOKS = (() => {
     const o = outfit(sh.id);
     if (!o) return html`<div class="group empty">This outfit isn't in your plan any more.</div>`;
     const n = altOf(o); const alts = list(o.alts); const a = alts[n] || {}; const ls = dressed(o, n);
-    return html`<div class="fit-stage" data-ground="${GROUNDS.includes(o.bg) ? o.bg : 'haldi'}">${art(`fit|${o.id}|${n}`)}
+    return html`<div class="fit-stage" data-ground="${GROUNDS.includes(o.bg) ? o.bg : 'haldi'}">${art(`fit|${o.id}|${n}`, her() ? 'w' : '')}
       ${a.tag ? html`<span class="tag fit-tag">${a.tag}</span>` : ''}</div>
     ${alts.length > 1 ? html`<div class="chips fit-alts" role="group" aria-label="Colours">${alts.map((x, i) => html`<button type="button" class="chip" data-act="outfitAlt" data-id="${o.id}" data-i="${i}" aria-pressed="${i === n ? 'true' : 'false'}"><span class="duo">${Object.entries(x.c || {}).sort((p, q) => q[0] - p[0]).map(([, c]) => okHex(c)).filter((c, k, all) => all.indexOf(c) === k).slice(0, 2).map((c) => html`<i style="background:${c}"></i>`)}</span>${x.name}</button>`)}</div>` : ''}
     <p class="px4">${o.why}</p>
     <h4 class="sub-h">What to wear</h4>
     <div class="group">${list(o.pieces).map((p) => html`<div class="row"><i class="cdot" style="background:${okHex((ls[p.layer] || {}).c)}"></i><span class="grow"><span class="title">${p.name}${p.own ? html` <span class="tag good">You have it</span>` : ''}</span><span class="meta">${p.text}</span></span></div>`)}</div>
-    <div class="group"><button type="button" class="row" data-act="openGarment" data-id="tee"><span class="grow"><span class="title">How each piece should fit</span></span>${icon('right')}</button><button type="button" class="row" data-act="openSizes"><span class="grow"><span class="title">Sizes and shopping</span></span>${icon('right')}</button></div>`;
+    <div class="group"><button type="button" class="row" data-act="openGarment" data-id="${firstCut()}"><span class="grow"><span class="title">How each piece should fit</span></span>${icon('right')}</button><button type="button" class="row" data-act="openSizes"><span class="grow"><span class="title">Sizes and shopping</span></span>${icon('right')}</button></div>`;
   }
   function garmentSheet() {
     const all = list(data().clothes.garments); const g = garment(U.looks.garment) || all[0];
     if (!g) return '';
     const pics = list(g.pics);
     return html`<div class="chips" role="group" aria-label="Clothes">${all.map((x) => html`<button type="button" class="chip" data-act="garment" data-id="${x.id}" aria-pressed="${x === g ? 'true' : 'false'}">${x.name}</button>`)}</div>
-    <div class="cuts n${pics.length}" data-key="cuts-${g.id}">${pics.map((p, i) => html`<figure class="cut${p.ok ? ' ok' : ''}">${art(`cut|${g.id}|${i}`)}<figcaption>${p.ok ? icon('check') : icon('close')}${p.label}</figcaption></figure>`)}</div>
+    <div class="cuts n${pics.length}" data-key="cuts-${g.id}">${pics.map((p, i) => html`<figure class="cut${p.ok ? ' ok' : ''}${p.neck ? ' neck' : ''}">${p.photo ? pic(p.photo, 'cut-ph', p.label, p.pos) : art(`cut|${g.id}|${i}`)}<figcaption>${p.ok ? icon('check') : icon('close')}${p.label}</figcaption></figure>`)}</div>
     <h4 class="sub-h">Look for</h4>
     <div class="group pad"><ul class="yn yes">${list(g.yes).map((t) => html`<li>${icon('check')}<span>${t}</span></li>`)}</ul></div>
     <h4 class="sub-h">Skip</h4>
@@ -3792,9 +4185,10 @@ const LOOKS = (() => {
     <h4 class="sub-h">Buy now</h4>
     <div class="group">${list(z.now).map(([a, t]) => html`<div class="row"><span class="grow"><span class="title">${a}</span><span class="meta">${t}</span></span></div>`)}</div>
     <p class="small muted px4">${z.nowNote}</p>
-    <h4 class="sub-h">Buy later</h4>
+    ${!list(z.later).length ? '' : html`<h4 class="sub-h">Buy later</h4>
     <div class="group">${list(z.later).map(([a, t]) => html`<div class="row"><span class="grow"><span class="title">${a}</span><span class="meta">${t}</span></span></div>`)}</div>
-    <p class="small muted px4">${z.laterNote}</p>
+    <p class="small muted px4">${z.laterNote}</p>`}
+    ${list(z.tips).length ? html`<h4 class="sub-h">In the shop</h4>${facts(z.tips)}` : ''}
     ${list(z.shops).length ? html`<h4 class="sub-h">Where</h4><div class="group">${z.shops.map(([a, t, u]) => html`<a class="row" href="${webUrl(u)}" target="_blank" rel="noopener"><span class="grow"><span class="title">${a}</span><span class="meta">${t}</span></span>${icon('out')}</a>`)}</div>` : ''}`;
   }
   const webUrl = (u) => (/^https:\/\//.test(u || '') ? u : '#');
@@ -3814,16 +4208,26 @@ const LOOKS = (() => {
     for (const d of Object.keys(S.days).sort()) for (const k of Object.keys((S.days[d] && S.days[d].care) || {})) { if (!CX.has(k)) CX.set(k, []); CX.get(k).push(d); }
     return CX;
   }
+  // A step can count the day's workout as done: a gym session or a walk in the log ticks it by itself.
+  const byLog = (st, date) => st.auto === 'workout' && !!dayMark(date);
+  const did = (date, part, st) => ticked(date, keyFor(part, st)) || byLog(st, date);
+  const says = (st, date) => (st.says && st.says[dowKey(date)]) || st.how;
   const ticked = (date, key) => !!(S.days[date] && S.days[date].care && S.days[date].care[key]);
   const keyFor = (part, st) => `${part.id}.${st.id}`;
   // Is this step for today? { due } or { wait: why it is not }.
   function stepState(part, st, date) {
     const key = keyFor(part, st);
-    if (ticked(date, key)) return { due: true };
+    if (did(date, part, st)) return { due: true };
+    if (st.once && !(mine().todo || {})[st.once.todo]) return { wait: st.once.wait, once: st.once };
+    if (list(st.on).length && !st.on.includes(dowKey(date))) {
+      let next = addDays(date, 1);
+      for (let i = 0; i < 6 && !st.on.includes(dowKey(next)); i++) next = addDays(next, 1);
+      return { wait: `next ${fmtDate(next)}` };
+    }
     if (st.after) {
       const first = (careIx().get(st.after.step) || [])[0];
       const from = first ? addDays(first, +st.after.days || 7) : '';
-      if (!first || date < from) return { wait: from ? `from ${fmtDate(from)}` : `from a week after your first night of it` };
+      if (!first || date < from) return { wait: from ? `from ${fmtDate(from)}` : st.after.wait || 'from a week after your first night of it' };
     }
     if (st.unless && ticked(date, st.unless)) return { wait: 'not right after a trim' };
     if (st.every) {
@@ -3837,7 +4241,7 @@ const LOOKS = (() => {
     return { due: true };
   }
   const dueSteps = (part, date) => list(part.steps).filter((s) => stepState(part, s, date).due);
-  const partDone = (part, date) => { const s = dueSteps(part, date); return s.length > 0 && s.every((x) => ticked(date, keyFor(part, x))); };
+  const partDone = (part, date) => { const s = dueSteps(part, date); return s.length > 0 && s.every((x) => did(date, part, x)); };
   const partIndex = (p) => list(care().parts).indexOf(p);
   const nextPart = (p) => { const ps = list(care().parts); return ps[(partIndex(p) + 1) % ps.length]; };
   // The part of the day you are up to. Two parts can start at the same hour (shower, dry off): then it is the first one not finished.
@@ -3851,30 +4255,32 @@ const LOOKS = (() => {
   // How much of a day's routine was done, from 0 to 1. Steps that only count when you go out are left aside.
   function dayShare(date) {
     let due = 0; let done = 0;
-    for (const p of list(care().parts)) for (const s of dueSteps(p, date)) if (!s.optional) { due++; if (ticked(date, keyFor(p, s))) done++; }
+    for (const p of list(care().parts)) for (const s of dueSteps(p, date)) if (!s.optional) { due++; if (did(date, p, s)) done++; }
     return due ? done / due : 0;
   }
   function viewCare(d) {
     const c = d.care; const date = careDate(); const p = partShown(); const now = partNow();
     const steps = list(p.steps); const waits = steps.map((s) => [s, stepState(p, s, date)]).filter(([, x]) => !x.due);
     const left = list(c.buy).filter(([k]) => !(mine().bought || {})[k]); const cost = left.reduce((a, b) => a + (+b[4] || 0), 0);
-    const mon = mondayOf(date);
+    const mon = mondayOf(date); const gate = (waits.find(([, x]) => x.once && x.once.ask) || [])[1];
     return html`<section class="session care" aria-labelledby="care-h">
       <h2 id="care-h">${p.name}</h2>
       <p class="focus">About ${p.at}${p === now ? '' : html` · <button type="button" class="btn-link on-hero" data-act="carePart" data-id="">Back to now</button>`}</p>
       <p class="meta">${p.line}</p>
-      <div class="stops" role="group" aria-label="Parts of your day">${list(c.parts).map((x) => html`<button type="button" class="stop" data-act="carePart" data-id="${x.id}" aria-pressed="${x === p ? 'true' : 'false'}" data-done="${partDone(x, date) ? 1 : 0}"><span class="stop-p">${pic(x.pic)}<i>${icon('check')}</i></span>${x.name}</button>`)}</div>
+      <div class="stops" role="group" aria-label="Parts of your day">${list(c.parts).map((x) => html`<button type="button" class="stop" data-act="carePart" data-id="${x.id}" aria-pressed="${x === p ? 'true' : 'false'}" data-done="${partDone(x, date) ? 1 : 0}"><span class="stop-p">${pic(x.pic)}<i>${icon('check')}</i></span>${x.short || x.name}</button>`)}</div>
       <div class="session-body care-body">
         ${steps.filter((s) => stepState(p, s, date).due).map((s) => stepRow(p, s, date))}
         ${waits.length ? html`<p class="small muted care-wait">Not today: ${waits.map(([s, x]) => `${s.label || s.name.toLowerCase()} (${x.wait})`).join(', ')}.</p>` : ''}
+        ${gate ? html`<div class="care-gate"><span class="grow">${gate.once.ask}</span><button type="button" class="btn sm soft" data-act="todoTick" data-id="${gate.once.todo}">${gate.once.yes}</button></div>` : ''}
         ${list(p.tips).map(([pn, t, w]) => html`<div class="care-tip">${pic(pn, 'care-pic sm')}<span><b>${t}</b><span class="small muted">${w}</span></span></div>`)}
       </div>
     </section>
     <h2 class="sec-h"><span>This week</span></h2>
     <div class="week care-week">${DOW_ORDER.map((k, i) => { const x = addDays(mon, i); const f = x > date ? 0 : dayShare(x); return html`<div class="wday" data-today="${x === date ? 1 : 0}"><b>${DOW_SHORT[k]}</b><span class="k ring${f >= 1 ? ' full' : ''}" style="--f:${f.toFixed(2)}" role="img" aria-label="${Math.round(f * 100)}% done">${f >= 1 ? icon('check') : ''}</span></div>`; })}</div>
     <div class="tiles mt16">
-      <button type="button" class="tile" data-act="openFace" data-i="0"><span class="tile-p">${pic(c.map.views.front.photo, 'fill', '', '50% 60%')}${faceDots('front', true)}</span><span class="tile-t"><b>Your skin, up close</b><span>${plural(list(c.map.spots).length, 'spot')}, and what to do</span></span></button>
-      <button type="button" class="tile" data-act="openProducts"><span class="tile-p shelf">${(left.length ? left : list(c.buy)).slice(0, 4).map((b) => pic(b[1]))}</span><span class="tile-t"><b>Your products</b><span>${left.length ? `${left.length} to buy, $${cost.toFixed(2)}` : 'You have everything'}</span></span></button>
+      <button type="button" class="tile" data-act="openFace" data-i="0"><span class="tile-p">${pic(c.map.views.front.photo, 'fill', '', '50% 60%')}${faceDots('front', true)}</span><span class="tile-t"><b>${c.map.title || 'Your skin, up close'}</b><span>${plural(list(c.map.spots).length, 'spot')}, and what to do</span></span></button>
+      ${c.body ? html`<button type="button" class="tile" data-act="openBody"><span class="tile-p">${pic(c.body.tile, 'fill', '', c.body.tilePos)}</span><span class="tile-t"><b>${c.body.title}</b><span>${c.body.line}</span></span></button>` : ''}
+      <button type="button" class="tile${c.body ? ' wide' : ''}" data-act="openProducts"><span class="tile-p shelf">${(left.length ? left : list(c.buy)).slice(0, c.body ? 7 : 4).map((b) => pic(b[1]))}</span><span class="tile-t"><b>Your products</b><span>${left.length ? `${left.length} to buy, $${cost.toFixed(2)}` : 'You have everything'}</span></span></button>
     </div>
     <div class="group mt12">
       <button type="button" class="row" data-act="openCareInfo" data-k="time"><span class="grow"><span class="title">What changes, and when</span></span>${icon('right')}</button>
@@ -3883,17 +4289,17 @@ const LOOKS = (() => {
     ${c.note ? html`<p class="foot-note">${c.note}</p>` : ''}`;
   }
   function stepRow(p, s, date) {
-    const on = ticked(date, keyFor(p, s));
-    return html`<div class="care-row${on ? ' on' : ''}" data-key="cr-${p.id}-${s.id}"><button type="button" class="care-main" data-act="openStep" data-part="${p.id}" data-id="${s.id}">${pic(s.pic, 'care-pic')}<span class="grow"><b>${s.name}</b><span class="small muted">${s.how}</span></span></button><button type="button" class="check" data-act="careTick" data-part="${p.id}" data-id="${s.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}, done">${icon('check')}</button></div>`;
+    const on = did(date, p, s);
+    return html`<div class="care-row${on ? ' on' : ''}" data-key="cr-${p.id}-${s.id}"><button type="button" class="care-main" data-act="openStep" data-part="${p.id}" data-id="${s.id}">${pic(s.pic, 'care-pic')}<span class="grow"><b>${s.name}</b><span class="small muted">${says(s, date)}</span></span></button><button type="button" class="check" data-act="careTick" data-part="${p.id}" data-id="${s.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}, done">${icon('check')}</button></div>`;
   }
   // Today's card: only the part you are up to, as pictures you tap when done.
   function todayCard() {
     const c = care();
     if (!c || !list(c.parts).length) return '';
     const date = careDate(); const p = partNow(); const steps = dueSteps(p, date); const done = partDone(p, date); const nx = nextPart(p);
-    return html`<section class="group care-card mt12" data-key="care-card" aria-label="Skin care">
-      <button type="button" class="row" data-act="goCare"><span class="grow"><span class="title">Skin care: ${p.name.toLowerCase()}</span><span class="meta">${done ? html`<span class="ok-line">${icon('check')}Done</span> · next: ${nx.name.toLowerCase()}, ${nx.at}` : `About ${p.at} · ${p.line.toLowerCase()}`}</span></span>${icon('right')}</button>
-      <div class="care-dots">${steps.map((s) => { const on = ticked(date, keyFor(p, s)); return html`<button type="button" class="care-dot" data-act="careTick" data-part="${p.id}" data-id="${s.id}" data-key="cd-${p.id}-${s.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}">${pic(s.pic)}<i>${icon('check')}</i><span>${s.short || s.name}</span></button>`; })}</div>
+    return html`<section class="group care-card mt12" data-key="care-card" aria-label="${c.label || 'Skin care'}">
+      <button type="button" class="row" data-act="goCare"><span class="grow"><span class="title">${c.label || 'Skin care'}: ${p.name.toLowerCase()}</span><span class="meta">${done ? html`<span class="ok-line">${icon('check')}Done</span> · next: ${nx.name.toLowerCase()}, ${nx.at}` : `About ${p.at} · ${p.line.toLowerCase()}`}</span></span>${icon('right')}</button>
+      <div class="care-dots${[3, 5, 6, 9].includes(steps.length) ? ' by3' : ''}">${steps.map((s) => { const on = did(date, p, s); return html`<button type="button" class="care-dot" data-act="careTick" data-part="${p.id}" data-id="${s.id}" data-key="cd-${p.id}-${s.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}">${pic(s.pic)}<i>${icon('check')}</i><span>${s.short || s.name}</span></button>`; })}</div>
     </section>`;
   }
   const findStep = (part, id) => { const p = list(care().parts).find((x) => x.id === part); return [p, p && list(p.steps).find((x) => x.id === id)]; };
@@ -3901,11 +4307,13 @@ const LOOKS = (() => {
     const [p, s] = findStep(sh.part, sh.id);
     if (!s) return '';
     const item = s.buy && list(care().buy).find((b) => b[0] === s.buy); const need = item && !(mine().bought || {})[s.buy];
-    return html`<div class="where">${pic(s.pic, 'where-p')}<span class="where-a">${icon('right')}</span>${art(`zone|${/^[a-z-]+$/.test(s.zone || '') ? s.zone : 'face'}`, 'where-z')}</div>
-    <div class="group pad stack"><p><b>${s.how}</b></p>${s.more ? html`<p class="muted">${s.more}</p>` : ''}</div>
+    return html`${s.zone === 'none' ? html`<div class="where one">${pic(s.pic, 'where-p')}</div>` : html`<div class="where">${pic(s.pic, 'where-p')}<span class="where-a">${icon('right')}</span>${art(`zone|${/^[a-z-]+$/.test(s.zone || '') ? s.zone : 'face'}`, 'where-z')}</div>`}
+    <div class="group pad stack"><p><b>${says(s, careDate())}</b></p>${s.more ? html`<p class="muted">${s.more}</p>` : ''}</div>
+    ${list(s.moves).length ? html`<div class="group">${s.moves.map(([n, w]) => moveRow(n, w))}</div>` : ''}
+    ${s.auto === 'workout' ? html`<div class="group"><button type="button" class="row" data-act="goToday">${icon('dumbbell')}<span class="grow"><span class="title">Open today’s session</span><span class="meta">This step ticks itself when you finish it, or log a walk</span></span>${icon('right')}</button></div>` : ''}
     ${need ? html`<div class="group"><a class="row" href="${webUrl(item[5])}" target="_blank" rel="noopener">${pic(item[1], 'care-pic sm')}<span class="grow"><span class="title">Still to buy: ${item[2]}</span><span class="meta">$${(+item[4]).toFixed(2)}</span></span>${icon('out')}</a></div>` : ''}`;
   }
-  function stepFoot(sh) { const [p, s] = findStep(sh.part, sh.id); if (!s) return ''; const on = ticked(careDate(), keyFor(p, s)); return html`<button type="button" class="btn block${on ? '' : ' primary'}" data-act="careTick" data-part="${p.id}" data-id="${s.id}" data-close="1">${on ? 'Not done yet' : 'Done'}</button>`; }
+  function stepFoot(sh) { const [p, s] = findStep(sh.part, sh.id); if (!s) return ''; const on = did(careDate(), p, s); return html`<button type="button" class="btn block${on ? '' : ' primary'}" data-act="careTick" data-part="${p.id}" data-id="${s.id}" data-close="1">${on ? 'Not done yet' : 'Done'}</button>`; }
   // The numbered dots on a photo of the face. Small and still on the card, tappable in the sheet.
   function faceDots(view, still) {
     const v = care().map.views[view]; const [x, y, w, h] = v.box; const cur = U.looks.spot;
@@ -3932,7 +4340,17 @@ const LOOKS = (() => {
     <h4 class="sub-h">What you have</h4>
     <div class="group">${list(c.own).map(([pn, n, v, tone, w]) => html`<div class="row">${pic(pn, 'care-pic sm')}<span class="grow"><span class="title">${n} <span class="tag ${tone === 'good' ? 'good' : tone === 'bad' ? 'warn' : ''}">${v}</span></span><span class="meta">${w}</span></span></div>`)}</div>
     <h4 class="sub-h">Only if you need it</h4>
-    <div class="group">${list(c.maybe).map(([n, w, pr, u]) => html`<a class="row" href="${webUrl(u)}" target="_blank" rel="noopener"><span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span><span class="right num">$${(+pr).toFixed(2)}</span></a>`)}</div>`;
+    <div class="group">${list(c.maybe).map(([n, w, pr, u]) => html`<a class="row" href="${webUrl(u)}" target="_blank" rel="noopener"><span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span><span class="right num">$${(+pr).toFixed(2)}</span></a>`)}</div>
+    ${c.check ? html`<h4 class="sub-h">${c.check.title}</h4>${facts(c.check.items)}` : ''}`;
+  }
+  // Skin that is not on the face: photos, what they show, what to do, and how long it takes.
+  function bodySheet() {
+    const b = care().body;
+    return html`${list(b.areas).map((a) => html`<section class="group find" data-key="body-${a.name}">
+      <div class="duo-ph">${list(a.photos).slice(0, 2).map((n) => pic(n, '', a.name))}</div>
+      <div class="pad stack"><p class="lead">${a.name}</p><dl class="kv"><dt>I see</dt><dd>${a.see}</dd><dt>Do</dt><dd>${a.fix}</dd><dt>When</dt><dd>${a.when}</dd></dl></div></section>`)}
+    ${b.ask ? html`<div class="note warn">${icon('info')}<div class="grow"><b>${b.ask[0]}</b> ${b.ask[1]}</div></div>` : ''}
+    ${b.avoid ? html`<h4 class="sub-h">${b.avoid.title}</h4><div class="group pad"><ul class="yn no">${list(b.avoid.items).map((t) => html`<li>${icon('close')}<span>${t}</span></li>`)}</ul></div>` : ''}`;
   }
   function careInfoSheet(sh) {
     const c = care();
@@ -3942,13 +4360,17 @@ const LOOKS = (() => {
 
   /* ================= hair, beard, posture ================= */
   const more = () => (data() && data().more) || {};
-  const TILES = [['hair', 'openHair'], ['beard', 'openBeard'], ['posture', 'openPosture'], ['barber', 'openBarber']];
+  const TILES = [['makeup', 'openMakeup'], ['hair', 'openHair'], ['beard', 'openBeard'], ['posture', 'openPosture'], ['barber', 'openBarber']];
+  const GO = ['openBarber', 'openFace', 'openGp', 'openProducts', 'openBody', 'openPosture', 'goCare', 'openJoint'];
+  // One exercise from the app's own list: its small picture, and the animated demo when you tap it.
+  const moveRow = (n, w) => { const m = moveOf(n); return m ? html`<button type="button" class="row" data-act="openDemo" data-name="${n}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span>${icon('right')}</button>` : html`<div class="row"><span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></div>`; };
   function viewMore(d) {
     const m = d.more; const done = mine().todo || {}; const t = today();
     const todo = list(m.todo).filter((x) => !x.from || x.from <= t || done[x.id]);
     const later = list(m.todo).filter((x) => x.from && x.from > t && !done[x.id]);
-    return html`<div class="tiles mt12">${TILES.filter(([k]) => m[k]).map(([k, act]) => html`<button type="button" class="tile tall" data-act="${act}"><span class="tile-p">${pic(m[k].tile, 'fill', '', m[k].tilePos)}</span><span class="tile-t"><b>${m[k].name}</b><span>${m[k].line}</span></span></button>`)}</div>
-    ${todo.length || later.length ? html`<h2 class="sec-h"><span>To do once</span></h2><div class="group">${todo.map((x) => { const on = !!done[x.id]; return html`<div class="row" data-key="todo-${x.id}"><button type="button" class="plain pick-main" data-act="todoTick" data-id="${x.id}" aria-pressed="${on ? 'true' : 'false'}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span><span class="grow"><span class="title${on ? ' struck' : ''}">${x.name}</span><span class="meta">${x.text}</span></span></button>${x.act && ['openBarber', 'openFace'].includes(x.act) && !on ? html`<button type="button" class="btn sm" data-act="${x.act}" data-i="${+x.arg || 0}">${x.label}</button>` : ''}</div>`; })}
+    return html`${m.look ? html`<section class="group look-now">${compare('look', m.look.before, m.look.after)}<div class="pad"><p class="lead">${m.look.title}</p><p class="small muted">${m.look.note}</p></div></section>` : ''}<div class="tiles mt12">${TILES.filter(([k]) => m[k]).map(([k, act]) => html`<button type="button" class="tile tall" data-act="${act}"><span class="tile-p">${pic(m[k].tile, 'fill', '', m[k].tilePos)}</span><span class="tile-t"><b>${m[k].name}</b><span>${m[k].line}</span></span></button>`)}</div>
+    ${m.gp ? html`<div class="group mt12"><button type="button" class="row" data-act="openGp">${icon('doc')}<span class="grow"><span class="title">${m.gp.name}</span><span class="meta">${m.gp.line}</span></span>${icon('right')}</button></div>` : ''}
+    ${todo.length || later.length ? html`<h2 class="sec-h"><span>To do once</span></h2><div class="group">${todo.map((x) => { const on = !!done[x.id]; return html`<div class="row" data-key="todo-${x.id}"><button type="button" class="plain pick-main" data-act="todoTick" data-id="${x.id}" aria-pressed="${on ? 'true' : 'false'}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span><span class="grow"><span class="title${on ? ' struck' : ''}">${x.name}</span><span class="meta">${x.text}</span></span></button>${x.act && GO.includes(x.act) && !on ? html`<button type="button" class="btn sm" data-act="${x.act}" data-i="${+x.arg || 0}">${x.label}</button>` : ''}</div>`; })}
       ${later.map((x) => html`<div class="row"><span class="grow"><span class="title">${x.name}</span><span class="meta">${x.text}</span></span></div>`)}</div>` : ''}
     ${d.made ? html`<p class="foot-note">${d.made}</p>` : ''}`;
   }
@@ -3960,12 +4382,26 @@ const LOOKS = (() => {
   const facts = (rows) => html`<div class="group">${list(rows).map(([h, t]) => html`<div class="row fact"><span class="grow"><span class="title">${h}</span><span class="meta">${t}</span></span></div>`)}</div>`;
   function hairSheet() {
     const h = more().hair;
-    return html`${compare('hair', h.before, h.after)}<p class="tiny faint px4">${h.note}</p>
+    return html`${h.photo ? photo(h.photo, { over: h.over, tag: h.tag, alt: 'Your hair now' }) : html`${compare('hair', h.before, h.after)}<p class="tiny faint px4">${h.note}</p>`}
     <div class="px4 stack"><p class="lead">${h.title}</p><p>${h.text}</p></div>
-    <button type="button" class="btn primary block" data-act="openBarber">Show my barber</button>
+    <button type="button" class="btn primary block" data-act="openBarber">${h.show || 'Show my barber'}</button>
+    ${list(h.styles).length ? html`<h4 class="sub-h">How to wear it</h4><div class="styles">${h.styles.map(([k, t, w, ok]) => html`<figure class="cut${ok ? ' ok' : ''}">${art(`style|${/^[a-z]+$/.test(k) ? k : 'open'}`)}<figcaption>${icon(ok ? 'check' : 'close')}<span><b>${t}</b><span>${w}</span></span></figcaption></figure>`)}</div>` : ''}
     <h4 class="sub-h">Up close</h4>
     <div class="strip">${list(h.close).map(([pn, ov, t, w]) => html`<figure>${photo(pn, { over: ov, alt: t })}<figcaption><b>${t}</b><span class="small muted">${w}</span></figcaption></figure>`)}</div>
     <h4 class="sub-h">Good to know</h4>${facts(h.facts)}`;
+  }
+  // Make-up: the photo with the two colours you choose, then the short routine with a drawing of where each product goes.
+  function makeupSheet() {
+    const k = more().makeup; const top = okHex(k.top, '#22335A');
+    const row = (part, title) => { const [n, c, why, ok] = paintAt(part, k); const on = clamp(U.looks[part] || 0, 0, list(k[part]).length - 1);
+      return html`<h4 class="sub-h">${title}</h4><div class="group pad stack"><div class="sws paint">${list(k[part]).map(([name, hex], i) => html`<button type="button" class="sw" data-act="paint" data-k="${part}" data-i="${i}" aria-pressed="${i === on ? 'true' : 'false'}"><i${hex ? raw(` style="background:${okHex(hex)}"`) : raw(' class="none"')}></i>${name}</button>`)}</div>
+      <p class="small" aria-live="polite"><b>${n}</b>${c ? html` <span class="tag ${ok ? 'good' : 'warn'}">${ok ? 'Wear it' : 'Skip it'}</span>` : ''} <span class="muted">${why}</span></p></div>`; };
+    return html`<div class="try-top">${tryOn(top, '', k.crop)}</div>
+    ${row('lips', 'Lips')}${row('cheeks', 'Cheeks')}
+    <h4 class="sub-h">${k.stepsTitle}</h4>
+    <div class="group">${list(k.steps).map(([n, z, w]) => html`<div class="row">${art(`face|${/^[a-z-]+$/.test(z) ? z : 'face'}`, 'face-pic')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></div>`)}</div>
+    <div class="group"><button type="button" class="row" data-act="openProducts"><span class="grow"><span class="title">What you have, and what to keep</span></span>${icon('right')}</button></div>
+    <h4 class="sub-h">Good to know</h4>${facts(k.facts)}`;
   }
   function beardSheet() {
     const b = more().beard; const all = list(b.views); const v = all.find((x) => x[0] === U.looks.beard) || all[0];
@@ -3981,15 +4417,19 @@ const LOOKS = (() => {
     ${list(p.finds).some((f) => list(f.gym).some(inPlan)) ? html`<div class="note">${icon('train')}<div class="grow">${p.gym}</div></div>` : ''}
     ${list(p.finds).map((f) => html`<section class="group find" data-key="find-${f.name}">${photo(f.photo, { over: f.over, tag: f.tag, alt: f.name })}
       <div class="pad stack"><p class="lead">${f.name}</p><p class="small muted">${f.text}</p></div>
-      ${list(f.moves).map(([pn, n, w]) => html`<div class="row">${pic(pn, 'move-pic')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></div>`)}
+      ${list(f.moves).map(([pn, n, w]) => pn === 'demo' ? moveRow(n, w) : html`<div class="row">${pic(pn, 'move-pic')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></div>`)}
       ${list(f.gym).filter(inPlan).length ? html`<div class="gym-box"><p class="sub-h">In your gym plan</p>${list(f.gym).filter(inPlan).map((n) => html`<button type="button" class="row" data-act="openDemo" data-name="${n}">${thumbOf(moveOf(n), 'sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${fmtTarget(plan.get(normName(n)))}</span></span>${icon('right')}</button>`)}</div>` : ''}
     </section>`)}
     <h4 class="sub-h">Good to know</h4>${facts(p.facts)}`;
   }
+  function gpSheet() {
+    const g = more().gp;
+    return html`<p class="small muted">${g.text}</p><ol class="asks">${list(g.asks).map(([h, t], i) => html`<li><b class="n">${i + 1}</b><span><b>${h}</b><span>${t}</span></span></li>`)}</ol>`;
+  }
   function barberSheet() {
     const b = more().barber;
     return html`${list(b.shots).map((s) => photo(s.photo, { over: s.over, marks: s.marks }))}
-    <ol class="asks">${list(b.asks).map(([h, t], i) => html`<li>${i < 4 ? html`<b class="n">${i + 1}</b>` : html`<b class="n none"></b>`}<span><b>${h}</b><span>${t}</span></span></li>`)}</ol>`;
+    <ol class="asks">${list(b.asks).map(([h, t], i) => html`<li>${i < (b.marked == null ? 4 : +b.marked) ? html`<b class="n">${i + 1}</b>` : html`<b class="n none"></b>`}<span><b>${h}</b><span>${t}</span></span></li>`)}</ol>`;
   }
 
   /* ================= the tab ================= */
@@ -4001,9 +4441,9 @@ const LOOKS = (() => {
       return html`<main data-key="looks">${topbar('Looks', 'Clothes, skin care, hair and posture')}
         <div class="session"><h2>Not here yet</h2><p class="meta">${S.mode === 'boot' ? 'Loading your looks plan…' : 'Your looks plan is a private file. Import it in the You tab and it shows here.'}</p><div class="actions"><button type="button" class="btn primary" data-act="goYou">Open You</button></div></div></main>`;
     }
-    const seg = SEGS.some(([k]) => k === U.looks.seg) ? U.looks.seg : 'clothes';
-    return html`<main data-key="looks">${topbar('Looks', SUBS[seg])}
-    <div class="seg" role="group" aria-label="Looks view">${SEGS.map(([k, l]) => html`<button type="button" data-act="looksSeg" data-v="${k}" aria-pressed="${seg === k ? 'true' : 'false'}">${l}</button>`)}</div>
+    const seg = SEGS.some(([k]) => k === U.looks.seg) ? U.looks.seg : 'clothes'; const own = d.names || {}; const sub = own.sub || {};
+    return html`<main data-key="looks">${topbar('Looks', sub[seg] || SUBS[seg])}
+    <div class="seg" role="group" aria-label="Looks view">${SEGS.map(([k, l]) => html`<button type="button" data-act="looksSeg" data-v="${k}" aria-pressed="${seg === k ? 'true' : 'false'}">${own[k] || l}</button>`)}</div>
     <div class="pv lk" data-key="lk-${seg}">${seg === 'care' ? viewCare(d) : seg === 'more' ? viewMore(d) : viewClothes(d)}</div></main>`;
   }
   const sheets = (sh) => {
@@ -4011,8 +4451,9 @@ const LOOKS = (() => {
     const o = sh.kind === 'outfit' && outfit(sh.id); const st = sh.kind === 'careStep' && findStep(sh.part, sh.id)[1];
     return {
       outfit: [o ? o.name : 'Outfit', outfitSheet], garment: ['How each piece fits', garmentSheet], colour: ['Try a colour', colourSheet], sizes: ['Sizes and shopping', sizesSheet],
-      careStep: [st ? st.name : 'Skin care', stepSheet, stepFoot], face: ['Your skin, up close', faceSheet, faceFoot], products: ['Your products', productsSheet], careInfo: [sh.id === 'stop' ? care().stop.title : 'What changes, and when', careInfoSheet],
-      hair: ['Hair', hairSheet], beard: ['Beard', beardSheet], posture: ['Posture', postureSheet], barber: ['For my barber', barberSheet],
+      careStep: [st ? st.name : 'Skin care', stepSheet, stepFoot], face: [((care() || {}).map || {}).title || 'Your skin, up close', faceSheet, faceFoot], products: ['Your products', productsSheet], careInfo: [sh.id === 'stop' ? care().stop.title : 'What changes, and when', careInfoSheet],
+      body: [((care() || {}).body || {}).title || 'Your skin', bodySheet], makeup: ['Make-up', makeupSheet], gp: [(more().gp || {}).name || 'For my GP', gpSheet],
+      hair: ['Hair', hairSheet], beard: ['Beard', beardSheet], posture: ['Posture', postureSheet], barber: [(more().barber || {}).name || 'For my barber', barberSheet],
     };
   };
 
@@ -4023,9 +4464,10 @@ const LOOKS = (() => {
     looksSeg: (el) => { U.looks.seg = el.dataset.v; U.looks.part = null; saveUi(); render(); window.scrollTo(0, 0); },
     goCare: () => { U.looks.seg = 'care'; U.looks.part = null; saveUi(); setTab('looks'); },
     goYou: () => setTab('you'),
+    goToday: () => { closeSheet(); setTab('today'); },
     openOutfit: (el) => { const o = outfit(el.dataset.id); if (o) open('outfit', { id: o.id, sub: o.line }); },
     outfitAlt: (el) => { U.looks.alt = Object.assign({}, U.looks.alt, { [el.dataset.id]: +el.dataset.i }); render(); },
-    openGarment: (el) => { U.looks.garment = el.dataset.id || 'tee'; open('garment', { from: from('outfit') }); },
+    openGarment: (el) => { U.looks.garment = el.dataset.id || firstCut(); open('garment', { from: from('outfit') }); },
     garment: (el) => { U.looks.garment = el.dataset.id; render(); },
     openColour: (el) => { U.looks.colour = +el.dataset.i || 0; open('colour'); },
     colour: (el) => { U.looks.colour = +el.dataset.i; render(); },
@@ -4035,6 +4477,7 @@ const LOOKS = (() => {
     careTick: (el) => {
       const [p, s] = findStep(el.dataset.part, el.dataset.id);
       if (!s) return;
+      if (byLog(s, careDate()) && !ticked(careDate(), keyFor(p, s))) { toast('Ticked by your workout today'); return; }
       const date = careDate(); const key = keyFor(p, s); const on = !ticked(date, key);
       mutateDay(date, (d) => { const c = Object.assign({}, d.care); if (on) c[key] = new Date().toISOString(); else delete c[key]; if (Object.keys(c).length) d.care = c; else delete d.care; });
       if (el.dataset.close) closeSheet();
@@ -4043,12 +4486,14 @@ const LOOKS = (() => {
     openFace: (el) => { const i = +el.dataset.i || 0; const s = list(care().map.spots)[i]; U.looks.spot = i; U.looks.view = s ? s.view : 'front'; open('face'); },
     faceSpot: (el) => { const i = +el.dataset.i; const s = list(care().map.spots)[i]; if (!s) return; U.looks.spot = i; if (el.dataset.go || !(s.at || {})[U.looks.view]) U.looks.view = s.view; render(); },
     faceView: (el) => { const v = el.dataset.v; const spots = list(care().map.spots); U.looks.view = v; if (!(spots[U.looks.spot].at || {})[v]) U.looks.spot = Math.max(0, spots.findIndex((s) => s.view === v)); render(); },
-    openProducts: () => open('products'),
+    openProducts: () => open('products', { from: from('makeup') }),
     buyTick: (el) => { const b = Object.assign({}, mine().bought); const k = el.dataset.k; if (b[k]) delete b[k]; else b[k] = today(); saveMine({ bought: b }); },
     openCareInfo: (el) => open('careInfo', { id: el.dataset.k }),
     todoTick: (el) => { const t = Object.assign({}, mine().todo); const k = el.dataset.id; if (t[k]) delete t[k]; else t[k] = today(); saveMine({ todo: t }); },
     openHair: () => open('hair'), openBeard: () => open('beard'), openPosture: () => open('posture'),
     openBarber: () => open('barber', { from: from('hair') }),
+    openMakeup: () => open('makeup'), openBody: () => open('body'), openGp: () => open('gp'),
+    paint: (el) => { U.looks[el.dataset.k === 'cheeks' ? 'cheeks' : 'lips'] = +el.dataset.i || 0; render(); },
     beardView: (el) => { U.looks.beard = el.dataset.v; render(); },
   };
   const setCmp = (box, v) => { const n = clamp(Math.round(v), 0, 100); U.looks.cmp[box.dataset.cmp] = n; box.style.setProperty('--p', n + '%'); const r = box.querySelector('input'); if (r) r.value = n; };
@@ -4072,7 +4517,7 @@ const LOOKS = (() => {
 
 'use strict';
 /* ================= reference data ================= */
-const TIMED = /plank|hold|carry|stretch|hang\b/i;
+const TIMED = /plank|hold|carry|stretch|hang\b|wall sit|balance|soft knees/i;
 const CARDIO_KINDS = [['walk', 'Outdoor walk'], ['incline', 'Incline treadmill walk'], ['run', 'Run / walk-jog'], ['bike', 'Bike'], ['elliptical', 'Cross trainer'], ['row', 'Rowing machine'], ['stairs', 'Stair climber'], ['swim', 'Swim'], ['studio', 'Studio class']];
 const CARDIO_NAME = Object.fromEntries(CARDIO_KINDS);
 CARDIO_NAME.cardio = 'Cardio';
@@ -4119,6 +4564,8 @@ const ICON = {
   phone: I('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
   doc: I('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/>'),
   out: I('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  pair: I('<circle cx="8.500" cy="8" r="3"/><path d="M2.800 19c.6-3.400 2.800-5.200 5.700-5.200s5.100 1.800 5.700 5.200"/><circle cx="16.500" cy="9" r="2.500"/><path d="M16.500 14.200c2.500 0 4.200 1.500 4.800 4.300"/>'),
+  joint: I('<path d="M4.500 4.500l7 5.200M12.600 13.700l-1.800 6h4.700"/><circle cx="14" cy="11" r="2.700"/>'),
   more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>',
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
 };
@@ -4420,7 +4867,8 @@ function startLocal() {
   const d = LS.get(KEY_LOCAL, null);
   if (d) applyAll(d);
   // The phone build ships with the current plan: it fills an empty app and replaces an older plan. Logged sessions stay.
-  if (typeof DEFAULT_PLAN !== 'undefined' && (!S.plan || String(S.plan.generated || '') < DEFAULT_PLAN.generated)) { S.plan = clone(DEFAULT_PLAN); saveLocalSoon(); }
+  // A plan written for one person (`own`) stays until a file replaces it.
+  if (typeof DEFAULT_PLAN !== 'undefined' && (!S.plan || (!S.plan.own && String(S.plan.generated || '') < DEFAULT_PLAN.generated))) { S.plan = clone(DEFAULT_PLAN); saveLocalSoon(); }
   S.ready = true;
   render();
   if (window.indexedDB) idb('readonly', (st) => st.get('looks')).then((l) => { if (l && l.v) { S.looks = l; render(); } }, () => { /* no looks plan on this phone */ });
@@ -4573,22 +5021,47 @@ function abSwap(ph, date, key) {
 }
 // The plan has no fixed weekdays: its gym days are a cycle (Upper A, Lower A, Upper B, Lower B) that you do whenever you go.
 const CYCLE_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-function gymCycle(ph) {
+// `check` is how the joint you look after feels that day (see below); without it you get the plan as it stands.
+function gymCycle(ph, check) {
   if (!ph) return [];
-  return CYCLE_KEYS.map((k) => ph.week[k]).filter((d) => d && d.kind === 'gym' && (d.exercises || []).length).map((d) => fitDay(Object.assign({}, d, { phase: ph })));
+  return CYCLE_KEYS.map((k) => ph.week[k]).filter((d) => d && d.kind === 'gym' && (d.exercises || []).length).map((d) => fitDay(Object.assign({}, d, { phase: ph }), check));
+}
+/* ---------- a joint to look after, and a training partner ----------
+   Both come from the plan file, and an app without them looks as it always did.
+   joint: one question a day, what your physio has cleared, and the rules. An exercise marked `joint` loads it. Its `gentle`
+   version takes its place on a sore day, or until the physio has cleared what it `needs`; on a bad day it is left out.
+   partner: who trains next to you. `with` on an exercise is 'same' for a machine you share, or what they do meanwhile. */
+const planOf = (k) => (S.plan && S.plan[k]) || null;
+const jointOf = () => planOf('joint');
+const partnerOf = () => planOf('partner');
+const checkOf = (date) => (jointOf() && S.days[date] && S.days[date].check) || '';
+const cleared = (id) => !!(S.profile && S.profile.cleared && S.profile.cleared[id]);
+const avoidIds = () => new Set((planOf('avoid') || {}).ids || []);
+const hasStudio = () => !(S.plan && S.plan.studio === false);
+const lowFirst = (t) => String(t || '').charAt(0).toLowerCase() + String(t || '').slice(1);
+function jointFit(e, check) {
+  let out = Object.assign({}, e);
+  if (!e.joint || !jointOf()) return out;
+  if (check === 'bad') return null;
+  const ease = (why) => { out = Object.assign({}, out, { notes: '', alt: '', needs: '', gentle: null }, out.gentle, { from: e.name, why }); };
+  while (out.needs && !cleared(out.needs) && out.gentle) ease('wait');
+  if (check === 'sore' && out.gentle) ease('sore');
+  return out;
 }
 /* ---------- make it yours: the plan, fitted to the person ----------
    The choices live in the profile (on this device, and in the synced log), never in the plan file itself. */
 const PREF_DEFAULT = { minutes: 60, focus: ['Chest', 'Arms'], easy: [], cardio: 'jog' };
-const prefs = () => Object.assign({}, PREF_DEFAULT, S.profile && S.profile.prefs);
+const prefs = () => Object.assign({}, PREF_DEFAULT, planOf('prefs'), S.profile && S.profile.prefs);
 // Suggested start for a new lifter who wants to lose fat and build muscle: joint-friendly cardio, nothing skipped, chest, arms and back first.
 const SUGGESTED = { minutes: 60, focus: ['Chest', 'Arms', 'Back'], easy: [], cardio: 'low' };
-const isSuggested = () => { const pf = prefs(); return pf.minutes === SUGGESTED.minutes && pf.cardio === SUGGESTED.cardio && pf.easy.length === 0 && pf.focus.slice().sort().join() === SUGGESTED.focus.slice().sort().join(); };
+const suggested = () => Object.assign({}, SUGGESTED, planOf('prefs'));
+const isSuggested = () => { const pf = prefs(); const sg = suggested(); const same = (k) => pf[k].slice().sort().join() === sg[k].slice().sort().join(); return pf.minutes === sg.minutes && pf.cardio === sg.cardio && same('easy') && same('focus'); };
 const isFitted = () => { const pf = prefs(); return pf.minutes !== 60 || pf.easy.length > 0 || pf.cardio !== 'jog' || pf.focus.slice().sort().join() !== 'Arms,Chest'; };
-function fitCardio(c) {
+function fitCardio(c, check) {
   if (!c) return c;
+  if (check === 'bad') return null;
   const pf = prefs();
-  const o = Object.assign({}, c);
+  const o = Object.assign({}, c, check === 'sore' ? c.gentle : null);
   if ((pf.cardio !== 'jog' || pf.easy.includes('knee')) && o.kind === 'run') Object.assign(o, { kind: 'elliptical', notes: 'Cross trainer or bike at a steady pace you can talk at' });
   if (pf.cardio === 'more' && num(o.minutes)) o.minutes = num(o.minutes) + 10;
   return o;
@@ -4598,22 +5071,25 @@ function fitOther(d) {
   const c = fitCardio(d.cardio);
   return Object.assign({}, d, { cardio: c, title: c.kind !== d.cardio.kind ? 'Cross trainer or bike' : d.title, durationMin: num(c.minutes) || d.durationMin });
 }
-function fitDay(d) {
+function fitDay(d, check) {
   const pf = prefs();
+  const skip = avoidIds();
   const idOf = (e) => { const m = moveOf(e.name); return m ? m.id : ''; };
   const areaOf = (e) => { const m = moveOf(e.name); return m ? GUIDE.area(m) : ''; };
-  const given = (d.exercises || []).map((e) => Object.assign({}, e));
+  const have0 = new Set();
+  const given = (d.exercises || []).map((e) => jointFit(e, check)).filter((e) => { if (!e || have0.has(normName(e.name))) return false; have0.add(normName(e.name)); return true; });
   // posture work sits outside the session length: it is short, and it is never the part that gets cut
   let exs = given.filter((e) => !e.posture);
   const post = given.filter((e) => e.posture);
-  const planned = exs.length;
+  const lifts = (d.exercises || []).filter((e) => !e.posture);
+  const planned = lifts.length;
   // gentler swaps for the sore spots you chose
   for (const kind of pf.easy) for (const part of [exs, post]) {
     for (let i = 0; i < part.length; i++) {
       const opts = GUIDE.easy(kind, idOf(part[i]));
       if (!opts) continue;
       const have = new Set(exs.concat(post).map(idOf));
-      const pick = opts.find((id) => !have.has(id));
+      const pick = opts.find((id) => !have.has(id) && !skip.has(id));
       if (!pick) { part.splice(i--, 1); continue; }
       const m = DEMO.byId(pick);
       const timed = TIMED.test(m.name);
@@ -4632,16 +5108,16 @@ function fitDay(d) {
     const avoid = GUIDE.avoid(pf.easy);
     for (const a of pf.focus.filter((x) => fits.includes(x)).concat(fits)) {
       if (exs.length >= cap) break;
-      const id = GUIDE.bonus(a).find((x) => !avoid.has(x) && !exs.concat(post).some((e) => idOf(e) === x));
+      const id = GUIDE.bonus(a).find((x) => !avoid.has(x) && !skip.has(x) && !exs.concat(post).some((e) => idOf(e) === x));
       if (!id) continue;
       const m = DEMO.byId(id);
       const timed = TIMED.test(m.name);
       exs.push({ name: m.name, sets, reps: timed ? '20-40' : '12-15', restSec: 60, unit: timed ? 'sec' : 'reps' });
     }
   }
-  const cardio = fitCardio(d.cardio);
-  const out = Object.assign({}, d, { exercises: exs.concat(post), cardio });
-  if (exs.length !== planned || (cardio && d.cardio && cardio.minutes !== d.cardio.minutes)) out.durationMin = Math.round((8 + exs.length * 7 + post.length * 3 + (num(cardio && cardio.minutes) || 0)) / 5) * 5;
+  const cardio = fitCardio(d.cardio, check);
+  const out = Object.assign({}, d, { exercises: exs.concat(post), cardio, heavy: lifts.filter((e) => e.joint).length * 2 > lifts.length });
+  if (exs.length !== planned || !cardio !== !d.cardio || (cardio && d.cardio && cardio.minutes !== d.cardio.minutes)) out.durationMin = Math.round((8 + exs.length * 7 + post.length * 3 + (num(cardio && cardio.minutes) || 0)) / 5) * 5;
   return out;
 }
 function prefSummary() {
@@ -4659,12 +5135,17 @@ function lastGym(date, titles) {
 }
 // The next session is the one after the last plan session you did, whatever day it is today.
 function suggestedDay(date) {
-  const cyc = gymCycle(activePhase(date));
+  const check = checkOf(date);
+  const cyc = gymCycle(activePhase(date), check);
   if (!cyc.length) return planDay(date);
   const last = lastGym(date, cyc.map((d) => d.title));
   const i = last ? cyc.findIndex((d) => d.title === last.title) : -1;
-  return cyc[(i + 1) % cyc.length];
+  const from = cyc.map((_, k) => cyc[(i + 1 + k) % cyc.length]);
+  // On a bad day for the joint, the next session that is mostly about something else comes first.
+  return (check === 'bad' && from.find((d) => !d.heavy)) || from[0];
 }
+// How many gym days to aim for: what the phase asks for, else one for each session in the cycle.
+const weekGoal = (date) => { const ph = activePhase(date); return (ph && num(ph.gymDays)) || gymCycle(ph).length; };
 const agoText = (d, t) => { const n = daysBetween(d, t); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 function weekGymDays(t) {
   const mon = mondayOf(t);
@@ -4760,7 +5241,7 @@ function workoutBests(date, w) {
   }
   return out;
 }
-const BODYWEIGHT_IDS = new Set(['pushup', 'inclinepush', 'pullup', 'bridge', 'sideplank', 'plank', 'deadbug', 'birddog', 'kneeraise', 'abwheel', 'chintuck', 'doorstretch', 'backext']);
+const BODYWEIGHT_IDS = new Set(['pushup', 'inclinepush', 'pullup', 'bridge', 'sideplank', 'plank', 'deadbug', 'birddog', 'kneeraise', 'abwheel', 'chintuck', 'doorstretch', 'backext', 'wallpush', 'sitstand', 'wallsit', 'slr', 'quadset', 'sideleg', 'clamshell', 'lowstep', 'balance', 'squeeze', 'softknees']);
 // Does this lift take a weight? Bodyweight moves hide the weight stepper unless you add one.
 function usesWeight(ex, last) {
   if (ex.weighted || (ex.sets || []).some((s) => num(s.kg) > 0) || (last && last.sets.some((s) => num(s.kg) > 0))) return true;
@@ -4826,6 +5307,17 @@ function deloadKg(kg, deload) {
   if (v == null || !deload || deload.kind === 'taper') return kg;
   return String(Math.round(v * 0.9 * 2) / 2);
 }
+// One planned exercise, ready to log: the plan's numbers, and the weights from last time.
+function planEx(ex, date, deload) {
+  const o = {
+    key: uid('x'), name: String(ex.name),
+    target: { sets: ex.sets, reps: ex.reps, restSec: ex.restSec, unit: ex.unit || (TIMED.test(ex.name) ? 'sec' : 'reps') },
+    notes: ex.notes || '', alt: ex.alt || '',
+    sets: Array.from({ length: setCount(ex.sets, deload) }, (_, j) => ({ kg: deloadKg(prefillKg(ex.name, j, date), deload), reps: '', done: false })),
+  };
+  for (const k of ['posture', 'with', 'joint', 'gentle', 'from', 'why']) if (ex[k]) o[k] = ex[k];
+  return o;
+}
 function newWorkout(date, pd) {
   const kind = (pd && pd.kind) || 'gym';
   const deload = pd && kind === 'gym' ? deloadFor(date) : null;
@@ -4834,19 +5326,29 @@ function newWorkout(date, pd) {
     phase: pd && pd.phase ? pd.phase.name || '' : '',
     started: new Date().toISOString(), finished: null, notes: '', rpe: null, feel: '',
     warmup: (pd && pd.warmup) || '',
-    exercises: ((pd && pd.exercises) || []).filter((ex) => ex && ex.name).map((ex) => ({
-      key: uid('x'), name: String(ex.name),
-      target: { sets: ex.sets, reps: ex.reps, restSec: ex.restSec, unit: ex.unit || (TIMED.test(ex.name) ? 'sec' : 'reps') },
-      notes: ex.notes || '', alt: ex.alt || '', ...(ex.posture ? { posture: true } : {}),
-      sets: Array.from({ length: setCount(ex.sets, deload) }, (_, j) => ({ kg: deloadKg(prefillKg(ex.name, j, date), deload), reps: '', done: false })),
-    })),
+    exercises: ((pd && pd.exercises) || []).filter((ex) => ex && ex.name).map((ex) => planEx(ex, date, deload)),
     cardio: [],
     deload: deload ? deload.kind || 'deload' : '',
   };
   const c = pd && pd.cardio;
-  if (c && (c.minutes || c.kind)) w.cardio.push({ kind: c.kind || 'walk', minutes: c.minutes || '', km: '', done: false, notes: c.notes || '' });
+  if (c && (c.minutes || c.kind)) w.cardio.push({ kind: c.kind || 'walk', minutes: c.minutes || '', km: '', done: false, notes: c.notes || '', ...(jointOf() ? { plan: true } : {}) });
   else if (kind === 'walk' || kind === 'cardio') w.cardio.push({ kind: kind === 'walk' ? 'walk' : 'incline', minutes: (pd && pd.durationMin) || 40, km: '', done: false, notes: '' });
   return w;
+}
+// The answer about the joint changed while a session is going: the moves that load it and have no set logged change with it.
+function refit(w, date, check) {
+  const day = w && w.planned && !w.finished && gymCycle(activePhase(date), check).find((d) => d.title === w.title);
+  if (!day) return;
+  const id = (e) => normName(e.from || e.name);
+  const keep = w.exercises.filter((e) => !e.joint || e.sets.some((s) => s.done));
+  const out = [];
+  for (const e of day.exercises) {
+    const i = keep.findIndex((k) => id(k) === id(e));
+    if (i >= 0) out.push(keep.splice(i, 1)[0]);
+    else if (e.joint) out.push(planEx(e, date, deloadFor(date)));
+  }
+  w.exercises = out.concat(keep);
+  if (!w.cardio.some((c) => c.plan && c.done)) w.cardio = newWorkout(date, { kind: 'gym', cardio: day.cardio }).cardio.concat(w.cardio.filter((c) => !c.plan));
 }
 function deloadFor(date) {
   const d = S.plan && Array.isArray(S.plan.deloads) ? S.plan.deloads : [];
@@ -4909,6 +5411,8 @@ function suggestion(ex, last) {
   }
   return null;
 }
+// What a plan for one person can add: whose plan it is, the figure in the demos, a partner, a joint to look after, moves to leave out.
+const PLAN_EXTRAS = ['own', 'figure', 'studio', 'prefs', 'fitNote', 'partner', 'joint', 'avoid'];
 // The plan thread's app-plan.json (training and meals in one file): only the training half is used here.
 function planFromAppPlan(j) {
   if (!j || !j.training || !Array.isArray(j.training.phases)) return null;
@@ -4916,6 +5420,7 @@ function planFromAppPlan(j) {
   return {
     title: t.title || 'Training plan', notes: t.notes || '', source: j.source || '', generated: j.generated || '',
     phases: t.phases, deloads: Array.isArray(t.deloads) ? t.deloads : [], goal: j.goal || null,
+    ...Object.fromEntries(PLAN_EXTRAS.filter((k) => t[k] != null).map((k) => [k, t[k]])),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -4965,7 +5470,7 @@ function buildCsv() {
   return [head.join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\n');
 }
 function mergeImport(data) {
-  let days = 0;
+  let days = 0; const fresh = !inUse();
   const inDays = Array.isArray(data.days) ? data.days : Object.values(data.days || {});
   for (const d of inDays) {
     if (!d || !isYmd(d.date)) continue;
@@ -4978,7 +5483,7 @@ function mergeImport(data) {
   }
   if (!S.profile && data.profile && typeof data.profile === 'object') saveProfile(data.profile);
   let plan = false;
-  if (!S.plan && data.plan && Array.isArray(data.plan.phases)) { savePlan(data.plan); plan = true; }
+  if ((!S.plan || (fresh && ownerOf(data.plan))) && data.plan && Array.isArray(data.plan.phases)) { savePlan(data.plan); plan = true; }
   render();
   return { days, plan };
 }
@@ -5007,11 +5512,11 @@ function fmtSet(s, unit) {
   if (unit === 'sec') return `${r ?? '?'} s${kg ? ` @ ${kg} kg` : ''}`;
   return kg ? `${kg}×${r ?? '?'}` : `${r ?? '?'} reps`;
 }
-const fmtTarget = (ex) => (ex && ex.reps ? `${ex.sets || 3} × ${ex.reps}${ex.unit === 'sec' ? ' s' : ''}${ex.restSec ? ` · rest ${ex.restSec} s` : ''}` : '');
+const fmtTarget = (ex) => (ex && ex.reps ? `${ex.sets || 3} × ${ex.reps}${ex.unit === 'sec' ? ' s' : ''}${ex.restSec ? ` · rest ${ex.restSec} s` : ''}` : '');
 const moveOf = (name) => DEMO.find(name);
 function thumbOf(move, size) {
   // The drawing is filled in after the render pass (fillThumbs), so a re-render never parses or compares it again.
-  return move ? html`<span class="thumb${size === 'sm' ? ' sm' : ''}" data-thumb="${move.id}"></span>` : html`<span class="thumb none${size === 'sm' ? ' sm' : ''}">${icon('dumbbell')}</span>`;
+  return move ? html`<span class="thumb${size === 'sm' ? ' sm' : ''}" data-thumb="${move.id}|${planOf('figure') || ''}"></span>` : html`<span class="thumb none${size === 'sm' ? ' sm' : ''}">${icon('dumbbell')}</span>`;
 }
 const cardioMove = (c) => DEMO.forCardio(c && c.kind, c && c.notes);
 
@@ -5081,7 +5586,7 @@ function viewToday() {
   </main>`;
 }
 // What a new lifter does first, in one card: fit the plan to you, then the phase's short checklist.
-const needsFit = () => phases().length > 0 && !(S.profile && S.profile.prefs && S.profile.prefs.seen);
+const needsFit = () => phases().length > 0 && !planOf('own') && !(S.profile && S.profile.prefs && S.profile.prefs.seen);
 const startOpen = () => (U.startOpen == null ? needsFit() : U.startOpen);
 function gettingStarted() {
   const ph = activePhase(today());
@@ -5102,11 +5607,21 @@ function gettingStarted() {
 // The planned exercises as rows with their demo thumbnail; tapping one opens the demo.
 // The posture exercises come last in a session, under their own small heading.
 const postureHead = (exs, i) => (exs[i].posture && !(i && exs[i - 1].posture) ? html`<h4 class="sub-h post-h">For your posture</h4>` : '');
+// Under an exercise: what a gentle version stands in for, and what your partner does when it is not the same move.
+// Inside an open exercise (`full`) it also says how to share one that is the same.
+const onMachine = (name) => { const m = moveOf(name); return !!m && /machine|cable|station|pec deck/i.test(m.kit || ''); };
+function asideOf(ex, full) {
+  const p = partnerOf();
+  const same = ex.with === 'same';
+  const duo = p && ex.with && (!same || full) ? html`<span class="mate-l${same ? ' same' : ''}">${same ? html`${icon('pair')}${onMachine(ex.name) ? 'Take turns with' : 'Together with'} ${p.name}` : `${p.name}: ${lowFirst(ex.with)}`}</span>` : '';
+  return html`${ex.from ? html`<span class="meta held">Instead of ${lowFirst(ex.from)}${ex.why === 'wait' ? ', until your physio says yes' : ', for today'}</span>` : ''}${duo}`;
+}
 function planRows(pd, date) {
   const exs = (pd && pd.exercises) || [];
+  const lighter = pd && pd.kind === 'gym' ? deloadFor(date) : null;
   const rows = exs.map((ex, i) => {
     const m = moveOf(ex.name);
-    return html`${postureHead(exs, i)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pr-${date}-${i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}</span></span>${icon('right')}</button>`;
+    return html`${postureHead(exs, i)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pr-${date}-${i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(lighter ? Object.assign({}, ex, { sets: setCount(ex.sets, lighter) }) : ex)}</span>${asideOf(ex)}</span>${icon('right')}</button>`;
   });
   const c = pd && pd.cardio;
   if (c && (c.minutes || c.kind)) {
@@ -5118,7 +5633,8 @@ function planRows(pd, date) {
 // "Chest · Back · Arms": the muscle areas a list of exercises works, in the order they first appear.
 function focusOf(exs) {
   const seen = [];
-  for (const ex of exs || []) {
+  const main = (exs || []).filter((ex) => !ex.joint);
+  for (const ex of main.length * 2 > (exs || []).length ? main : exs || []) {
     const m = ex.posture ? null : moveOf(ex.name);
     const a = m && GUIDE.area(m);
     if (GUIDE.muscles.includes(a) && !seen.includes(a)) seen.push(a);
@@ -5166,20 +5682,76 @@ function sessionCard(date, pd, w, compact) {
     }
   }
   const focus = kind === 'rest' ? '' : focusOf(w ? w.exercises : pd && pd.exercises);
+  const mate = kind === 'gym' && !finished ? partnerOf() : null;
+  const shared = mate ? ((w || pd).exercises || []).filter((e) => e.with === 'same').length : 0;
   const list = !w && pd && kind !== 'rest' ? planRows(pd, date) : '';
   return html`<div class="session">
     <h2>${title}</h2>
     ${focus ? html`<p class="focus">${focus}</p>` : ''}
     ${finished || status ? html`<p class="meta">${finished ? html`<span class="ok-line">${icon('check')}Done</span>${status ? ' · ' : ''}` : ''}${status}</p>` : ''}
-    ${deload || test ? html`<div class="row-flex">${deload ? html`<span class="tag warn">${deload.kind === 'taper' ? 'Taper week' : 'Deload week'}</span>` : ''}${test ? html`<span class="tag warn">Test week</span>` : ''}</div>` : ''}
+    ${deload || test ? html`<div class="row-flex">${deload ? html`<span class="tag warn">${deload.name || (deload.kind === 'taper' ? 'Taper week' : 'Lighter week')}</span>` : ''}${test ? html`<span class="tag warn">Test week</span>` : ''}</div>` : ''}
     ${nextTime ? html`<p class="meta">${nextTime}</p>` : ''}
     ${!compact && test && typeof test === 'string' && test !== 'Test week' ? html`<p class="meta">Tests this week: ${test}</p>` : ''}
-    ${!compact && deload && !w ? html`<p class="meta">${deload.kind === 'taper' ? 'Half the sets at your usual weights. The app halves the sets for you.' : 'Half the sets, about 10% lighter. The app sets this up for you.'}</p>` : ''}
+    ${!compact && deload && !w ? html`<p class="meta">${deload.say || (deload.kind === 'taper' ? 'Half the sets at your usual weights. The app halves the sets for you.' : 'Half the sets, about 10% lighter. The app sets this up for you.')}</p>` : ''}
     ${!compact && block ? html`<p class="meta">This block: ${block}</p>` : ''}
+    ${mate && shared ? html`<button type="button" class="btn-link more" data-act="openPair" data-id="${title}" data-date="${date}">${icon('pair')}With ${mate.name}, ${shared} moves the same${icon('right')}</button>` : ''}
+    ${!w && kind === 'gym' && date === today() ? jointAsk(date) : ''}
     <div class="actions">${actions}</div>
     ${list && compact ? html`<button type="button" class="btn-link more" data-act="toggleList" aria-expanded="${U.todayList ? 'true' : 'false'}">${U.todayList ? 'Hide the exercises' : 'See the exercises'}${icon(U.todayList ? 'up' : 'down')}</button>` : ''}
     ${list && (!compact || U.todayList) ? list : ''}
   </div>`;
+}
+/* ---------- the joint you look after: one question a day, and a page with the rules ---------- */
+function jointAsk(date, bare) {
+  const j = jointOf();
+  if (!j) return '';
+  const v = checkOf(date);
+  const o = j.options.find((x) => x.k === v);
+  return html`<div class="jc" data-key="jc"><div class="jc-q" id="jc-q">${j.ask}</div>
+    <div class="seg" role="group" aria-labelledby="jc-q">${j.options.map((x) => html`<button type="button" data-act="setCheck" data-v="${x.k}" data-date="${date}" aria-pressed="${v === x.k ? 'true' : 'false'}">${x.label}</button>`)}</div>
+    <p class="jc-a">${o ? o.line : j.hint}${bare ? '' : html` <button type="button" class="jc-more" data-act="openJoint">${j.more}</button>`}</p></div>`;
+}
+const jointDays = (t, n) => Array.from({ length: n }, (_, i) => addDays(t, i - n + 1));
+// One dot a day, oldest first. The word under the row says the same thing, so nothing hangs on the colour.
+function jointDots(t, n) {
+  const j = jointOf();
+  const days = jointDays(t, n);
+  const count = (k) => days.filter((d) => checkOf(d) === k).length;
+  const say = j.options.filter((x) => count(x.k)).map((x) => `${x.label} ${plural(count(x.k), 'day')}`).join(' · ');
+  return html`<div class="jd" role="img" aria-label="Last ${n} days. ${say || 'No answers yet'}">${days.map((d) => html`<i class="${checkOf(d)}"></i>`)}</div>
+    <div class="spread tiny faint"><span>${fmtShort(days[0])}</span><span>${say || 'No answers yet'}</span><span>Today</span></div>`;
+}
+function jointSheet() {
+  const j = jointOf();
+  if (!j) return '';
+  const list = (r) => html`<h4 class="sub-h">${r.h}</h4><div class="group pad"><ul class="dolist ${r.tone || ''}">${r.items.map((x) => html`<li>${icon(r.tone === 'good' ? 'check' : r.tone === 'bad' ? 'close' : 'right')}<span>${x}</span></li>`)}</ul></div>`;
+  return html`<div class="group pad stack">${jointAsk(today(), true)}${jointDots(today(), 14)}</div>
+  <h4 class="sub-h">${j.clearTitle}</h4>
+  <div class="group">${j.clear.map((c) => { const on = cleared(c.id); return html`<button type="button" class="row" data-act="toggleClear" data-id="${c.id}" aria-pressed="${on ? 'true' : 'false'}" data-key="cl-${c.id}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span><span class="grow"><span class="title">${c.title}</span><span class="meta">${c.text}</span></span></button>`; })}</div>
+  ${j.lists.map(list)}
+  <div class="note bad">${icon('alert')}<div class="grow"><b>${j.stop.h}</b> ${j.stop.t}</div></div>`;
+}
+/* ---------- side by side: your session next to your partner's ---------- */
+function swapSheet(sh) {
+  const mine = ownerOf(S.plan); const who = sh.own ? `for ${sh.own}` : mine ? `for someone other than ${mine}` : 'for someone else';
+  return html`<div class="note warn">${icon('info')}<div class="grow">${sh.backup ? `This backup was made ${who}. Adding it here would mix two people’s sessions, so nothing was loaded.` : `This file was made ${who}. Loading it would replace your training plan${sh.looks && S.mode === 'local' ? ' and your looks plan' : ''} here. Your logged sessions would stay.`}</div></div>`;
+}
+const swapFoot = (sh) => (sh.backup ? html`<button type="button" class="btn primary block" data-act="closeSheet">OK</button>` : html`<div class="actions two"><button type="button" class="btn" data-act="swapYes">Replace mine</button><button type="button" class="btn primary" data-act="closeSheet">Keep my plan</button></div>`);
+function pairSheet(sh) {
+  const p = partnerOf();
+  const w = (S.days[sh.date] || {}).workout;
+  const day = w && !w.finished && w.title === sh.id ? w : gymCycle(activePhase(sh.date), checkOf(sh.date)).find((d) => d.title === sh.id);
+  if (!p || !day) return '';
+  const pic = (name, who) => { const m = moveOf(name); return m ? html`<span class="thumb" data-thumb="${m.id}|${who}"></span>` : html`<span class="thumb none">${icon('dumbbell')}</span>`; };
+  const me = planOf('figure') || '';
+  const row = (ex, i) => (ex.with === 'same'
+    ? html`<button type="button" class="mate same" data-act="openDemo" data-name="${ex.name}" data-key="du-${i}">${pic(ex.name, me)}<span class="mate-m"><b>${ex.name}</b><span>${onMachine(ex.name) ? 'Take turns' : 'Together'}</span></span>${pic(ex.name, p.figure || '')}</button>`
+    : html`<button type="button" class="mate" data-act="openDemo" data-name="${ex.name}" data-key="du-${i}">${pic(ex.name, me)}<span class="mate-m two"><b>${ex.name}</b><b>${ex.with}</b></span>${pic(ex.with, p.figure || '')}</button>`);
+  const c = Array.isArray(day.cardio) ? day.cardio.find((x) => x.plan) : day.cardio;
+  return html`<p class="small muted">${p.how}</p>
+  <div class="group"><div class="mate-h"><span>You</span><span>${p.name}</span></div>${(day.exercises || []).filter((ex) => ex.with).map(row)}</div>
+  ${c && p.cardio ? html`<p class="small muted px4">${p.cardio}</p>` : ''}
+  <div class="group"><button type="button" class="row" data-act="openPick" data-date="${sh.date}">${icon('swap')}<span class="grow"><span class="title">${p.other}</span><span class="meta">Choose the same one</span></span>${icon('right')}</button></div>`;
 }
 // Which days you trained this week; you choose the days, so nothing here is planned in advance.
 function weekStrip(t) {
@@ -5221,15 +5793,23 @@ function trainSession() {
     <div class="spread"><div class="tb-title"><div class="ex-name">${w.title || 'Workout'}</div><div class="small muted">${sessionLine(w, cs)}</div></div>
     <button type="button" class="btn sm primary" data-act="finishSession">Finish</button></div>
     ${cs.all ? html`<div class="meter" aria-hidden="true"><span style="transform:scaleX(${(cs.done / cs.all).toFixed(3)})"></span></div>` : ''}
-    ${w.deload ? html`<div class="note warn">${icon('info')}<div class="grow">${w.deload === 'taper' ? 'Taper week: half the sets at your usual weights.' : 'Deload week: sets halved and weights about 10% lighter.'}</div></div>` : ''}
+    ${w.deload ? html`<div class="note warn">${icon('info')}<div class="grow">${(deloadFor(d) || {}).say || (w.deload === 'taper' ? 'Taper week: half the sets at your usual weights.' : 'Lighter week: half the sets, about 10% less weight.')}</div></div>` : ''}
     ${w.warmup && !cs.done ? html`<p class="small muted">Warm-up: ${w.warmup}</p>` : ''}
+    ${jointLine(d, w)}
   </div>`}
   ${[false, true].map((post) => { const part = exs.map((ex, i) => [ex, i]).filter(([ex]) => !!ex.posture === post); return part.length ? html`${post ? html`<h2 class="sec-h"><span>Posture</span></h2>` : ''}<div class="stack${post ? '' : ' mt12'}">${part.map(([ex, i]) => exCard(ex, i, d, open))}</div>` : ''; })}
   ${[['Cardio', false], ['The Studio', true]].map(([h, st]) => ((w.cardio || []).some((c) => isStudio(c) === st) ? html`<h2 class="sec-h"><span>${h}</span></h2><div class="stack">${w.cardio.map((c, k) => (isStudio(c) === st ? cardioCard(c, k, d, open) : ''))}</div>` : ''))}
-  <div class="row-flex mt12">${exs.length ? '' : html`<button type="button" class="btn soft" data-act="openPick" data-date="${d}">${icon('plus')}Gym session</button>`}<button type="button" class="btn soft" data-act="openExPick" data-mode="add">${icon('plus')}Exercise</button><button type="button" class="btn soft" data-act="addCardio">${icon('plus')}Cardio</button><button type="button" class="btn soft" data-act="openStudio" data-date="${d}">${icon('plus')}Studio</button></div>
+  <div class="row-flex mt12">${exs.length ? '' : html`<button type="button" class="btn soft" data-act="openPick" data-date="${d}">${icon('plus')}Gym session</button>`}<button type="button" class="btn soft" data-act="openExPick" data-mode="add">${icon('plus')}Exercise</button><button type="button" class="btn soft" data-act="addCardio">${icon('plus')}Cardio</button>${hasStudio() ? html`<button type="button" class="btn soft" data-act="openStudio" data-date="${d}">${icon('plus')}Studio</button>` : ''}</div>
   <div class="mt16">${U.confirm === 'delSession'
     ? html`<div class="note bad">${icon('alert')}<div class="grow stack"><span>Delete this session and all its sets?</span><div class="row-flex"><button type="button" class="btn danger sm" data-act="deleteSession">Delete</button><button type="button" class="btn sm" data-act="cancelConfirm">Keep it</button></div></div></div>`
     : html`<button type="button" class="btn-link danger-link" data-act="askConfirm" data-what="delSession">Delete session</button>`}</div>`;
+}
+// While a session is going, the answer about the joint stays in view; tapping it opens the page where you can change it.
+function jointLine(date, w) {
+  const j = jointOf();
+  if (!j || w.kind !== 'gym' || date !== today()) return '';
+  const o = j.options.find((x) => x.k === checkOf(date));
+  return html`<button type="button" class="note-line jl ${o ? o.k : ''}" data-act="openJoint">${icon('joint')}<span>${o ? html`<b>${j.name}: ${lowFirst(o.label)}.</b> ${o.line}` : j.ask}</span>${icon('right')}</button>`;
 }
 function sessionLine(w, cs) {
   const [cardio, studio] = splitCardio(w);
@@ -5275,7 +5855,8 @@ function exCard(ex, i, date, open) {
   const sets = ex.sets || [];
   const done = sets.filter((s) => s.done).length;
   const complete = sets.length > 0 && done === sets.length;
-  const targetTxt = tg.reps ? `${tg.sets || sets.length} × ${tg.reps}${unit === 'sec' ? ' s' : ''}${tg.restSec ? ` · rest ${tg.restSec} s` : ''}` : '';
+  const light = ((S.days[date] || {}).workout || {}).deload;
+  const targetTxt = tg.reps ? `${tg.sets ? setCount(tg.sets, light) : sets.length} × ${tg.reps}${unit === 'sec' ? ' s' : ''}${tg.restSec ? ` · rest ${tg.restSec} s` : ''}` : '';
   const m = moveOf(ex.name);
   return html`<article class="ex${isOpen ? ' is-open' : ''}${complete ? ' is-done' : ''}" data-key="${key}">
     <div class="ex-head">
@@ -5309,8 +5890,9 @@ function exBody(ex, i, date, key) {
   const pbJ = pb ? pb.top.j : -1;
   return html`<div class="ex-body">
     ${m && !sets.some((s) => s.done) ? html`<div class="ex-tip">Form: ${m.cues[0]}</div>` : ''}
-    ${last ? html`<div class="ex-last"><span>Last time (${fmtShort(last.date)}): ${last.sets.map((s) => fmtSet(s, unit)).join(', ')}</span>${sg ? suggTag(sg, i) : ''}</div>` : html`<div class="ex-last">First time: pick a weight that leaves 2 reps in the tank.</div>`}
+    ${last ? html`<div class="ex-last"><span>Last time (${fmtShort(last.date)}): ${last.sets.map((s) => fmtSet(s, unit)).join(', ')}</span>${sg ? suggTag(sg, i) : ''}</div>` : html`<div class="ex-last">First time: ${withKg ? 'pick a weight that leaves 2 reps in the tank.' : unit === 'sec' ? 'stop while your form is still good.' : 'stop while you could still do 2 more.'}</div>`}
     ${ex.notes ? html`<div class="ex-notes">${ex.notes}</div>` : ''}
+    ${ex.from || ex.with ? html`<div class="ex-aside">${asideOf(ex, true)}</div>` : ''}
     ${U.editNote === key
     ? html`<form class="note-form" data-submit="saveNote" data-name="${ex.name}"><label class="field"><span>Your settings for ${ex.name}</span><input id="mn-input" name="note" type="text" maxlength="80" autocomplete="off" value="${note}" placeholder="Seat 4, back pad 3"></label><div class="row-flex"><button type="submit" class="btn sm primary">Save</button><button type="button" class="btn sm" data-act="cancelNote">Cancel</button></div></form>`
     : note ? html`<button type="button" class="note-line" data-act="editNote" data-key="${key}" aria-label="Your settings: ${note}. Tap to change">${icon('sliders')}<span>${note}</span></button>` : ''}
@@ -5354,6 +5936,11 @@ function setPanel(ex, i, j, last, withKg, hold) {
     : html`<button type="button" class="btn primary block log" data-act="toggleSet" data-i="${i}" data-j="${j}">Log set</button>`}`}
   </div>`;
 }
+// The kinds of cardio on offer: without the ones the plan leaves out, unless this block already is one.
+function cardioKinds(cur) {
+  const out = (planOf('avoid') || {}).cardio || [];
+  return CARDIO_KINDS.filter(([v]) => v === cur || (!out.includes(v) && (v !== 'studio' || hasStudio())));
+}
 function cardioCard(c, k, date, open) {
   const key = 'c' + k;
   const isOpen = open === key;
@@ -5368,13 +5955,19 @@ function cardioCard(c, k, date, open) {
       <button type="button" class="check" data-act="toggleCardio" data-k="${k}" aria-pressed="${c.done ? 'true' : 'false'}" aria-label="${cardioName(c)} done">${icon('check')}</button></div>
     ${isOpen ? html`<div class="ex-body">
       ${c.notes ? html`<div class="ex-notes">${c.notes}</div>` : ''}${block ? html`<div class="ex-notes">This block: ${block}</div>` : ''}
-      <label class="field"><span>Type</span><select id="ck-${k}" data-change="cardioField" data-k="${k}" data-f="kind">${Object.entries(CARDIO_NAME).map(([v, l]) => html`<option value="${v}"${attr(v === c.kind, 'selected')}>${l}</option>`)}</select></label>
+      <label class="field"><span>Type</span><select id="ck-${k}" data-change="cardioField" data-k="${k}" data-f="kind">${cardioKinds(c.kind).concat([['cardio', 'Cardio']]).map(([v, l]) => html`<option value="${v}"${attr(v === c.kind, 'selected')}>${l}</option>`)}</select></label>
       <div class="grid2">
         <label class="field"><span>Minutes</span><input id="cm-${k}" type="text" inputmode="numeric" value="${c.minutes ?? ''}" data-change="cardioField" data-k="${k}" data-f="minutes"></label>
         ${isStudio(c) ? '' : html`<label class="field"><span>Distance, km</span><input id="cd-${k}" type="text" inputmode="decimal" value="${c.km ?? ''}" data-change="cardioField" data-k="${k}" data-f="km"></label>`}
       </div>
       <div class="ex-foot"><span></span><button type="button" class="btn-link" data-act="removeCardio" data-k="${k}">Remove</button></div></div>` : ''}
   </div>`;
+}
+function jointRow() {
+  const j = jointOf();
+  if (!j) return '';
+  const n = j.clear.filter((c) => cleared(c.id)).length;
+  return html`<button type="button" class="row" data-act="openJoint">${icon('joint')}<span class="grow"><span class="title">${j.title}</span><span class="meta">${n ? `${n} of ${j.clear.length} cleared by your physio` : j.waiting}</span></span>${icon('right')}</button>`;
 }
 function trainPlan() {
   const ph = phases();
@@ -5387,7 +5980,7 @@ function trainPlan() {
   const others = CYCLE_KEYS.map((k) => sel.week[k]).filter((d) => d && d.kind !== 'gym' && d.kind !== 'rest' && d.cardio).map(fitOther);
   const rests = CYCLE_KEYS.filter((k) => sel.week[k] && sel.week[k].kind === 'rest').length;
   return html`
-  <div class="group mt12"><button type="button" class="row" data-act="openSetup">${icon('you')}<span class="grow"><span class="title">Make it yours</span><span class="meta">${prefSummary()}</span></span>${icon('right')}</button></div>
+  <div class="group mt12"><button type="button" class="row" data-act="openSetup">${icon('you')}<span class="grow"><span class="title">Make it yours</span><span class="meta">${prefSummary()}</span></span>${icon('right')}</button>${jointRow()}</div>
   <div class="chips mt8">${ph.map((p, i) => html`<button type="button" class="chip" data-act="planPhase" data-i="${i}" aria-pressed="${p === sel ? 'true' : 'false'}">${p.name}${p === cur ? ' · now' : ''}</button>`)}</div>
   <div class="group pad stack mt8">
     <div><div class="ex-name">${sel.name}</div><div class="small muted">${isYmd(sel.start) ? fmtShort(sel.start) : ''}${isYmd(sel.end) ? ' to ' + fmtDate(sel.end, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</div></div>
@@ -5400,11 +5993,11 @@ function trainPlan() {
     ${others.map((d, i) => { const c = d.cardio; const cm = cardioMove(c); return html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}" data-key="oth-${sel.name}-${i}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${d.title}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${c.notes || ''}</span></span>${cm ? icon('right') : ''}</button>`; })}
     ${rests ? html`<div class="row">${icon('moon')}<span class="grow"><span class="title">${plural(rests, 'rest day')}</span><span class="meta">Muscles grow while you rest</span></span></div>` : ''}
   </div>` : ''}
-  <h2 class="sec-h"><span>The Studio</span><span class="meta-r">Optional, 1 or 2 a week</span></h2>
-  ${studioList(t)}
+  ${hasStudio() ? html`<h2 class="sec-h"><span>The Studio</span><span class="meta-r">Optional, 1 or 2 a week</span></h2>
+  ${studioList(t)}` : ''}
   ${(S.plan && S.plan.notes) || dl.length ? html`<details class="plan-day mt12" data-key="plan-more"><summary><span class="grow"><b>How to progress</b>${dl.length ? html`<span class="small muted"> · and lighter weeks</span>` : ''}</span>${icon('down')}</summary>
   <div class="body">${S.plan && S.plan.notes ? html`<div>${S.plan.notes}</div>` : ''}
-  ${dl.length ? html`<div><b>Lighter weeks</b></div>${dl.map((x, i) => html`<div class="spread" data-key="dl-${i}"><span>${x.kind === 'taper' ? 'Taper' : 'Deload'}${x.week ? ` · week ${x.week}` : ''}</span><span class="small muted num">${isYmd(x.start) ? fmtShort(x.start) : ''} to ${isYmd(x.end) ? fmtShort(x.end) : ''}</span></div>`)}` : ''}</div></details>` : ''}`;
+  ${dl.length ? html`<div><b>Lighter weeks</b></div>${dl.map((x, i) => html`<div class="spread" data-key="dl-${i}"><span>${x.name || (x.kind === 'taper' ? 'Taper' : 'Lighter week')}${x.week ? ` · week ${x.week}` : ''}</span><span class="small muted num">${isYmd(x.start) ? fmtShort(x.start) : ''} to ${isYmd(x.end) ? fmtShort(x.end) : ''}</span></div>`)}` : ''}</div></details>` : ''}`;
 }
 /* ---------- the Studio: a list of its own, apart from the gym sessions ---------- */
 const studioThumb = () => html`<span class="thumb sm none">${icon('stretch')}</span>`;
@@ -5418,7 +6011,7 @@ function planSessionDetails(d, ph, i) {
   const cm = c ? cardioMove(c) : null;
   return html`<details class="plan-day" data-kind="gym" data-key="pd-${ph.name}-${i}"><summary><span class="day-tag n">${i + 1}</span><span class="grow"><b>${d.title || 'Session'}</b><span class="small muted"> · ${plural(exs.length, 'exercise')}${d.durationMin ? ` · ${d.durationMin} min` : ''}</span></span>${icon('down')}</summary>
   <div class="body">${d.warmup ? html`<div>Warm-up: ${d.warmup}</div>` : ''}
-    ${exs.map((ex, k) => { const m = moveOf(ex.name); return html`${postureHead(exs, k)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pdx-${i}-${k}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}${ex.alt ? ` · swap: ${ex.alt}` : ''}</span></span></button>`; })}
+    ${exs.map((ex, k) => { const m = moveOf(ex.name); return html`${postureHead(exs, k)}<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="pdx-${i}-${k}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${fmtTarget(ex)}${ex.alt ? ` · swap: ${ex.alt}` : ''}</span>${asideOf(ex)}</span></button>`; })}
     ${c ? html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${CARDIO_NAME[c.kind] || 'Cardio'}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${c.notes || ''}</span></span></button>` : ''}
     ${d.notes ? html`<div>${d.notes}</div>` : ''}</div></details>`;
 }
@@ -5433,7 +6026,10 @@ function viewMoves() {
   const q = U.movesQ.trim().toLowerCase();
   const ph = activePhase(today());
   const mine = ph ? phaseExercises(ph).map((ex) => [ex, moveOf(ex.name)]).filter(([, m]) => m) : [];
-  const secs = movesByArea().map(([a, l]) => [a, q ? l.filter((m) => (m.name + ' ' + m.kit + ' ' + a).toLowerCase().includes(q)) : l]).filter(([, l]) => l.length);
+  const skip = avoidIds();
+  const av = planOf('avoid');
+  const out = skip.size ? DEMO.list().filter((m) => skip.has(m.id) && (!q || m.name.toLowerCase().includes(q))).sort((x, y) => x.name.localeCompare(y.name)) : [];
+  const secs = movesByArea().map(([a, l]) => [a, skip.size ? l.filter((m) => !skip.has(m.id)) : l]).map(([a, l]) => [a, q ? l.filter((m) => (m.name + ' ' + m.kit + ' ' + a).toLowerCase().includes(q)) : l]).filter(([, l]) => l.length);
   const row = (m) => html`<button type="button" class="row" data-act="openDemo" data-id="${m.id}" data-key="mv-${m.id}">${thumbOf(m)}<span class="grow"><span class="title">${m.name}</span><span class="meta">${m.kit}</span></span>${icon('right')}</button>`;
   // One list is open at a time; the rest stay closed, so the screen starts short and only draws what you open.
   const card = (k, label, n, meta, rows, face) => {
@@ -5443,10 +6039,11 @@ function viewMoves() {
   return html`<div class="pv mt12" data-key="pv-moves">
   <input type="search" id="moves-q" data-input="movesQ" placeholder="Search" value="${U.movesQ}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search exercises">
   ${q
-    ? (secs.length ? secs.map(([name, list]) => html`<h2 class="sec-h"><span>${name}</span><span class="meta-r">${list.length}</span></h2><div class="group">${list.map(row)}</div>`) : html`<div class="group empty mt12">No exercise matches “${U.movesQ.trim()}”.</div>`)
+    ? (secs.length || out.length ? secs.concat(out.length ? [[av.title, out]] : []).map(([name, list]) => html`<h2 class="sec-h"><span>${name}</span><span class="meta-r">${list.length}</span></h2><div class="group">${list.map(row)}</div>`) : html`<div class="group empty mt12">No exercise matches “${U.movesQ.trim()}”.</div>`)
     : html`<div class="stack mt12">
       ${mine.length ? card('mine', 'In your plan now', mine.length, ph.name, mine.map(([ex, m], i) => html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-key="mm-${i}">${thumbOf(m)}<span class="grow"><span class="title">${ex.name}</span><span class="meta">${ex.day} · ${fmtTarget(ex)}</span></span>${icon('right')}</button>`), html`<span class="thumb plan">${icon('doc')}</span>`) : ''}
-      ${secs.map(([name, list]) => card(name, name, list.length, '', list.map(row), thumbOf(AREA_FACE[name] ? DEMO.byId(AREA_FACE[name]) : list[0])))}
+      ${secs.map(([name, list]) => { const f = DEMO.byId(AREA_FACE[name]); return card(name, name, list.length, '', list.map(row), thumbOf(f && !skip.has(f.id) ? f : list[0])); })}
+      ${out.length ? card('out', av.title, out.length, av.meta, out.map(row), html`<span class="thumb none out">${icon('close')}</span>`) : ''}
     </div>`}
   <p class="foot-note">The demos show the movement, not your exact machine. Ask the gym staff to check your setup the first time you use one.</p>
   <button type="button" class="btn-link" data-act="openBasics">New to the gym? Read the basics</button>
@@ -5572,7 +6169,7 @@ function exerciseNames() {
 }
 function weekStats(mon) {
   const days = DOW_ORDER.map((_, i) => addDays(mon, i));
-  let gym = 0; let sets = 0; let vol = 0; let cmin = 0; let smin = 0; const planned = gymCycle(activePhase(mon)).length;
+  let gym = 0; let sets = 0; let vol = 0; let cmin = 0; let smin = 0; const planned = weekGoal(mon);
   for (const d of days) {
     const w = S.days[d] && S.days[d].workout;
     if (!w) continue;
@@ -5591,6 +6188,10 @@ const GOAL_TESTS = [
   ['pushUps', 'Push-ups in a row', /^push-?ups?( in a row)?$/i, 'reps'],
   ['strictPullUps', 'Strict pull-ups', /strict pull|^pull-?ups?$/i, 'reps'],
   ['run5kNonStop', '5 km run without stopping', null, 'run'],
+  ['walk5kUnderMin', '5 km walk', null, 'walk5'],
+  ['plankSec', 'Plank', /^(?!.*side).*plank/i, 'sec'],
+  ['inclinePushUps', 'Incline push-ups in a row', /incline push/i, 'reps'],
+  ['painFreeStepUps', 'Low step-ups without pain', /step-?up/i, 'calm'],
 ];
 function goalBest(re, mode) {
   let best = null;
@@ -5598,12 +6199,14 @@ function goalBest(re, mode) {
     const w = S.days[d] && S.days[d].workout;
     if (!w) continue;
     if (mode === 'run') { for (const c of w.cardio || []) if (c.done && c.kind === 'run' && num(c.km) >= 5) best = Math.max(best || 0, num(c.km)); continue; }
+    if (mode === 'walk5') { for (const c of w.cardio || []) if (c.done && ['walk', 'incline'].includes(c.kind) && num(c.km) >= 5 && num(c.minutes)) best = Math.min(best || 999, Math.round((num(c.minutes) / num(c.km)) * 5)); continue; }
     for (const ex of w.exercises || []) {
       if (!re.test(ex.name) || /romanian/i.test(ex.name)) continue;
       for (const s of ex.sets || []) {
         if (!s.done) continue;
         if (mode === 'kg5' && num(s.reps) >= 5 && num(s.kg) > 0) best = Math.max(best || 0, num(s.kg));
-        if (mode === 'reps' && num(s.reps) > 0) best = Math.max(best || 0, num(s.reps));
+        if ((mode === 'reps' || mode === 'sec') && num(s.reps) > 0) best = Math.max(best || 0, num(s.reps));
+        if (mode === 'calm' && num(s.reps) > 0 && checkOf(d) === 'ok' && checkOf(addDays(d, 1)) === 'ok') best = 1; // that day and the next were fine
       }
     }
   }
@@ -5617,9 +6220,9 @@ function goalTests() {
     const target = fit[k];
     const best = goalBest(re, mode);
     const tNum = typeof target === 'number' ? target : num(String(target).split('-').pop());
-    const pct = mode === 'run' ? (best ? 1 : 0) : best != null && tNum ? clamp(best / tNum, 0, 1) : 0;
-    const tTxt = mode === 'kg5' ? `${n0(target)} kg` : mode === 'run' ? 'Non-stop' : `${target}`;
-    const bTxt = best == null ? 'Not logged' : mode === 'kg5' ? `${n1(best).replace(/\.0$/, '')} kg` : mode === 'run' ? 'Done' : `${n0(best)}`;
+    const pct = mode === 'run' || mode === 'calm' ? (best ? 1 : 0) : best != null && tNum ? clamp(mode === 'walk5' ? tNum / best : best / tNum, 0, 1) : 0;
+    const tTxt = { kg5: `${n0(target)} kg`, run: 'Non-stop', walk5: `${target} min`, sec: `${target} s`, calm: 'No pain' }[mode] || `${target}`;
+    const bTxt = best == null ? 'Not logged' : { kg5: `${n1(best).replace(/\.0$/, '')} kg`, run: 'Done', walk5: `${n0(best)} min`, sec: `${n0(best)} s`, calm: 'Done' }[mode] || `${n0(best)}`;
     return html`<div class="goal-row" data-key="g-${k}"><span>${label}</span><span class="fig"><b>${bTxt}</b> / ${tTxt}</span><div class="meter" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct * 100)}"><span style="transform:scaleX(${pct.toFixed(3)})"></span></div></div>`;
   });
   if (!rows.length) return '';
@@ -5693,7 +6296,7 @@ function progOverview() {
   <section class="group pad stack mt12 week-card" aria-label="This week">
     <div class="spread"><div class="tb-title"><div class="ex-name">${a.gym} of ${target} gym days</div><div class="small muted">This week, Monday to Sunday</div></div>${streak ? html`<span class="tag good">${plural(streak, 'week')} in a row</span>` : ''}</div>
     <div class="segs" role="img" aria-label="${a.gym} of ${target} gym days done this week">${Array.from({ length: target }, (_, i) => html`<i class="${i < a.gym ? 'on' : ''}"></i>`)}</div>
-    <p class="small muted">${sub ? sub + '.' : 'No sets logged yet this week.'}${streak ? '' : ` Finish all ${target} gym days in a week to start a streak.`}</p>
+    <p class="small muted">${sub ? sub + '.' : 'No sets logged yet this week.'}${streak ? '' : ` Finish ${target === 2 ? 'both' : `all ${target}`} gym days in a week to start a streak.`}</p>
   </section>
   <h2 class="sec-h"><span>Sets by muscle</span><span class="meta-r">This week</span></h2>
   ${order.some((x) => cur[x] || prev[x]) ? html`<div class="group pad bars">
@@ -5701,7 +6304,13 @@ function progOverview() {
     <p class="tiny faint">Bold names are the muscles you want to grow most. The small number is the change since last week.</p>
   </div>` : html`<div class="group empty">Your sets for each muscle show here once you log a workout.</div>`}
   ${calendarCard(t)}
+  ${jointCard(t)}
   </div>`;
+}
+function jointCard(t) {
+  const j = jointOf();
+  return j ? html`<h2 class="sec-h"><span>${j.title}</span><span class="meta-r">Last 4 weeks</span></h2>
+  <div class="group"><div class="pad stack">${jointDots(t, 28)}</div><button type="button" class="row" data-act="openJoint"><span class="grow"><span class="title">${j.open}</span></span>${icon('right')}</button></div>` : '';
 }
 function calendarCard(t) {
   const ym = U.calMonth || t.slice(0, 7);
@@ -5791,7 +6400,7 @@ function viewYou() {
     <div class="row"><span class="grow"><span class="title">Where it's saved</span><span class="meta">${S.mode === 'cloud' ? 'Synced to this tracker. Only you can see it.' : S.mode === 'local' ? (HOSTED ? 'On this device only.' : 'On this phone only. Back up now and then.') : 'Connecting…'}</span></span>${HOSTED ? syncChip() : ''}</div>
     <button type="button" class="row" data-act="exportJson"${attr(!canSave, 'disabled')}>${icon('download')}<span class="grow"><span class="title">Download a backup</span><span class="meta">Your plan and every session in one file</span></span></button>
     <button type="button" class="row" data-act="exportCsv"${attr(!canSave, 'disabled')}>${icon('download')}<span class="grow"><span class="title">Download your sets</span><span class="meta">A CSV file for a spreadsheet</span></span></button>
-    <label class="row">${icon('upload')}<span class="grow"><span class="title">Import a backup or plan file</span><span class="meta">Adds sessions you don't have. Nothing is overwritten.</span></span><input class="vh" type="file" accept="application/json,.json" data-change="importFile"></label>
+    <label class="row">${icon('upload')}<span class="grow"><span class="title">Import a backup or plan file</span><span class="meta">A backup adds what’s missing. A plan file replaces your plan.</span></span><input class="vh" type="file" accept="application/json,.json" data-change="importFile"></label>
   </div>
   ${phoneSection()}
   <p class="foot-note">Kasrat (કસરત) means exercise.</p>
@@ -5842,6 +6451,9 @@ function sheetView() {
     studioClass: [sh.title, classSheet, classFoot],
     exMenu: ['Exercise options', exMenuSheet],
     sync: ['Saving and sync', syncSheet],
+    joint: [(jointOf() || {}).title, jointSheet],
+    pair: [sh.id, pairSheet],
+    swap: ['Someone else’s file', swapSheet, swapFoot],
   };
   const d = defs[sh.kind] || LOOKS.sheets(sh)[sh.kind];
   if (!d) return '';
@@ -5860,7 +6472,7 @@ function demoSheet(sh) {
   const inSession = sh.i != null && w && w.exercises && w.exercises[sh.i] && normName(w.exercises[sh.i].name) === normName(sh.name);
   const alt = (inSession && w.exercises[sh.i].alt) || (plan && plan.alt) || '';
   const altMove = alt ? moveOf(alt) : null;
-  return html`<div class="stage" data-own data-move="${m.id}" data-act="demoToggle" data-key="stage-${m.id}" role="group" aria-label="${m.name}, animated demo"></div>
+  return html`${avoidIds().has(m.id) ? html`<div class="note bad">${icon('alert')}<div class="grow">${planOf('avoid').why}</div></div>` : ''}<div class="stage" data-own data-move="${m.id}" data-act="demoToggle" data-key="stage-${m.id}" role="group" aria-label="${m.name}, animated demo"></div>
   <div class="legend"><span><i class="key muscle"></i>Working muscles</span>${m.load ? html`<span><i class="key load"></i>The weight</span>` : ''}</div>
   <div class="group pad stack">
     <dl class="kv">
@@ -5891,15 +6503,15 @@ function demoSheet(sh) {
 /* ---------- today's workout: pick from the plan, or build your own ---------- */
 function pickSheet(sh) {
   const date = sh.date || U.date;
-  const cyc = gymCycle(activePhase(date));
+  const cyc = gymCycle(activePhase(date), checkOf(date));
   const nx = suggestedDay(date);
-  return html`<p class="small muted">No fixed days: go when you can, then choose what to do.</p>
+  return html`<p class="small muted">${partnerOf() ? partnerOf().pick : 'No fixed days: go when you can, then choose what to do.'}</p>
   ${cyc.length ? html`<h4 class="sub-h">From your plan</h4><div class="group">${cyc.map((d, i) => { const last = lastGym(date, [d.title]); return html`<button type="button" class="row" data-act="startTpl" data-k="${i}" data-date="${date}" data-key="pk-${i}">${icon('dumbbell')}<span class="grow"><span class="title">${d.title}${nx && nx.title === d.title ? html` <span class="tag">Next</span>` : ''}</span><span class="meta">${plural(d.exercises.length, 'exercise')}${d.durationMin ? ` · ${d.durationMin} min` : ''} · ${last ? 'last ' + agoText(last.date, date) : 'not done yet'}</span></span>${icon('right')}</button>`; })}</div>` : ''}
   <h4 class="sub-h">Your own</h4>
   <div class="group">
     <button type="button" class="row" data-act="openBuild" data-date="${date}">${icon('plus')}<span class="grow"><span class="title">Build my own workout</span><span class="meta">Choose by muscle area, or start from a ready-made one</span></span>${icon('right')}</button>
     <button type="button" class="row" data-act="openWalk" data-date="${date}">${icon('walk')}<span class="grow"><span class="title">Log a walk or cardio</span></span>${icon('right')}</button>
-    <button type="button" class="row" data-act="openStudio" data-date="${date}">${icon('stretch')}<span class="grow"><span class="title">Do a Studio class</span><span class="meta">Optional reformer classes, 10 to 20 min</span></span>${icon('right')}</button>
+    ${hasStudio() ? html`<button type="button" class="row" data-act="openStudio" data-date="${date}">${icon('stretch')}<span class="grow"><span class="title">Do a Studio class</span><span class="meta">Optional reformer classes, 10 to 20 min</span></span>${icon('right')}</button>` : ''}
   </div>`;
 }
 /* ---------- the Studio list, and one class ---------- */
@@ -5918,7 +6530,7 @@ function classSheet(sh) {
 }
 function classFoot(sh) { return html`<button type="button" class="btn primary block" data-act="addClass" data-id="${sh.id}" data-date="${sh.date}">Add to ${dayLabel(sh.date)}</button>`; }
 const buildState = () => U.build || (U.build = { areas: [], names: [] });
-const presetNames = (p) => p.ids.map((id) => DEMO.byId(id).name);
+const presetNames = (p) => { const skip = avoidIds(); return p.ids.filter((id) => !skip.has(id)).map((id) => DEMO.byId(id).name); };
 function presetOn(p) {
   const b = buildState();
   const n = presetNames(p);
@@ -5926,7 +6538,8 @@ function presetOn(p) {
 }
 function buildSheet() {
   const b = buildState();
-  const all = DEMO.list().filter((m) => !b.areas.length || b.areas.includes(GUIDE.area(m)));
+  const skip = avoidIds();
+  const all = DEMO.list().filter((m) => !skip.has(m.id) && (!b.areas.length || b.areas.includes(GUIDE.area(m))));
   const row = (m) => { const on = b.names.includes(m.name); const g = GUIDE.of(m); return html`<div class="row" data-key="bp-${m.id}"><button type="button" class="plain pick-main" data-act="buildToggle" data-name="${m.name}" aria-pressed="${on ? 'true' : 'false'}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span>${thumbOf(m, 'sm')}<span class="grow"><span class="title">${m.name}</span><span class="meta">${m.kit}${g.askStaff ? ' · ask staff to watch your form' : ''}</span></span></button><button type="button" class="icon-btn" data-act="openDemo" data-id="${m.id}" aria-label="How to do ${m.name}">${icon('play')}</button></div>`; };
   return html`<p class="small muted">Start from a ready-made workout, or tick the exercises you want. Machines come first.</p>
   <div class="chips" role="group" aria-label="Ready-made workouts">${GUIDE.presets.map((p, i) => html`<button type="button" class="chip" data-act="buildPreset" data-i="${i}" aria-pressed="${presetOn(p) ? 'true' : 'false'}">${p.name}</button>`)}</div>
@@ -5935,7 +6548,7 @@ function buildSheet() {
   ${GUIDE.areas.map((a) => {
     const list = all.filter((m) => GUIDE.area(m) === a).sort((x, y) => GUIDE.rank(x) - GUIDE.rank(y) || x.name.localeCompare(y.name));
     return list.length ? html`<h4 class="sub-h" data-key="bh-${a}">${a}</h4><div class="group" data-key="bg-${a}">${list.map(row)}</div>` : '';
-  })}`;
+  })}${skip.size ? html`<p class="tiny faint px4">${planOf('avoid').note}</p>` : ''}`;
 }
 function buildFoot() {
   const n = buildState().names.length;
@@ -5944,18 +6557,18 @@ function buildFoot() {
 function setupSheet() {
   const pf = prefs();
   const chip = (act, v, label, on) => html`<button type="button" class="chip" data-act="${act}" data-v="${v}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
-  const cardio = [['low', 'Low impact'], ['jog', 'Walk, then jog'], ['more', 'More cardio']];
+  const cardio = [['low', 'Low impact'], ['jog', 'Walk, then jog'], ['more', 'More cardio']].filter(([k]) => k !== 'jog' || !((planOf('avoid') || {}).cardio || []).includes('run'));
   const note = { low: 'Walking, bike and cross trainer only. No running.', jog: 'The plan as written: walks now, walk-jog intervals from spring.', more: 'Low impact, with 10 extra minutes on every cardio block. Good for fat loss.' }[pf.cardio];
   return html`<p class="small muted">The plan changes as you choose. Your answers stay on your device${S.mode === 'cloud' ? ' and in your synced log' : ''}.</p>
-  <div class="note">${icon('info')}<div class="grow stack"><span><b>Suggested start.</b> 60 min, chest, arms and back first, low-impact cardio. Made for a new lifter who wants to lose fat and build muscle.</span>${isSuggested() ? html`<span class="ok-line">${icon('check')}You are using it</span>` : html`<div class="row-flex"><button type="button" class="btn sm primary" data-act="useSuggested">Use this</button></div>`}</div></div>
+  <div class="note">${icon('info')}<div class="grow stack"><span>${planOf('fitNote') || html`<b>Suggested start.</b> 60 min, chest, arms and back first, low-impact cardio. Made for a new lifter who wants to lose fat and build muscle.`}</span>${isSuggested() ? html`<span class="ok-line">${icon('check')}You are using it</span>` : html`<div class="row-flex"><button type="button" class="btn sm primary" data-act="useSuggested">Use this</button></div>`}</div></div>
   <h4 class="sub-h">How long is a gym session?</h4>
   <div class="seg" role="group" aria-label="Session length">${[45, 60, 90].map((n) => html`<button type="button" data-act="prefMinutes" data-v="${n}" aria-pressed="${pf.minutes === n ? 'true' : 'false'}">${n} min</button>`)}</div>
   <h4 class="sub-h">What do you want to grow most?</h4>
   <div class="chips wrap">${GUIDE.muscles.map((a) => chip('prefFocus', a, a, pf.focus.includes(a)))}</div>
   <p class="tiny faint px4">These come first, so a short session never skips them. On 90 minutes you get more of them.</p>
   <h4 class="sub-h">Go easy on</h4>
-  <div class="chips wrap">${GUIDE.easyKinds.map(([k, l]) => chip('prefEasy', k, l, pf.easy.includes(k)))}</div>
-  <p class="tiny faint px4">Swaps in gentler exercises. If something hurts, stop and ask a doctor or physio.</p>
+  <div class="chips wrap">${GUIDE.easyKinds.filter(([k]) => k !== (jointOf() || {}).easy).map(([k, l]) => chip('prefEasy', k, l, pf.easy.includes(k)))}</div>
+  <p class="tiny faint px4">${jointOf() ? jointOf().covered + ' ' : ''}Swaps in gentler exercises. If something hurts, stop and ask a doctor or physio.</p>
   <h4 class="sub-h">Cardio</h4>
   <div class="seg" role="group" aria-label="Cardio">${cardio.map(([k, l]) => html`<button type="button" data-act="prefCardio" data-v="${k}" aria-pressed="${pf.cardio === k ? 'true' : 'false'}">${l}</button>`)}</div>
   <p class="tiny faint px4">${note}</p>`;
@@ -5979,13 +6592,14 @@ function exPickSheet() {
   if (planNames.length) groups.push(['In your plan', planNames]);
   const logged = exerciseNames().filter((n) => !used.has(normName(n))).map((n) => { used.add(normName(n)); return n; }).filter(match).map((n) => [n, 'Logged before']);
   if (logged.length) groups.push(['Logged before', logged]);
-  const more = DEMO.list().filter((m) => m.g !== 'Cardio' && !used.has(normName(m.name)) && match(m.name)).map((m) => [m.name, m.kit]);
+  const skip = avoidIds();
+  const more = DEMO.list().filter((m) => m.g !== 'Cardio' && !skip.has(m.id) && !used.has(normName(m.name)) && match(m.name)).map((m) => [m.name, m.kit]);
   if (more.length) groups.push(['More exercises', more]);
   const exact = q && Array.from(used).concat(DEMO.list().map((m) => normName(m.name))).includes(normName(q));
   return html`<input type="search" id="ex-q" data-input="exQ" placeholder="Search exercises" value="${U.exQ || ''}" autocomplete="off" autocorrect="off" aria-label="Search exercises">
   ${q && !exact ? html`<div class="group"><button type="button" class="row add-row" data-act="pickEx" data-name="${(U.exQ || '').trim()}">${icon('plus')}<span class="grow">Add “${(U.exQ || '').trim()}”</span></button></div>` : ''}
   ${groups.map(([g, list]) => html`<h4 class="sub-h">${g}</h4><div class="group">${list.slice(0, 80).map(([n, meta]) => html`<button type="button" class="row" data-act="pickEx" data-name="${n}" data-key="ep-${n}">${thumbOf(moveOf(n), 'sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${meta}</span></span></button>`)}</div>`)}
-  ${!groups.length && !q ? html`<div class="group empty">No exercises found.</div>` : ''}`;
+  ${!groups.length && !q ? html`<div class="group empty">No exercises found.</div>` : ''}${skip.size ? html`<p class="tiny faint px4">${planOf('avoid').note}</p>` : ''}`;
 }
 function exMenuSheet(sh) {
   const w = curWorkout();
@@ -5994,10 +6608,11 @@ function exMenuSheet(sh) {
   const n = w.exercises.length;
   const tg = ex.target || {};
   const m = moveOf(ex.name);
-  return html`<div><div class="ex-name">${ex.name}</div>${tg.reps ? html`<div class="small muted">Plan: ${tg.sets} × ${tg.reps}${exUnit(ex) === 'sec' ? ' s' : ''}${tg.restSec ? `, rest ${tg.restSec} s` : ''}</div>` : ''}</div>
+  return html`<div><div class="ex-name">${ex.name}</div>${tg.reps ? html`<div class="small muted">Plan: ${tg.sets} × ${tg.reps}${exUnit(ex) === 'sec' ? ' s' : ''}${tg.restSec ? `, rest ${tg.restSec} s` : ''}</div>` : ''}</div>
   <div class="group">
     ${m ? html`<button type="button" class="row" data-act="openDemo" data-name="${ex.name}" data-i="${sh.i}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">How to do it</span><span class="meta">${m.kit}</span></span>${icon('right')}</button>` : ''}
     ${ex.alt ? html`<button type="button" class="row" data-act="exAlt" data-i="${sh.i}">${icon('swap')}<span class="grow"><span class="title">Swap to ${ex.alt}</span><span class="meta">The plan's alternative if the machine is busy</span></span></button>` : ''}
+    ${ex.gentle ? html`<button type="button" class="row" data-act="exGentle" data-i="${sh.i}">${icon('joint')}<span class="grow"><span class="title">Make it gentler: ${lowFirst(ex.gentle.name)}</span><span class="meta">Sets you have logged stay as they are</span></span></button>` : ''}
     <button type="button" class="row" data-act="openExPick" data-mode="swap" data-i="${sh.i}">${icon('search')}<span class="grow"><span class="title">Choose a different exercise</span></span></button>
     ${sh.i > 0 ? html`<button type="button" class="row" data-act="exMove" data-i="${sh.i}" data-d="-1">${icon('up')}<span class="grow"><span class="title">Move earlier</span></span></button>` : ''}
     ${sh.i < n - 1 ? html`<button type="button" class="row" data-act="exMove" data-i="${sh.i}" data-d="1">${icon('down')}<span class="grow"><span class="title">Move later</span></span></button>` : ''}
@@ -6008,7 +6623,7 @@ function walkSheet(sh) {
   const date = sh.date || U.date || today();
   return html`<form class="stack" data-submit="saveWalk">
     <div class="grid2">
-      <label class="field"><span>Type</span><select id="wk-kind" name="kind">${CARDIO_KINDS.map(([v, l]) => html`<option value="${v}"${attr(v === 'walk', 'selected')}>${l}</option>`)}</select></label>
+      <label class="field"><span>Type</span><select id="wk-kind" name="kind">${cardioKinds('walk').map(([v, l]) => html`<option value="${v}"${attr(v === 'walk', 'selected')}>${l}</option>`)}</select></label>
       <label class="field"><span>Day</span><input id="wk-date" name="date" type="date" value="${date}" max="${today()}"></label>
       <label class="field"><span>Minutes</span><input id="wk-min" name="minutes" type="text" inputmode="numeric" autocomplete="off" required></label>
       <label class="field"><span>Distance, km (optional)</span><input id="wk-km" name="km" type="text" inputmode="decimal" autocomplete="off"></label>
@@ -6149,8 +6764,16 @@ async function importFile(el) {
   if (file.size > 25 * 1024 * 1024) { toast('That file is too big to be a backup', 'bad'); return; }
   let data;
   try { data = JSON.parse(await file.text()); } catch (e) { toast("That file isn't a Kasrat backup", 'bad'); return; }
+  await loadData(data, false);
+}
+// Whose plan is it? A plan made for one person says so (`own`). A file for somebody else asks first, once there is something here to lose.
+const ownerOf = (p) => (p && p.own ? String(p.own) : '');
+const inUse = () => Object.keys(S.days).length > 0 || !!S.looks;
+async function loadData(data, sure) {
   const ap = planFromAppPlan(data);
   const looks = data && data.looks && data.looks.v ? data.looks : null;
+  const theirs = ap || (data && data.plan);
+  if (!sure && theirs && inUse() && ownerOf(theirs) !== ownerOf(S.plan)) { U.swap = data; openSheet({ kind: 'swap', own: ownerOf(theirs), backup: !ap, looks: !!looks }); return; }
   if (ap) { savePlan(ap); const more = looks && await saveLooks(looks); toast(more ? 'Training plan and looks loaded' : 'Training plan loaded'); return; }
   if (looks && !data.days) { toast(await saveLooks(looks) ? 'Looks plan loaded' : 'You already have a looks plan here'); return; }
   if (!data || typeof data !== 'object' || (data.app !== 'kasrat' && data.app !== 'rotli-reps' && !data.days)) { toast("That file isn't a Kasrat backup", 'bad'); return; }
@@ -6189,7 +6812,7 @@ function openDemo(el) {
   const i = el.dataset.i != null ? +el.dataset.i : (U.sheet && U.sheet.kind === 'demo' ? U.sheet.i : null);
   const title = name && !/^(cardio|outdoor walk)$/i.test(name) ? name : m.name;
   const cur = U.sheet;
-  const from = cur && (cur.kind === 'build' || cur.kind === 'pick' || cur.kind === 'posture') ? cur : cur && cur.kind === 'demo' ? cur.from || null : null;
+  const from = cur && ['build', 'pick', 'posture', 'pair'].includes(cur.kind) ? cur : cur && cur.kind === 'demo' ? cur.from || null : null;
   openSheet({ kind: 'demo', id: m.id, name, i, title, from });
   const body = document.querySelector('.sheet-body');
   if (body) body.scrollTop = 0;
@@ -6230,6 +6853,32 @@ const ACT = {
   },
   openWalk: (el) => openSheet({ kind: 'walk', date: el.dataset.date || U.date }),
   openPick: (el) => openSheet({ kind: 'pick', date: el.dataset.date || U.date }),
+  setCheck: (el) => {
+    const date = el.dataset.date || today();
+    const v = checkOf(date) === el.dataset.v ? '' : el.dataset.v;
+    mutateDay(date, (d) => { if (v) d.check = v; else delete d.check; refit(d.workout, date, v); });
+  },
+  openJoint: () => openSheet({ kind: 'joint' }),
+  toggleClear: (el) => {
+    const id = el.dataset.id; const date = today();
+    saveProfile({ cleared: Object.assign({}, S.profile && S.profile.cleared, { [id]: !cleared(id) }) });
+    if ((S.days[date] || {}).workout) mutateDay(date, (d) => refit(d.workout, date, d.check || ''));
+  },
+  openPair: (el) => openSheet({ kind: 'pair', id: el.dataset.id, date: el.dataset.date || U.date, sub: `You and ${(partnerOf() || {}).name}, side by side` }),
+  // The gentle version takes over for the sets that are left; sets already logged stay with the exercise they belong to.
+  exGentle: (el) => {
+    const i = +el.dataset.i; const date = U.date;
+    const g = curWorkout() && curWorkout().exercises[i] && curWorkout().exercises[i].gentle;
+    if (!g) return;
+    editWorkoutOn(date, (w) => {
+      const ex = w.exercises[i];
+      const next = planEx(Object.assign({ joint: true, posture: ex.posture }, g, { from: ex.name, why: 'sore' }), date, deloadFor(date));
+      const done = ex.sets.filter((s) => s.done);
+      if (done.length) { ex.sets = done; ex.gentle = null; w.exercises.splice(i + 1, 0, next); } else w.exercises[i] = next;
+    });
+    closeSheet();
+    toast(`Swapped to ${lowFirst(g.name)}`);
+  },
   openStudio: (el) => openSheet({ kind: 'studio', date: el.dataset.date || U.date, from: U.sheet && U.sheet.kind === 'pick' ? U.sheet : null }),
   openClass: (el) => {
     const c = GUIDE.studio.find((x) => x.id === el.dataset.id);
@@ -6255,7 +6904,7 @@ const ACT = {
   openBasics: () => openSheet({ kind: 'basics', from: U.sheet && U.sheet.kind === 'demo' ? U.sheet : null }),
   startTpl: (el) => {
     const date = el.dataset.date || U.date;
-    const pd = gymCycle(activePhase(date))[+el.dataset.k];
+    const pd = gymCycle(activePhase(date), checkOf(date))[+el.dataset.k];
     if (!pd) return;
     mutateDay(date, (d) => {
       const had = d.workout;
@@ -6281,7 +6930,7 @@ const ACT = {
   demoSpeed: (el) => DEMO.speed(el.closest('.stage')),
   openSetup: () => { if (!(S.profile && S.profile.prefs && S.profile.prefs.seen)) setPrefs({ seen: true }); openSheet({ kind: 'setup' }); },
   dismissSetup: () => setPrefs({ seen: true }),
-  useSuggested: () => { setPrefs(Object.assign({}, SUGGESTED, { seen: true })); toast('Plan fitted to you'); },
+  useSuggested: () => { setPrefs(Object.assign({}, suggested(), { seen: true })); toast('Plan fitted to you'); },
   prefMinutes: (el) => setPrefs({ minutes: +el.dataset.v }),
   prefCardio: (el) => setPrefs({ cardio: el.dataset.v }),
   prefFocus: (el) => { const v = el.dataset.v; const cur = prefs().focus; setPrefs({ focus: cur.includes(v) ? cur.filter((x) => x !== v) : cur.concat([v]) }); },
@@ -6455,6 +7104,7 @@ const ACT = {
   },
   planPhase: (el) => { U.planPhase = +el.dataset.i; render(); },
   exportCsv: () => download(`kasrat-sets-${today()}.csv`, buildCsv(), 'text/csv'),
+  swapYes: () => { const d = U.swap; U.swap = null; closeSheet(); if (d) loadData(d, true); },
   exportJson: async () => { const all = Object.assign(exportState(), { looks: await packLooks() }); download(`kasrat-backup-${today()}.json`, JSON.stringify(all), 'application/json'); },
   restAdd: () => { if (U.rest) { U.rest.end += 30000; scheduleBeep(); render(); } },
   restSkip: () => stopRest(),
@@ -6641,6 +7291,7 @@ function renderNow() {
   const tpl = document.createElement('template');
   tpl.innerHTML = booting ? loadingView() : fmtv(view());
   morphChildren(root, tpl.content);
+  DEMO.figure(planOf('figure'));
   fillThumbs(root);
   DEMO.mount(root);
   document.body.style.overflow = U.sheet ? 'hidden' : '';
@@ -6665,7 +7316,8 @@ function renderNow() {
 function fillThumbs(root) {
   for (const el of root.querySelectorAll('[data-thumb]:empty')) {
     if (el.closest('details:not([open])')) continue;
-    el.innerHTML = DEMO.thumb(DEMO.byId(el.getAttribute('data-thumb')));
+    const [id, who] = el.getAttribute('data-thumb').split('|');
+    el.innerHTML = DEMO.thumb(DEMO.byId(id), who);
   }
   for (const el of root.querySelectorAll('[data-art]:empty')) el.innerHTML = LOOKS.draw(el.getAttribute('data-art'));
 }

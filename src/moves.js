@@ -5,7 +5,9 @@
    Colours: figure = ink, working muscles = madder, the weight that moves = haldi, padding = indigo tint. */
 const DEMO = (() => {
   'use strict';
-  const TOR = 46, NECK = 5, HR = 9, UA = 27, FA = 25, TH = 38, SH = 37, FT = 12, SW = 13, HW = 8;
+  const TOR = 46, NECK = 5, HR = 9, UA = 27, FA = 25, TH = 38, SH = 37, FT = 12;
+  let WOMAN = false; // the figure the plan asks for: DEMO.figure('woman')
+  const SW = () => (WOMAN ? 12 : 13), HW = () => (WOMAN ? 8.6 : 8); // half the width of the shoulders and of the hips
   const G = 188; // floor line
   const R = Math.PI / 180;
   const DEP = [-3, -2]; // far-side limbs sit a little up and back
@@ -60,10 +62,10 @@ const DEMO = (() => {
     const c = f.hip;
     const nk = at(c, f.t, TOR);
     const head = at(nk, f.t, NECK + HR);
-    const shoR = [nk[0] + SW, nk[1] + 3];
-    const shoL = [nk[0] - SW, nk[1] + 3];
-    const hipR = [c[0] + HW, c[1]];
-    const hipL = [c[0] - HW, c[1]];
+    const shoR = [nk[0] + SW(), nk[1] + 3];
+    const shoL = [nk[0] - SW(), nk[1] + 3];
+    const hipR = [c[0] + HW(), c[1]];
+    const hipL = [c[0] - HW(), c[1]];
     const mir = (p) => [2 * c[0] - p[0], p[1]];
     let elbR, handR, elbL, handL;
     if (f.h) {
@@ -73,15 +75,19 @@ const DEMO = (() => {
     } else {
       const ul = f.uaL ?? UA;
       elbR = at(shoR, f.ua, ul); handR = at(elbR, f.fa, FA);
-      elbL = at(shoL, -f.ua, ul); handL = at(elbL, -f.fa, FA);
+      elbL = at(shoL, f.ua2 ?? -f.ua, ul); handL = at(elbL, f.fa2 ?? -f.fa, FA); // ua2, fa2: the other arm does something else
     }
+    // thL and shL: a thigh or shin that points at you looks shorter. The names ending in 2 are the other leg.
     const tl = f.thL || TH;
-    const kneeR = at(hipR, f.th || 3, tl);
-    const ankR = at(kneeR, f.sn || 2, SH);
-    const kneeL = at(hipL, -(f.th || 3), tl);
-    const ankL = at(kneeL, -(f.sn || 2), SH);
-    return { view: 'front', c, neck: nk, head, shoR, shoL, hipR, hipL, elbR, handR, elbL, handL, kneeR, ankR, kneeL, ankL, hand: handR, handF: handL, ld: f.ld || 0 };
+    const sl = f.shL || SH;
+    const kneeR = at(hipR, f.th ?? 3, tl);
+    const ankR = at(kneeR, f.sn ?? 2, sl);
+    const kneeL = at(hipL, f.th2 ?? -(f.th ?? 3), f.thL2 || tl);
+    const ankL = at(kneeL, f.sn2 ?? -(f.sn ?? 2), f.shL2 || sl);
+    return { view: 'front', c, neck: nk, head, shoR, shoL, hipR, hipL, elbR, handR, elbL, handL, kneeR, ankR, kneeL, ankL, hand: handR, handF: handL, ld: f.ld || 0, sq: f.sq || 0, lie: f.lie || 0 };
   }
+  // A figure lying on its side is the front figure turned a quarter to the left: head left, feet right, the R side on top.
+  const turn = (c, p) => [c[0] + p[1] - c[1], c[1] - p[0] + c[0]];
   function mix(a, b, k) {
     const o = {};
     for (const key of new Set(Object.keys(a).concat(Object.keys(b)))) {
@@ -135,6 +141,7 @@ const DEMO = (() => {
   const closedPath = (A, B, col) => `<path d="M${pt(A[0])}${smooth(A)}L${pt(B[B.length - 1])}${smooth(B.slice().reverse())}Z" fill="${col}"/>`;
   // Side torso from the shoulder (0) to the hip (1): [t, front half-width, back half-width]
   const TORSO = [[0, 5.4, 6], [0.16, 8.8, 6.6], [0.4, 7.8, 6.2], [0.68, 6.9, 6], [1, 7.3, 8]];
+  const TORSO_W = [[0, 5, 5.4], [0.2, 9, 6], [0.42, 6.8, 5.2], [0.68, 6, 5.6], [1, 7.4, 8.9]];
   function torsoShape(J, t0, t1, grow, col) {
     const [ux, uy] = unit(J.sho, J.hip);
     const nx = uy, ny = -ux;
@@ -142,15 +149,24 @@ const DEMO = (() => {
     for (let k = 0; k <= 8; k++) {
       const t = t0 + (t1 - t0) * (k / 8);
       const c = mid(J.sho, J.hip, t);
-      const wf = tableAt(TORSO, t, 1) + grow; const wb = tableAt(TORSO, t, 2) + grow;
+      const wf = tableAt(WOMAN ? TORSO_W : TORSO, t, 1) + grow; const wb = tableAt(WOMAN ? TORSO_W : TORSO, t, 2) + grow;
       A.push([c[0] + nx * wf, c[1] + ny * wf]); B.push([c[0] - nx * wb, c[1] - ny * wb]);
     }
     return closedPath(A, B, col);
+  }
+  // A loose plait that hangs down from the back of the head, whichever way the body leans.
+  function plait(p, sho, C) {
+    const back = Math.sign(p[0] - sho[0]) || -1;
+    const room = G - 4 - p[1]; // lying down, the plait rests on the floor instead of going through it
+    const pts = room > 21 ? [p, [p[0] + back * 1.6, p[1] + 7], [p[0] + back * 1.2, p[1] + 14], [p[0] + back * 0.4, p[1] + 20.5]]
+      : [p, [p[0] + back * 5, p[1] + Math.min(room, 4)], [p[0] + back * 12, p[1] + Math.min(room, 7)], [p[0] + back * 18, p[1] + Math.min(room, 8)]];
+    return pts.map((q, i) => ci(q, [3.8, 3.5, 3, 2][i], C.hair)).join('') + ln(pts[0], pts[2], 4.6, C.hair) + ln(pts[2], pts[3], 3, C.hair);
   }
   function headSide(J, C) {
     const hu = J.up || unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const f = [d[1], -d[0]]; // up: the eyes stay level while the head slides
     const c = J.head;
     let s = shape(J.sho, c, 3.9, 3.3, C.skin);
+    if (WOMAN) s = plait(away(away(c, f, -HR + 0.6), d, 2.5), J.sho, C) + s;
     if (C.mono) return s + ci(c, HR, C.skin);
     s += ci(away(away(c, f, -0.8), hu, 0.5), HR + 0.7, C.hair); // hair: a crescent behind and above the face
     s += ci(away(away(c, f, 1.1), d, 0.7), HR - 0.6, C.skin); // face
@@ -196,12 +212,13 @@ const DEMO = (() => {
   }
   // Front torso from the neck (0) to the hips (1): [t, half-width]
   const FRONT = [[0, 15.5], [0.2, 13.8], [0.5, 10.2], [0.78, 8.6], [1, 9.8]];
+  const FRONT_W = [[0, 14], [0.2, 12.8], [0.5, 8.8], [0.78, 8.8], [1, 11]];
   function frontTorso(J, t0, t1, grow, col) {
     const [ux, uy] = unit(J.neck, J.c); const px = uy; const py = -ux;
     const R = []; const L = [];
     for (let k = 0; k <= 8; k++) {
       const t = t0 + (t1 - t0) * (k / 8);
-      const c = mid(J.neck, J.c, t); const w = tableAt(FRONT, t, 1) + grow;
+      const c = mid(J.neck, J.c, t); const w = tableAt(WOMAN ? FRONT_W : FRONT, t, 1) + grow;
       R.push([c[0] + px * w, c[1] + py * w]); L.push([c[0] - px * w, c[1] - py * w]);
     }
     return closedPath(R, L, col);
@@ -213,9 +230,11 @@ const DEMO = (() => {
     for (const [hip, knee, ank, dx] of [[J.hipR, J.kneeR, J.ankR, 1], [J.hipL, J.kneeL, J.ankL, -1]]) {
       s += shape(hip, knee, 7, 5.2, C.skin, 0.8, 0.8) + shape(knee, ank, 5, 3.3, C.skin, 0.7, 0.9) + shape(hip, mid(hip, knee, 0.56), 7.9, 6.8, C.shorts, 0.4, 0.4);
       s += `<ellipse cx="${f1(ank[0] + dx * 2.4)}" cy="${f1(ank[1] + 2.2)}" rx="5.8" ry="3.6" fill="${C.shoe}"/>`;
+      if (m.includes('hipside') && (dx > 0 || !J.lie)) s += `<g opacity="0.82">${shape([hip[0] + dx * 4, hip[1] - 4], [hip[0] + dx * 4 + (knee[0] - hip[0]) * 0.32, hip[1] + (knee[1] - hip[1]) * 0.32], 4.4, 3, MUS, 0.6, 0.6)}</g>`; // the side of the hip
     }
     s += frontTorso(J, 0.03, 0.78, 0, C.shirt) + frontTorso(J, 0.7, 1, 0.8, C.shorts);
     if (m.includes('chest')) s += `<g opacity="0.82"><ellipse cx="${f1(J.neck[0] - 7.2)}" cy="${f1(J.neck[1] + 12)}" rx="6.6" ry="4.4" fill="${MUS}"/><ellipse cx="${f1(J.neck[0] + 7.2)}" cy="${f1(J.neck[1] + 12)}" rx="6.6" ry="4.4" fill="${MUS}"/></g>`;
+    if (m.includes('upperback')) s += `<g opacity="0.82">${[-1, 1].map((k) => shape([J.neck[0] + k * (7 - 2.6 * (J.sq || 0)), J.neck[1] + 9], [J.neck[0] + k * (5 - 2.4 * (J.sq || 0)), J.neck[1] + 21], 3.2, 2.6, MUS, 0.8, 0.8)).join('')}</g>`; // between the shoulder blades
     s += shape(J.neck, J.head, 4.2, 3.8, C.skin);
     const hu = unit(J.neck, J.head); const d = [-hu[0], -hu[1]]; const h = J.head;
     if (C.mono) s += ci(h, HR, C.skin);
@@ -227,6 +246,7 @@ const DEMO = (() => {
         s += `<ellipse cx="${f1(h[0])}" cy="${f1(h[1] - 6)}" rx="7.6" ry="3.2" fill="${C.hair}"/>`;
         s += ci([h[0] - 3.2, h[1] + 0.2], 0.9, C.hair) + ci([h[0] + 3.2, h[1] + 0.2], 0.9, C.hair);
       }
+      if (WOMAN) s += backToCamera ? ln([h[0], h[1] + 6], [h[0], h[1] + 28], 5.4, C.hair) + ci([h[0], h[1] + 31], 2.2, C.hair) : ln([h[0] - 8.4, h[1] + 2], [h[0] - 9.2, h[1] + 13], 4, C.hair) + ln([h[0] - 9.2, h[1] + 13], [h[0] - 8.6, h[1] + 21], 3, C.hair); // the plait
     }
     for (const [so, el, ha] of [[J.shoR, J.elbR, J.handR], [J.shoL, J.elbL, J.handL]]) {
       s += ci(so, 5.4, C.skin) + shape(so, el, 5, 4, C.skin, 0.6, 0.6) + shape(el, ha, 4, 3, C.skin, 0.4, 0.4) + ci(ha, 3.4, C.skin);
@@ -236,7 +256,7 @@ const DEMO = (() => {
   }
   // A soft shadow on the floor under whatever the figure stands, sits or lies on.
   function groundShadow(J) {
-    const xs = (J.view === 'front' ? [J.ankR, J.ankL] : [J.ank, J.ankF, J.hip]).map((p) => p[0]);
+    const xs = (J.lie ? [turn(J.c, J.head), turn(J.c, J.ankL)] : J.view === 'front' ? [J.ankR, J.ankL] : [J.ank, J.ankF, J.hip]).map((p) => p[0]);
     const a = Math.min(...xs); const b = Math.max(...xs);
     return `<ellipse cx="${f1((a + b) / 2)}" cy="${G + 2}" rx="${f1((b - a) / 2 + 22)}" ry="3.4" fill="var(--ground-shadow)"/>`;
   }
@@ -358,6 +378,10 @@ const DEMO = (() => {
     chair: () => rc(88, 52, 8, 64, 3, PAD) + rc(100, 88, 36, 6, 3, PAD) + pl([[92, 116], [92, G]], 3.5, STEEL) + pl([[132, 94], [132, G]], 3.5, STEEL) + pl([[92, 160], [132, 160]], 3, STEEL),
     footplate: (J, o) => ln(o.a, o.b, 5, STEEL),
     armPads: (J) => ln(J.elbR, J.handR, 13, PAD) + ln(J.elbL, J.handL, 13, PAD),
+    // hip abduction machine: two pads outside the knees, on arms that swing out from under the seat
+    kneeWings: (J, o) => [[J.kneeR, 1], [J.kneeL, -1]].map(([k, dx]) => pl([[o.x, o.y], [o.x + dx * 10, o.y + 6], [k[0] + dx * 9.5, k[1] + 9]], 3, STEEL) + ln([k[0] + dx * 9.5, k[1] - 7], [k[0] + dx * 9.5, k[1] + 9], 7, PAD)).join(''),
+    roll: (J, o) => ci(o.at, o.r || 5, PAD), // a rolled towel
+    plumb: (J) => `<line x1="${f1(J.ank[0])}" y1="${f1(J.head[1] - 14)}" x2="${f1(J.ank[0])}" y2="${G}" stroke="${LOAD}" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>`, // a straight line up from the ankle
   };
   function roller(J, o) {
     // a pad on the shin: o.at along the shin, o.side +1 behind the leg, -1 in front
@@ -368,7 +392,7 @@ const DEMO = (() => {
     const s = o.side || -1;
     return [p[0] + (-vy / L) * 8 * s, p[1] + (vx / L) * 8 * s];
   }
-  const FRONT_PROPS = new Set(['db', 'bar', 'rope', 'handle', 'wheel', 'lever', 'roller', 'shoulderPad', 'sled', 'hackRig', 'kneePad', 'cable']);
+  const FRONT_PROPS = new Set(['db', 'bar', 'rope', 'handle', 'wheel', 'lever', 'roller', 'shoulderPad', 'sled', 'hackRig', 'kneePad', 'kneeWings', 'cable']);
 
   /* ---------- the library ---------- */
   const STAND = { hip: [112, 108], t: 180, f: [112, 183], kh: [1, 0] };
@@ -388,6 +412,74 @@ const DEMO = (() => {
   const ell = Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return [[118 + 20 * Math.cos(a), 170 + 6 * Math.sin(a)], [118 - 20 * Math.cos(a), 170 - 6 * Math.sin(a)], Math.cos(a)]; });
 
   const RAW = [
+    /* ---------------- knee-friendly: small bends, slow, easy to stop ---------------- */
+    { id: 'gobletsit', name: 'Goblet sit to stand', g: 'Legs', re: /goblet.*(sit|high (box|bench))/i,
+      frames: [pose(STAND, { t: 178, h: [123, 76], eh: [0, 1] }), pose(STAND, { hip: [95, 121], t: 152, h: [130, 96], eh: [0, 1] }), pose(STAND, { hip: [86, 130], t: 168, h: [110, 100], eh: [0, 1] }), pose(STAND, { hip: [95, 121], t: 150, h: [131, 97], eh: [0, 1] })],
+      beats: [['Push your hips back', 1], ['Sit down slowly', 1.2], ['Lean your chest forward', 0.6], ['Stand up through your heels', 1]],
+      props: [['box', { x1: 50, x2: 96, y: 139 }, 'b'], ['db', { who: 'mid', style: 'vert', dy: 2 }]], mus: ['quads', 'glutes'], thumb: 2,
+      kit: 'A bench or box a little above knee height, and one dumbbell', setup: 'Stand just in front of the box, feet hip-width. Hold the dumbbell upright against your chest.',
+      cues: ['Push your hips back and sit down slowly, over 3 seconds', 'Knees stay in line with your toes and never past 90°', 'Stand up through your heels, and stop just short of locking your knees'], feel: 'Thighs and glutes' },
+    { id: 'sitstand', name: 'Sit to stand', g: 'Legs', re: /sit[- ]to[- ]stand|chair stand|box squat to a high/i,
+      frames: [pose(STAND, { t: 178, ua: 84, fa: 92 }), pose(STAND, { hip: [95, 121], t: 152, ua: 92, fa: 98 }), pose(STAND, { hip: [86, 130], t: 168, ua: 86, fa: 94 }), pose(STAND, { hip: [95, 121], t: 150, ua: 92, fa: 98 })],
+      beats: [['Push your hips back', 1], ['Sit down slowly', 1.2], ['Lean your chest forward', 0.6], ['Stand up through your heels', 1]],
+      props: [['box', { x1: 50, x2: 96, y: 139 }, 'b']], mus: ['quads', 'glutes'], thumb: 2,
+      kit: 'A bench, box or firm chair a little above knee height', setup: 'Stand just in front of the box, feet hip-width, arms reaching forward for balance.',
+      cues: ['Push your hips back and sit down slowly, over 3 seconds', 'Knees stay in line with your toes', 'Stand up through your heels, and stop just short of locking your knees'], feel: 'Thighs and glutes' },
+    { id: 'wallsit', name: 'Wall sit', g: 'Legs', re: /wall sit/i, hold: true,
+      frames: [{ hip: [97, 111], t: 180, f: [112, 183], kh: [1, 0], ua: 4, fa: 10 }, { hip: [97, 122], t: 180, f: [120, 183], kh: [1, 0], ua: 6, fa: 34 }, { hip: [97, 122], t: 180, f: [120, 183], kh: [1, 0], ua: 6, fa: 34 }],
+      beats: [['Slide down a little', 1.4], ['Hold, weight in your heels', 4], ['Slide back up', 1.4]],
+      props: [['wall', { x1: 52, x2: 89 }, 'b']], mus: ['quads', 'glutes'],
+      kit: 'A smooth wall', setup: 'Lean your back flat on the wall with your feet about one step in front of it, hip-width.',
+      cues: ['Slide down only until your knees bend a little', 'Keep your knees over your ankles, not past your toes', 'Breathe, and slide back up before it shakes'], feel: 'Front of your thighs' },
+    { id: 'slr', name: 'Straight-leg raise', g: 'Legs', re: /straight[- ]leg raise/i,
+      frames: [{ hip: [92, 180], t: -90, th: 90, sn: 90, ft: 178, ff: [126, 182], khF: [0, -1], ua: 90, fa: 90 }, { hip: [92, 180], t: -90, th: 124, sn: 124, ft: 210, ff: [126, 182], khF: [0, -1], ua: 90, fa: 90 }],
+      beats: [['Tighten your thigh, lift the straight leg', 1.2], ['Lower in 2 seconds', 2]],
+      props: [['mat', { x1: 20, x2: 186 }, 'b']], mus: ['quads', 'hipflex'],
+      kit: 'Floor mat (later, a light ankle weight)', setup: 'Lie on your back. Bend one knee with that foot flat. Keep the other leg straight.',
+      cues: ['Tighten the thigh first, so the knee stays straight', 'Lift only as high as the other knee', 'Lower slowly, then change legs after the set'], feel: 'Front of your thigh' },
+    { id: 'quadset', name: 'Thigh squeeze', g: 'Legs', re: /thigh squeeze|quad set/i,
+      frames: [{ hip: [84, 178], t: -166, th: 104, sn: 74, ft: 168, ff: [120, 182], khF: [0, -1], h: [58, 180], eh: [-1, 0] }, { hip: [84, 178], t: -166, th: 98, sn: 82, ft: 184, ff: [120, 182], khF: [0, -1], h: [58, 180], eh: [-1, 0] }, { hip: [84, 178], t: -166, th: 98, sn: 82, ft: 184, ff: [120, 182], khF: [0, -1], h: [58, 180], eh: [-1, 0] }],
+      beats: [['Press the back of your knee down', 1], ['Hold for 5 seconds', 2.6], ['Let go', 0.9]],
+      props: [['mat', { x1: 40, x2: 180 }, 'b'], ['roll', { at: [122, 181], r: 6 }, 'b']], mus: ['quads'], thumb: 1,
+      kit: 'Floor mat and a small rolled towel', setup: 'Sit with one leg straight and a small rolled towel under that knee. Lean back on your hands.',
+      cues: ['Press the back of your knee down into the towel', 'Feel the front of your thigh go hard, and hold for 5 seconds', 'Let go fully before the next one'], feel: 'Front of your thigh' },
+    { id: 'sideleg', name: 'Side-lying leg raise', g: 'Legs', re: /side[- ]lying (leg|hip)|side leg raise/i, view: 'front',
+      frames: [{ lie: 1, hip: [100, 169], t: 180, th: 1, sn: 1, th2: -1, sn2: -1, ua: 10, fa: -20, ua2: -177, fa2: -180 }, { lie: 1, hip: [100, 169], t: 180, th: 27, sn: 27, th2: -1, sn2: -1, ua: 10, fa: -20, ua2: -177, fa2: -180 }],
+      beats: [['Lift the top leg', 1.2], ['Lower slowly', 2]],
+      props: [['mat', { x1: 22, x2: 196 }, 'b']], mus: ['hipside'],
+      kit: 'Floor mat (later, a light ankle weight)', setup: 'Lie on your side in one straight line, head on your arm. Bend the bottom knee a little if you wobble.',
+      cues: ['Keep the top leg straight, toes pointing forward', 'Lift about 30 cm without rolling back', 'Lower slowly. Do both sides'], feel: 'Side of your hip' },
+    { id: 'clamshell', name: 'Clamshell', g: 'Legs', re: /clam/i, view: 'front',
+      frames: [{ lie: 1, hip: [112, 165], t: 180, th: -14, thL: 29, sn: 16, shL: 29, th2: -14, thL2: 29, sn2: 16, shL2: 29, ua: 10, fa: -20, ua2: -177, fa2: -180 }, { lie: 1, hip: [112, 165], t: 180, th: 43, thL: 36, sn: -40, shL: 36, th2: -14, thL2: 29, sn2: 16, shL2: 29, ua: 10, fa: -20, ua2: -177, fa2: -180 }],
+      beats: [['Open the top knee, feet together', 1.2], ['Close slowly', 1.8]],
+      props: [['mat', { x1: 30, x2: 186 }, 'b']], mus: ['hipside'],
+      kit: 'Floor mat (and a loop band above your knees to make it harder)', setup: 'Lie on your side with your knees bent and your feet together, in line with your back.',
+      cues: ['Keep your feet touching and open the top knee', 'Don’t roll your hips back', 'Close slowly. Do both sides'], feel: 'Side of your hip and glutes' },
+    { id: 'abduction', name: 'Hip abduction machine', g: 'Legs', re: /abduct/i, view: 'front',
+      frames: [{ hip: [120, 142], t: 180, thL: 15, th: 6, sn: 0, shL: 31, h: [146, 134], eh: [1, 0.2], ld: 0 }, { hip: [120, 142], t: 180, thL: 27, th: 64, sn: 6, shL: 32, h: [146, 134], eh: [1, 0.2], ld: 1 }],
+      beats: [['Press your knees out', 1], ['Bring them in slowly', 2]],
+      props: [['stack', { x: 190, top: 70 }, 'b'], ['padline', { a: [120, 68], b: [120, 138], w: 40 }, 'b'], ['seat', { x1: 96, x2: 144, y: 148 }, 'b'], ['kneeWings', { x: 120, y: 160 }]], mus: ['hipside'],
+      kit: 'Hip abduction machine', setup: 'Sit with your back on the pad and your knees inside the pads. Start with the pads close together.',
+      cues: ['Press your knees out as far as is comfortable', 'Keep your back on the pad', 'Come back slowly, without letting the plates touch'], feel: 'Side of your hips. These muscles stop your knee from falling inward' },
+    { id: 'legpress-part', name: 'Leg press, partial range', g: 'Legs', re: /leg press.*(partial|part|half|short)|(partial|half)[- ](range )?leg press/i,
+      frames: [{ hip: [92, 150], t: 225, f: [154.4, 117.4], kh: [0.3, -1], ft: 225, h: [96, 152], eh: [0, -1] }, { hip: [92, 150], t: 225, f: [144.8, 127], kh: [0.3, -1], ft: 225, h: [96, 152], eh: [0, -1] }],
+      beats: [['Lower a short way', 2], ['Press through your heels', 1]],
+      props: [['steel', { pts: [[118, 166], [186, 98], [186, G]], w: 4 }, 'b'], ['padTor', { off: -9, e0: 4, e1: 12, post: 70 }, 'b'], ['padline', { a: [80, 159], b: [104, 159] }, 'b'], ['sled', {}]], mus: ['quads', 'glutes'],
+      kit: '45° leg press machine', setup: 'Back and hips flat on the pads, feet hip-width and high on the platform. Set the safety stop so it can’t come lower than you want.',
+      cues: ['Lower only a short way: your knees never pass 90°', 'Knees follow the line of your toes, never falling in', 'Press through your heels and stop before your knees lock'], feel: 'Thighs and glutes' },
+    { id: 'lowstep', name: 'Low step-up', g: 'Legs', re: /low step|step-?ups?.*\blow\b/i,
+      frames: [{ hip: [114, 111], t: 172, f: [140, 164], ff: [108, 183], kh: [1, 0], ...HANG }, { hip: [130, 95], t: 175, f: [140, 164], ff: [126, 164], khF: [1, -0.3], ...HANG }, { hip: [139, 90], t: 180, f: [140, 164], ff: [136, 163], ...HANG }, { hip: [130, 95], t: 175, f: [140, 164], ff: [126, 164], khF: [1, -0.3], ...HANG }],
+      beats: [['Press through the top foot', 0.8], ['Stand tall', 0.5], ['Step down slowly', 0.9], ['Back foot to the floor', 0.6]],
+      props: [['box', { x1: 126, x2: 180, y: 170 }, 'b']], mus: ['quads', 'glutes'], thumb: 0,
+      kit: 'A step 15-20 cm high, about one stair', setup: 'Stand close to the step with one whole foot on it. Hold a rail if you want to.',
+      cues: ['Press through the whole top foot', 'Knee points the same way as your toes', 'Step down slowly and quietly'], feel: 'Thigh and glutes of the top leg' },
+    { id: 'balance', name: 'Single-leg balance', g: 'Legs', re: /(single|one)[- ]leg (balance|stand)/i, hold: true,
+      frames: [{ hip: [112, 109], t: 180, th: 9, sn: -9, thF: 9, snF: -9, h: [143, 103], eh: [0, 1], hf: null, uaF: 2, faF: 6 }, { hip: [112, 109], t: 180, th: 9, sn: -9, thF: 34, snF: -42, ftF: 60, h: [143, 103], eh: [0, 1], hf: null, uaF: 2, faF: 6 }, { hip: [112, 109], t: 180, th: 9, sn: -9, thF: 34, snF: -42, ftF: 60, h: [143, 103], eh: [0, 1], hf: null, uaF: 2, faF: 6 }],
+      beats: [['Lift one foot', 1.2], ['Stand still, knee soft', 4], ['Put it down', 1.2]],
+      props: [['steel', { pts: [[132, 106], [172, 106]], w: 5 }, 'b'], ['steel', { pts: [[152, 106], [152, G]], w: 4 }, 'b'], ['steel', { pts: [[138, G - 1], [166, G - 1]], w: 4 }, 'b']], mus: ['quads', 'glutes'],
+      kit: 'A rail, a machine or the back of a chair to hold', setup: 'Stand on one leg with that knee slightly bent. Rest a hand on the rail.',
+      cues: ['Keep your knee soft, over your middle toes', 'Hips level, eyes on one spot', 'Hold on as much as you need. Do both legs'], feel: 'Around your knee, hip and ankle' },
+
     /* ---------------- legs ---------------- */
     { id: 'goblet', name: 'Goblet squat', g: 'Legs', re: /goblet/i,
       frames: [pose(STAND, { t: 178, h: [123, 76], eh: [0, 1] }), pose(STAND, { hip: [90, 150], t: 152, h: [122, 124], kh: [1, -0.2] })],
@@ -511,6 +603,12 @@ const DEMO = (() => {
       cues: ['Lower your heels for a deep stretch', 'Rise as high as you can onto your toes', 'Pause at the top; knees straight but not locked'], feel: 'Calves' },
 
     /* ---------------- push ---------------- */
+    { id: 'wallpush', name: 'Wall push-up', g: 'Push', re: /wall push/i,
+      frames: [pose(plank([92, 183], [124, 66.5]), { h: [170, 74], eh: [-0.3, 1], ft: 88 }), pose(plank([92, 183], [146, 74.6]), { h: [170, 74], eh: [-0.3, 1], ft: 78 })],
+      beats: [['Bring your chest to the wall', 1.6], ['Push away', 1]],
+      props: [['wall', { x1: 173, x2: 214 }, 'b']], mus: ['chest', 'triceps'],
+      kit: 'A wall', setup: 'Stand an arm’s length from the wall, hands on it at shoulder height, body in one straight line.',
+      cues: ['Bend your elbows and bring your chest toward the wall', 'Stay straight from head to heels', 'Push away. Step your feet back to make it harder'], feel: 'Chest and the back of your arms' },
     { id: 'inclinepush', name: 'Incline push-up', g: 'Push', re: /incline push/i,
       frames: [pose(plank(ipu.a, ipu.top), { h: [170, 150], eh: [-0.6, -1], ft: 20 }), pose(plank(ipu.a, ipu.bot), { h: [170, 150], eh: [-0.6, -1], ft: 20 })],
       beats: [['Lower your chest to the bench', 1.6], ['Push the bench away', 1]],
@@ -754,6 +852,18 @@ const DEMO = (() => {
       props: [['wall', { x1: 60, x2: 101 }, 'b']], mus: ['neck'],
       kit: 'A wall', setup: 'Stand with your back and shoulders against a wall, eyes level, arms relaxed.',
       cues: ['Slide your chin straight back, as if making a double chin', 'Let the back of your head touch the wall without tipping it up', 'Hold for 5 seconds, then ease off'], feel: 'The front of your neck, and a light stretch at the base of your skull' },
+    { id: 'squeeze', name: 'Shoulder blade squeeze', g: 'Posture', re: /shoulder[- ]blade squeeze|scap(ular)? (squeeze|retraction)/i, view: 'front', away: true, vb: [66, 24, 108, 90],
+      frames: [{ hip: [120, 108], t: 180, ua: 14, fa: 8, th: 4, sn: 2, sq: 0 }, { hip: [120, 108], t: 180, ua: 30, uaL: 25, fa: -4, th: 4, sn: 2, sq: 1 }, { hip: [120, 108], t: 180, ua: 30, uaL: 25, fa: -4, th: 4, sn: 2, sq: 1 }],
+      beats: [['Pull your shoulder blades together', 1], ['Hold for 5 seconds', 2.6], ['Let go', 0.9]],
+      props: [], mus: ['upperback'], thumb: 1,
+      kit: 'Nothing', setup: 'Sit or stand tall with your arms by your sides.',
+      cues: ['Pull your shoulder blades back and together', 'Keep your shoulders down, away from your ears', 'Hold for 5 seconds, then let go'], feel: 'Between your shoulder blades' },
+    { id: 'softknees', name: 'Soft knees', g: 'Posture', re: /soft knees?/i,
+      frames: [{ hip: [118, 109], t: 185, th: -10, sn: 2, ...HANG }, { hip: [111, 111], t: 180, th: 15, sn: -14, ...HANG }, { hip: [111, 111], t: 180, th: 15, sn: -14, ...HANG }],
+      beats: [['Bend your knees a tiny bit', 1.3], ['Hips stay over your ankles', 3], ['This is what locked looks like', 1.6]],
+      props: [['plumb', {}, 'f']], mus: ['quads', 'abs'],
+      kit: 'Nothing', setup: 'Stand side-on to a mirror. Check whether your knees push backwards past straight.',
+      cues: ['Unlock your knees: a tiny bend is enough', 'Bring your hips back, over your ankles', 'Do it every time you wait in a line'], feel: 'Lightly in your thighs and lower belly' },
     { id: 'doorstretch', name: 'Doorway chest stretch', g: 'Posture', re: /door.*stretch|(chest|pec) stretch/i,
       frames: [
         { hip: [104, 112], t: 178, f: [128, 183], ff: [90, 180], ftF: 60, ua: -90, uaL: -5.4, fa: 180 },
@@ -911,27 +1021,31 @@ const DEMO = (() => {
   function scene(m, fr, opts) {
     const o = opts || {};
     const J = solve(m, fr);
-    const body = m.view === 'front' ? figFront(J, m.mus, o.mono, m.away) : figSide(J, m.mus, o.mono);
+    const lay = (K, svg) => (K.lie ? `<g transform="rotate(-90 ${f1(K.c[0])} ${f1(K.c[1])})">${svg}</g>` : svg);
+    const body = m.view === 'front' ? lay(J, figFront(J, m.mus, o.mono, m.away)) : figSide(J, m.mus, o.mono);
     let s = '';
     if (!o.mono) s += `<rect x="-40" y="${G}" width="320" height="40" fill="var(--floor)"/>` + ln([-40, G], [280, G], 1.5, 'var(--floor-line)') + groundShadow(J);
     if (o.ghost) {
       const Jg = solve(m, o.ghost);
-      s += `<g opacity="0.28">${m.view === 'front' ? figFront(Jg, [], true, m.away) : figSide(Jg, [], true)}</g>`;
+      s += `<g opacity="0.28">${m.view === 'front' ? lay(Jg, figFront(Jg, [], true, m.away)) : figSide(Jg, [], true)}</g>`;
     }
     s += drawProps(m, J, 'b') + body + drawProps(m, J, 'f');
     return s;
   }
   function bounds(m, fr) {
     const J = solve(m, fr);
-    const pts = Object.values(J).filter((v) => Array.isArray(v) && v.length === 2 && typeof v[0] === 'number');
+    const pts = Object.values(J).filter((v) => Array.isArray(v) && v.length === 2 && typeof v[0] === 'number').map((p) => (J.lie ? turn(J.c, p) : p));
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     return [x0 - 14, y0 - 14, x1 + 14, y1 + 12];
   }
   const THUMBS = new Map();
-  function thumb(m) {
+  function thumb(m, who) {
     if (!m) return '';
-    if (THUMBS.has(m.id)) return THUMBS.get(m.id);
+    const key = m.id + (who === 'woman' ? '|w' : '');
+    if (THUMBS.has(key)) return THUMBS.get(key);
+    const was = WOMAN;
+    WOMAN = who === 'woman';
     const fr = m.frames[Math.min(m.thumb, m.frames.length - 1)];
     const [x0, y0, x1, y1] = m.vb ? [m.vb[0], m.vb[1], m.vb[0] + m.vb[2], m.vb[1] + m.vb[3]] : bounds(m, fr);
     const w = x1 - x0;
@@ -940,7 +1054,8 @@ const DEMO = (() => {
     const vx = x0 - (s - w) / 2;
     const vy = y0 - (s - h) / 2;
     const svg = `<svg viewBox="${f1(vx)} ${f1(vy)} ${f1(s)} ${f1(s)}" aria-hidden="true">${scene(m, fr, { mono: true })}</svg>`;
-    THUMBS.set(m.id, svg);
+    WOMAN = was;
+    THUMBS.set(key, svg);
     return svg;
   }
 
@@ -1009,8 +1124,10 @@ const DEMO = (() => {
     if (document.visibilityState === 'visible') for (const st of live) st.last = performance.now();
   });
 
+  const figure = (kind) => { WOMAN = kind === 'woman'; }; // which person the big demo shows; the plan says
+
   return {
-    find, forCardio, thumb, mount, toggle, speed, byId: (id) => BY_ID[id] || null,
+    figure, find, forCardio, thumb, mount, toggle, speed, byId: (id) => BY_ID[id] || null,
     list: () => MOVES.concat([BOX_GOBLET]).filter((m) => m.id !== 'goblet-box'),
     groups: ['Legs', 'Push', 'Pull', 'Core', 'Posture', 'Cardio'],
     _scene: scene, _stateAt: stateAt, _all: () => MOVES.concat([BOX_GOBLET]),
