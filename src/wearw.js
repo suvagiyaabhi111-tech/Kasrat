@@ -77,7 +77,9 @@ const WEARW = (() => {
     s += P('M38 93h44l2 24H62l-2-9-2 9H36z', NAVY) + (on.includes('elbows') ? ring(31, 78, 5.500) + ring(89, 78, 5.500) : '') + (on.includes('knees') ? ring(50.500, 127, 6) + ring(69.500, 127, 6) : '');
     s += B ? P('M48 25c0-10 5-14 12-14s12 4 12 14-4 14-7 15h-10c-3-1-7-5-7-15z', D) + `<circle cx="60" cy="10" r="8" fill="${D}"/>` + L('M54 13q6 4 12 0', T, 2.500)
       : P('M48 24c0-9 5-14 12-14s12 5 12 14c0 9-5 16-12 16s-12-7-12-16z', c('face')) + P('M59 8c-9 1-13 7-13 18 5-4 9-9 11-14 3 6 8 10 17 14 0-11-5-18-15-18z', D) + `<g fill="${D}"><circle cx="55" cy="25" r="1.400"/><circle cx="65" cy="25" r="1.400"/></g>` + L('M56.500 33q3.500 2.500 7 0', o.lips, 1.800);
-    return svg('0 0 120 160', s, q);
+    // `near` cuts the picture to the part that matters, always 3 by 4: down to the hips, the hands, or the feet
+    const low = on.some((z) => ['legs', 'knees'].includes(z)) ? '10 3 100 133.3' : on.includes('hands') ? '16.500 2 87 116' : '21 2 78 104';
+    return svg(q.near ? low : '0 0 120 160', s, q);
   }
 
   /* ---------- clothes ---------- */

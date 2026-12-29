@@ -77,7 +77,8 @@ const LOOKS = (() => {
     if (k === 'cut') { const g = garment(id); const c = g && list(g.pics)[+n]; return !c ? '' : c.neck ? WEARW.neck(p, c.neck, c.c) : WEARW.draw(p, layers(c.layers), { view: viewOf(c.view), shadow: false }); }
     if (k === 'waist') { const w = data().clothes.build.waist; return WEARW.draw(p, layers(w.layers), { view: viewOf(w.view), shadow: false, slice: true, over: measure(w.lines) }); }
     if (k === 'style') return WEARW.head(p, { style: id });
-    if (k === 'zone' || k === 'face') { const z = String(id).split('-'); return z.some((x) => BODY.includes(x)) ? WEARW.body(p, { mark: z }) : WEARW.head(p, { mark: z, slice: k === 'face' }); }
+    if (k === 'row') { const z = String(id).split('-'); return z.some((x) => BODY.includes(x)) ? WEARW.body(p, { mark: z, near: true }) : WEARW.head(p, { mark: z, slice: !z.some((x) => ['ends', 'neck', 'scalp', 'plait'].includes(x)), style: z.includes('plait') ? 'plait' : '' }); }
+    if (k === 'zone' || k === 'face') { const z = String(id).split('-'); return z.some((x) => BODY.includes(x)) ? WEARW.body(p, { mark: z }) : WEARW.head(p, { mark: z, slice: k === 'face', style: z.includes('plait') ? 'plait' : '' }); }
     return '';
   }
   function draw(key) {
@@ -87,8 +88,9 @@ const LOOKS = (() => {
     if (k === 'fit') { const o = outfit(id); return o ? WEAR.draw(man(), dressed(o, +n || 0)) : ''; }
     if (k === 'cut') { const g = garment(id); const p = g && list(g.pics)[+n]; return p ? WEAR.draw(man(), layers(p.layers), { view: viewOf(p.view), shadow: false }) : ''; }
     if (k === 'waist') { const w = data().clothes.build.waist; return WEAR.draw(man(), layers(w.layers), { view: viewOf(w.view), shadow: false, slice: true, over: '<path d="M62 206H178M62 197v18M178 197v18" fill="none" stroke="#161A30" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/><path d="M62 206H178M62 197v18M178 197v18" fill="none" stroke="#FFC21A" stroke-width="2.600" stroke-linecap="round"/>' }); }
-    if (k === 'zone') {
+    if (k === 'zone' || k === 'row') {
       const z = String(id).split('-'); const face = z.length === 1 && !['hands', 'elbows'].includes(z[0]);
+      if (k === 'row' && !face) return WEAR.draw(man({ glasses: false }), [{ p: 'bare', c: '#22335A' }, { p: 'shorts', c: '#22335A' }], { view: z.includes('legs') ? [2, 4, 236, 314] : [40, 6, 160, 213], mark: z, shadow: false });
       return face ? WEAR.draw(man({ glasses: false }), [{ p: 'tee', c: '#22335A' }], { view: 'face', mark: z, shadow: false, slice: true }) : WEAR.draw(man({ glasses: false }), [{ p: 'bare', c: '#22335A' }, { p: 'shorts', c: '#22335A' }], { mark: z });
     }
     return '';
@@ -205,21 +207,49 @@ const LOOKS = (() => {
     for (const d of Object.keys(S.days).sort()) for (const k of Object.keys((S.days[d] && S.days[d].care) || {})) { if (!CX.has(k)) CX.set(k, []); CX.get(k).push(d); }
     return CX;
   }
+  const cap = (t) => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);
+  const findStep = (part, id) => { const p = list(care().parts).find((x) => x.id === part); return [p, p && list(p.steps).find((x) => x.id === id)]; };
   // A step can count the day's workout as done: a gym session or a walk in the log ticks it by itself.
   const byLog = (st, date) => st.auto === 'workout' && !!dayMark(date);
   const did = (date, part, st) => ticked(date, keyFor(part, st)) || byLog(st, date);
   const says = (st, date) => (st.says && st.says[dowKey(date)]) || st.how;
   const ticked = (date, key) => !!(S.days[date] && S.days[date].care && S.days[date].care[key]);
   const keyFor = (part, st) => `${part.id}.${st.id}`;
+
+  /* ---------- which day a step is for ----------
+     Most steps are for every day. A step can name its weekdays (`on`), come in kinds that each have their own days, picture and
+     words (which shampoo, the gym or a walk), go along with another step (`follow`: hair serum on wash days) or stay off its
+     days (`apart`). Days you move in "Your week" are saved with the ticks, in profile.looks.days, never in the plan. */
+  const kindsOf = (st) => list(st.kinds).filter((k) => k && k.id);
+  const daysFor = (part, st, k) => { const own = ((mine().days || {})[keyFor(part, st)] || {})[k ? k.id : 'on']; return Array.isArray(own) ? own : list(k ? k.days : st.on); };
+  function weekOf(part, st, deep) { // the weekdays of a step, or null for every day
+    const to = !deep && (st.follow || st.apart) ? findStep(...String(st.follow || st.apart).split('.')) : [];
+    if (to[1]) { const w = weekOf(to[0], to[1], true); return st.follow ? w : DOW_ORDER.filter((d) => !list(w).includes(d)); }
+    if (kindsOf(st).length) return [].concat(...kindsOf(st).map((k) => daysFor(part, st, k)));
+    return list(st.on).length ? daysFor(part, st) : null;
+  }
+  const kindOn = (part, st, date) => kindsOf(st).find((k) => daysFor(part, st, k).includes(dowKey(date)));
+  // The step as it is on that day. What the log says comes first; on a day with none of its kinds it is the next one coming up.
+  function as(part, st, date) {
+    const all = kindsOf(st);
+    if (!all.length) return st;
+    let k = st.auto === 'workout' && all.find((x) => x.id === dayMark(date));
+    for (let i = 0; i < 7 && !k; i++) k = kindOn(part, st, addDays(date, i));
+    k = k || all[0];
+    return Object.assign({}, st, k, { id: st.id, kind: k.id, says: null });
+  }
+  const gapOf = (st, first, date) => { const slow = st.every.slow; return (slow && first && daysBetween(first, date) >= +slow.days ? +slow.gap : +st.every.gap) || 3; };
+  const waitsFor = (st, date) => { const since = st.once && (mine().todo || {})[st.once.todo]; return !!st.once && (!since || (isYmd(since) && date < addDays(since, -1))); };
   // Is this step for today? { due } or { wait: why it is not }.
   function stepState(part, st, date) {
     const key = keyFor(part, st);
     if (did(date, part, st)) return { due: true };
-    if (st.once && !(mine().todo || {})[st.once.todo]) return { wait: st.once.wait, once: st.once };
-    if (list(st.on).length && !st.on.includes(dowKey(date))) {
+    if (waitsFor(st, date)) return { wait: st.once.wait, once: st.once };
+    const on = weekOf(part, st);
+    if (on && !(st.follow && ticked(date, st.follow)) && (!on.includes(dowKey(date)) || (st.apart && ticked(date, st.apart)))) {
       let next = addDays(date, 1);
-      for (let i = 0; i < 6 && !st.on.includes(dowKey(next)); i++) next = addDays(next, 1);
-      return { wait: `next ${fmtDate(next)}` };
+      for (let i = 0; i < 6 && !on.includes(dowKey(next)); i++) next = addDays(next, 1);
+      return { wait: on.length ? `next ${fmtDate(next)}` : 'no day chosen' };
     }
     if (st.after) {
       const first = (careIx().get(st.after.step) || [])[0];
@@ -230,15 +260,28 @@ const LOOKS = (() => {
     if (st.every) {
       const past = (careIx().get(key) || []).filter((d) => d < date);
       if (past.length) {
-        const slow = st.every.slow; const gap = slow && daysBetween(past[0], date) >= +slow.days ? +slow.gap : +st.every.gap;
-        const next = addDays(past[past.length - 1], gap || 3);
+        const next = addDays(past[past.length - 1], gapOf(st, past[0], date));
         if (date < next) return { wait: `next ${fmtDate(next)}` };
       }
     }
     return { due: true };
   }
+  // The same for any day of the week on screen. In the days to come, "every second night" is counted on from the last time.
+  function onDay(part, st, date) {
+    const t = careDate();
+    if (date <= t || !st.every) return stepState(part, st, date).due === true;
+    if (waitsFor(st, t)) return false;
+    const on = weekOf(part, st); const past = careIx().get(keyFor(part, st)) || [];
+    let first = past[0] || ''; let last = past[past.length - 1] || ''; let due = false;
+    for (let d = t; d <= date; d = addDays(d, 1)) {
+      due = (!on || on.includes(dowKey(d))) && (!last || d === last || d >= addDays(last, gapOf(st, first, d)));
+      if (due) { last = d; first = first || d; }
+    }
+    return due;
+  }
   const dueSteps = (part, date) => list(part.steps).filter((s) => stepState(part, s, date).due);
-  const partDone = (part, date) => { const s = dueSteps(part, date); return s.length > 0 && s.every((x) => did(date, part, x)); };
+  // A part is done once every step is, apart from the ones you only need now and then.
+  const partDone = (part, date) => { const s = dueSteps(part, date); const must = s.filter((x) => !x.optional); return s.length > 0 && (must.length ? must : s).every((x) => did(date, part, x)); };
   const partIndex = (p) => list(care().parts).indexOf(p);
   const nextPart = (p) => { const ps = list(care().parts); return ps[(partIndex(p) + 1) % ps.length]; };
   // The part of the day you are up to. Two parts can start at the same hour (shower, dry off): then it is the first one not finished.
@@ -255,25 +298,32 @@ const LOOKS = (() => {
     for (const p of list(care().parts)) for (const s of dueSteps(p, date)) if (!s.optional) { due++; if (did(date, p, s)) done++; }
     return due ? done / due : 0;
   }
+  // What you have: ticked here, or already ticked when the plan was made.
+  const isBought = (k) => { const b = mine().bought || {}; return k in b ? !!b[k] : list(care().have).includes(k); };
+  const toBuy = () => list(care().buy).filter(([k]) => !isBought(k));
+
   function viewCare(d) {
-    const c = d.care; const date = careDate(); const p = partShown(); const now = partNow();
-    const steps = list(p.steps); const waits = steps.map((s) => [s, stepState(p, s, date)]).filter(([, x]) => !x.due);
-    const left = list(c.buy).filter(([k]) => !(mine().bought || {})[k]); const cost = left.reduce((a, b) => a + (+b[4] || 0), 0);
-    const mon = mondayOf(date); const gate = (waits.find(([, x]) => x.once && x.once.ask) || [])[1];
+    const c = d.care; const date = careDate(); const p = partShown(); const now = partNow(); const nx = nextPart(p);
+    const due = dueSteps(p, date); const open = due.filter((s) => !did(date, p, s)); const done = partDone(p, date);
+    const waits = list(p.steps).map((s) => [s, stepState(p, s, date)]).filter(([, x]) => !x.due);
+    const left = toBuy(); const cost = left.reduce((a, b) => a + (+b[4] || 0), 0);
+    const gate = (waits.find(([, x]) => x.once && x.once.ask) || [])[1];
+    const shortAt = (x) => String(x.at || '').split(' to ')[0];
     return html`<section class="session care" aria-labelledby="care-h">
       <h2 id="care-h">${p.name}</h2>
       <p class="focus">About ${p.at}${p === now ? '' : html` · <button type="button" class="btn-link on-hero" data-act="carePart" data-id="">Back to now</button>`}</p>
-      <p class="meta">${p.line}</p>
-      <div class="stops" role="group" aria-label="Parts of your day">${list(c.parts).map((x) => html`<button type="button" class="stop" data-act="carePart" data-id="${x.id}" aria-pressed="${x === p ? 'true' : 'false'}" data-done="${partDone(x, date) ? 1 : 0}"><span class="stop-p">${pic(x.pic)}<i>${icon('check')}</i></span>${x.short || x.name}</button>`)}</div>
+      <p class="meta">${done ? html`<span class="ok-line">${icon('check')}Done</span> · ` : ''}${p.line}</p>
+      <div class="stops" role="group" aria-label="Parts of your day">${list(c.parts).map((x) => html`<button type="button" class="stop" data-act="carePart" data-id="${x.id}" aria-pressed="${x === p ? 'true' : 'false'}" data-done="${partDone(x, date) ? 1 : 0}"><span class="stop-p">${pic(x.pic)}<i>${icon('check')}</i></span><span>${x.short || x.name}</span><small>${shortAt(x)}</small></button>`)}</div>
+      ${open.some((s) => !s.optional) ? html`<div class="actions"><button type="button" class="btn primary" data-act="openStep" data-part="${p.id}" data-id="${open[0].id}">${open.length < due.length ? 'Carry on' : 'Start'}, step by step</button></div>` : ''}
       <div class="session-body care-body">
-        ${steps.filter((s) => stepState(p, s, date).due).map((s) => stepRow(p, s, date))}
-        ${waits.length ? html`<p class="small muted care-wait">Not today: ${waits.map(([s, x]) => `${s.label || s.name.toLowerCase()} (${x.wait})`).join(', ')}.</p>` : ''}
-        ${gate ? html`<div class="care-gate"><span class="grow">${gate.once.ask}</span><button type="button" class="btn sm soft" data-act="todoTick" data-id="${gate.once.todo}">${gate.once.yes}</button></div>` : ''}
+        ${due.map((s, i) => stepRow(p, s, date, i + 1))}
         ${list(p.tips).map(([pn, t, w]) => html`<div class="care-tip">${pic(pn, 'care-pic sm')}<span><b>${t}</b><span class="small muted">${w}</span></span></div>`)}
+        ${waits.length ? html`<h4 class="sub-h care-h">Not today</h4>${waits.map(([s, x]) => offRow(p, s, x, date))}` : ''}
+        ${gate ? html`<div class="care-gate"><span class="grow">${gate.once.ask}</span><button type="button" class="btn sm soft" data-act="todoTick" data-id="${gate.once.todo}">${gate.once.yes}</button></div>` : ''}
+        <button type="button" class="btn block care-next" data-act="carePart" data-id="${nx.id}" data-top="1">Next: ${nx.name.toLowerCase()}, ${shortAt(nx)}${icon('right')}</button>
       </div>
     </section>
-    <h2 class="sec-h"><span>This week</span></h2>
-    <div class="week care-week">${DOW_ORDER.map((k, i) => { const x = addDays(mon, i); const f = x > date ? 0 : dayShare(x); return html`<div class="wday" data-today="${x === date ? 1 : 0}"><b>${DOW_SHORT[k]}</b><span class="k ring${f >= 1 ? ' full' : ''}" style="--f:${f.toFixed(2)}" role="img" aria-label="${Math.round(f * 100)}% done">${f >= 1 ? icon('check') : ''}</span></div>`; })}</div>
+    ${weekCard(date)}
     <div class="tiles mt16">
       <button type="button" class="tile" data-act="openFace" data-i="0"><span class="tile-p">${pic(c.map.views.front.photo, 'fill', '', '50% 60%')}${faceDots('front', true)}</span><span class="tile-t"><b>${c.map.title || 'Your skin, up close'}</b><span>${plural(list(c.map.spots).length, 'spot')}, and what to do</span></span></button>
       ${c.body ? html`<button type="button" class="tile" data-act="openBody"><span class="tile-p">${pic(c.body.tile, 'fill', '', c.body.tilePos)}</span><span class="tile-t"><b>${c.body.title}</b><span>${c.body.line}</span></span></button>` : ''}
@@ -282,13 +332,67 @@ const LOOKS = (() => {
     <div class="group mt12">
       <button type="button" class="row" data-act="openCareInfo" data-k="time"><span class="grow"><span class="title">What changes, and when</span></span>${icon('right')}</button>
       <button type="button" class="row" data-act="openCareInfo" data-k="stop"><span class="grow"><span class="title">${c.stop.title}</span></span>${icon('right')}</button>
+      ${list(d.sources).length ? html`<button type="button" class="row" data-act="openCareInfo" data-k="src"><span class="grow"><span class="title">Where the facts come from</span></span>${icon('right')}</button>` : ''}
     </div>
     ${c.note ? html`<p class="foot-note">${c.note}</p>` : ''}`;
   }
-  function stepRow(p, s, date) {
-    const on = did(date, p, s);
-    return html`<div class="care-row${on ? ' on' : ''}" data-key="cr-${p.id}-${s.id}"><button type="button" class="care-main" data-act="openStep" data-part="${p.id}" data-id="${s.id}">${pic(s.pic, 'care-pic')}<span class="grow"><b>${s.name}</b><span class="small muted">${says(s, date)}</span></span></button><button type="button" class="check" data-act="careTick" data-part="${p.id}" data-id="${s.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}, done">${icon('check')}</button></div>`;
+  const placeOf = (s) => (/^[a-z-]+$/.test(s.zone || '') && s.zone !== 'none' ? s.zone : '');
+  // Where it goes, in yellow, with the product on its corner. A step without a place shows its own drawing.
+  function spot(s, n) {
+    const z = placeOf(s);
+    return html`<span class="spot">${z ? html`${art(`row|${z}`)}${pic(s.pic, 'spot-p')}` : s.scene ? pic(s.scene, 'spot-s', '', s.scenePos) : pic(s.pic, 'spot-i')}<i>${n}</i></span>`;
   }
+  function stepRow(p, st, date, n) {
+    const on = did(date, p, st); const s = as(p, st, date);
+    return html`<div class="care-row${on ? ' on' : ''}" data-key="cr-${p.id}-${st.id}"><button type="button" class="care-main" data-act="openStep" data-part="${p.id}" data-id="${st.id}">${spot(s, n)}<span class="grow"><b>${s.name}</b><span class="small muted">${says(s, date)}</span></span></button><button type="button" class="check" data-act="careTick" data-part="${p.id}" data-id="${st.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}, done">${icon('check')}</button></div>`;
+  }
+  // A step that is not for today: small, with the reason. Tap it to read it, or to do it today all the same.
+  function offRow(p, st, x, date) {
+    const s = as(p, st, date);
+    return html`<button type="button" class="care-off" data-act="openStep" data-part="${p.id}" data-id="${st.id}" data-key="co-${p.id}-${st.id}">${pic(s.pic, 'care-pic sm')}<span class="grow"><b>${cap(st.label || s.name)}</b><span class="small muted">${cap(x.wait)}</span></span>${icon('right')}</button>`;
+  }
+
+  /* ---------- your week ----------
+     One line for everything that is not daily, one column a day. Under each day's name a ring shows how much of the routine was done. */
+  function weekRows() {
+    const rows = [];
+    for (const p of list(care().parts)) for (const s of list(p.steps)) {
+      if (kindsOf(s).length) for (const k of kindsOf(s)) rows.push([p, s, k]);
+      else if (s.row || s.every) rows.push([p, s, null]);
+    }
+    return rows;
+  }
+  const canMove = ([, s, k]) => (k ? Array.isArray(k.days) : !!s.row && !s.every && list(s.on).length > 0);
+  const nameOf = ([, s, k]) => (k && k.row) || s.row || cap(s.label || s.name);
+  const sideBySide = (days) => DOW_ORDER.some((d, i) => days.includes(d) && days.includes(DOW_ORDER[(i + 1) % 7]));
+  function weekCard(date) {
+    const w = care().week || {}; const rows = weekRows(); const move = rows.some(canMove); const edit = move && !!U.looks.edit;
+    const waits = (row) => waitsFor(row[1], date); const live = rows.filter(edit ? canMove : (r) => !waits(r)); const later = edit ? [] : rows.filter(waits); // while you change days, only what can move
+    const known = (p, s, x) => x >= date || !s.every || ((careIx().get(keyFor(p, s)) || [])[0] || '~') <= x; // "every second night" has no days before the first one
+    const mon = mondayOf(date); const days = DOW_ORDER.map((k, i) => [k, addDays(mon, i)]);
+    const head = html`<div class="wk-r wk-h"><span></span>${days.map(([k, x]) => { const f = x > date ? 0 : dayShare(x); return html`<span class="wk-c" data-today="${x === date ? 1 : 0}"><b>${DOW_SHORT[k]}</b><span class="k ring${f >= 1 ? ' full' : ''}" style="--f:${f.toFixed(2)}" role="img" aria-label="${DOW_SHORT[k]}: ${Math.round(f * 100)}% of the routine done">${f >= 1 ? icon('check') : ''}</span></span>`; })}</div>`;
+    const cell = (row, [dow, x]) => {
+      const [p, s, k] = row; const pn = (k && k.pic) || s.pic; const tdy = x === date ? 1 : 0;
+      if (edit) { const on = daysFor(p, s, k).includes(dow); return html`<button type="button" class="wk-c" data-act="weekDay" data-part="${p.id}" data-id="${s.id}" data-k="${k ? k.id : ''}" data-d="${dow}" data-today="${tdy}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${nameOf(row)} on ${DOW_SHORT[dow]}">${on ? pic(pn) : ''}</button>`; }
+      const was = did(x, p, s); const done = was && (!k || as(p, s, x).kind === k.id);
+      const on = done || (!was && known(p, s, x) && (k ? kindOn(p, s, x) === k : onDay(p, s, x)));
+      return html`<span class="wk-c${done ? ' done' : on && x < date ? ' past' : ''}" data-today="${tdy}">${on ? pic(pn) : ''}${done ? html`<i>${icon('check')}</i>` : ''}</span>`;
+    };
+    const close = edit ? rows.find((r) => r[2] && r[2].gap && sideBySide(daysFor(...r))) : null;
+    const line = (row, i) => html`<div class="wk-r${i === live.length - 1 ? ' end' : ''}" data-key="wk-${row[0].id}-${row[1].id}-${row[2] ? row[2].id : ''}"><span class="wk-l">${nameOf(row)}</span>${days.map((x) => cell(row, x))}${row === close ? html`<div class="note warn wk-gap">${icon('info')}<div class="grow">${row[2].gap}</div></div>` : ''}</div>`;
+    const wait = (row) => html`<div class="wk-r" data-key="wk-${row[0].id}-${row[1].id}-"><span class="wk-l">${nameOf(row)}</span><span class="wk-w">${cap(row[1].once.wait)}</span></div>`;
+    return html`<h2 class="sec-h"><span>${rows.length ? w.title || 'Your week' : 'This week'}</span>${move ? html`<button type="button" class="btn-link" data-act="weekEdit" aria-pressed="${edit ? 'true' : 'false'}">${edit ? 'Done' : 'Change days'}</button>` : ''}</h2>
+    ${edit ? html`<p class="small muted px4 wk-note">${w.note || 'Tap a day to move something.'}</p>` : ''}
+    <section class="group wk${edit ? ' edit' : ''}" aria-label="Your week">${head}${live.map(line)}${later.map(wait)}</section>
+    ${edit && Object.keys(mine().days || {}).length ? html`<button type="button" class="btn-link mt8" data-act="weekReset">Use the plan’s days</button>` : ''}`;
+  }
+  // The gym days of a plan that names them: { gym: [weekdays], walk: [weekdays] }, or null when the plan leaves the days open.
+  function trainWeek() {
+    if (!care()) return null;
+    for (const p of list(care().parts)) for (const s of list(p.steps)) if (s.auto === 'workout' && kindsOf(s).length) { const o = { gym: [], walk: [] }; for (const k of kindsOf(s)) o[k.id] = daysFor(p, s, k); return o; }
+    return null;
+  }
+
   // Today's card: only the part you are up to, as pictures you tap when done.
   function todayCard() {
     const c = care();
@@ -296,21 +400,49 @@ const LOOKS = (() => {
     const date = careDate(); const p = partNow(); const steps = dueSteps(p, date); const done = partDone(p, date); const nx = nextPart(p);
     return html`<section class="group care-card mt12" data-key="care-card" aria-label="${c.label || 'Skin care'}">
       <button type="button" class="row" data-act="goCare"><span class="grow"><span class="title">${c.label || 'Skin care'}: ${p.name.toLowerCase()}</span><span class="meta">${done ? html`<span class="ok-line">${icon('check')}Done</span> · next: ${nx.name.toLowerCase()}, ${nx.at}` : `About ${p.at} · ${p.line.toLowerCase()}`}</span></span>${icon('right')}</button>
-      <div class="care-dots${[3, 5, 6, 9].includes(steps.length) ? ' by3' : ''}">${steps.map((s) => { const on = did(date, p, s); return html`<button type="button" class="care-dot" data-act="careTick" data-part="${p.id}" data-id="${s.id}" data-key="cd-${p.id}-${s.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}">${pic(s.pic)}<i>${icon('check')}</i><span>${s.short || s.name}</span></button>`; })}</div>
+      <div class="care-dots${[3, 5, 6, 9].includes(steps.length) ? ' by3' : ''}">${steps.map((st) => { const on = did(date, p, st); const s = as(p, st, date); return html`<button type="button" class="care-dot" data-act="careTick" data-part="${p.id}" data-id="${s.id}" data-key="cd-${p.id}-${s.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${s.name}">${pic(s.pic)}<i>${icon('check')}</i><span>${s.short || s.name}</span></button>`; })}</div>
     </section>`;
   }
-  const findStep = (part, id) => { const p = list(care().parts).find((x) => x.id === part); return [p, p && list(p.steps).find((x) => x.id === id)]; };
-  function stepSheet(sh) {
-    const [p, s] = findStep(sh.part, sh.id);
-    if (!s) return '';
-    const item = s.buy && list(care().buy).find((b) => b[0] === s.buy); const need = item && !(mine().bought || {})[s.buy];
-    return html`${s.zone === 'none' ? html`<div class="where one">${pic(s.pic, 'where-p')}</div>` : html`<div class="where">${pic(s.pic, 'where-p')}<span class="where-a">${icon('right')}</span>${art(`zone|${/^[a-z-]+$/.test(s.zone || '') ? s.zone : 'face'}`, 'where-z')}</div>`}
-    <div class="group pad stack"><p><b>${says(s, careDate())}</b></p>${s.more ? html`<p class="muted">${s.more}</p>` : ''}</div>
-    ${list(s.moves).length ? html`<div class="group">${s.moves.map(([n, w]) => moveRow(n, w))}</div>` : ''}
-    ${s.auto === 'workout' ? html`<div class="group"><button type="button" class="row" data-act="goToday">${icon('dumbbell')}<span class="grow"><span class="title">Open today’s session</span><span class="meta">This step ticks itself when you finish it, or log a walk</span></span>${icon('right')}</button></div>` : ''}
-    ${need ? html`<div class="group"><a class="row" href="${webUrl(item[5])}" target="_blank" rel="noopener">${pic(item[1], 'care-pic sm')}<span class="grow"><span class="title">Still to buy: ${item[2]}</span><span class="meta">$${(+item[4]).toFixed(2)}</span></span>${icon('out')}</a></div>` : ''}`;
+  // On Progress: how much of the routine was done, one ring a day for four weeks.
+  function progressCard() {
+    const c = care();
+    if (!c || !careIx().size) return '';
+    const t = careDate(); const days = Array.from({ length: 28 }, (_, i) => addDays(t, i - 27)); const share = days.map(dayShare);
+    const n = share.filter((f) => f > 0).length; const full = share.filter((f) => f >= 1).length;
+    return html`<h2 class="sec-h"><span>${c.label || 'Skin care'}</span><span class="meta-r">Last 4 weeks</span></h2>
+    <div class="group"><div class="pad stack"><div class="rings" role="img" aria-label="${plural(full, 'full day')}, ${plural(n - full, 'day')} in part, out of 28">${share.map((f) => html`<span class="ring${f >= 1 ? ' full' : ''}" style="--f:${f.toFixed(2)}"></span>`)}</div>
+    <div class="spread tiny faint"><span>${fmtShort(days[0])}</span><span>${plural(full, 'full day')} · ${n - full} in part</span><span>Today</span></div></div>
+    <button type="button" class="row" data-act="goCare"><span class="grow"><span class="title">Open your routine</span></span>${icon('right')}</button></div>`;
   }
-  function stepFoot(sh) { const [p, s] = findStep(sh.part, sh.id); if (!s) return ''; const on = did(careDate(), p, s); return html`<button type="button" class="btn block${on ? '' : ' primary'}" data-act="careTick" data-part="${p.id}" data-id="${s.id}" data-close="1">${on ? 'Not done yet' : 'Done'}</button>`; }
+
+  /* ---------- one step ----------
+     Opened from the list it explains itself. "Done" ticks it and moves on, so the same screen walks you through the whole part. */
+  const nextStep = (p, st, date) => { const all = dueSteps(p, date); return all.slice(all.indexOf(st) + 1).find((x) => !did(date, p, x)) || null; };
+  function stepLine(p, st, date) { const all = dueSteps(p, date); const i = all.indexOf(st); return i < 0 ? p.name : `Step ${i + 1} of ${all.length}, ${p.name.toLowerCase()}`; }
+  function goStep(p, st) { open('careStep', { part: p.id, id: st.id, sub: stepLine(p, st, careDate()) }); }
+  function stepSheet(sh) {
+    const [p, st] = findStep(sh.part, sh.id);
+    if (!st) return '';
+    const date = careDate(); const s = as(p, st, date); const z = placeOf(s); const x = stepState(p, st, date);
+    const item = s.buy && list(care().buy).find((b) => b[0] === s.buy); const need = item && !isBought(s.buy);
+    return html`<div data-key="st-${p.id}-${st.id}" class="stack">${z ? html`<div class="where">${pic(s.pic, 'where-p')}<span class="where-a">${icon('right')}</span>${art(`zone|${z}`, 'where-z')}</div>` : html`<div class="where one">${s.scene ? pic(s.scene, 'where-p scene') : pic(s.pic, 'where-p')}</div>`}
+    ${x.due ? '' : html`<div class="note">${icon('info')}<div class="grow">Not today: ${x.wait}.${x.once ? ` ${x.once.ask}` : ''}</div></div>`}
+    <div class="group pad stack"><p><b>${says(s, date)}</b></p>${s.more ? html`<p class="muted">${s.more}</p>` : ''}</div>
+    ${list(s.moves).length ? html`<div class="group">${s.moves.map(([n, w]) => moveRow(n, w))}</div>` : ''}
+    ${s.auto === 'workout' ? html`<div class="group"><button type="button" class="row" data-act="goToday">${icon('dumbbell')}<span class="grow"><span class="title">Open Today</span><span class="meta">This step ticks itself when you finish a session or log a walk</span></span>${icon('right')}</button></div>` : ''}
+    ${need ? html`<div class="group"><a class="row" href="${webUrl(item[5])}" target="_blank" rel="noopener">${pic(item[1], 'care-pic sm')}<span class="grow"><span class="title">Still to buy: ${item[2]}</span><span class="meta">$${(+item[4]).toFixed(2)}</span></span>${icon('out')}</a></div>` : ''}</div>`;
+  }
+  function stepFoot(sh) {
+    const [p, st] = findStep(sh.part, sh.id);
+    if (!st) return '';
+    const date = careDate(); const on = did(date, p, st); const x = stepState(p, st, date); const nx = nextStep(p, st, date);
+    const btn = (label, act, cls, go) => html`<button type="button" class="btn${cls}" data-act="${act}" data-part="${p.id}" data-id="${act === 'openStep' ? nx.id : st.id}"${go ? raw(' data-go="1"') : ''}>${label}</button>`;
+    const on2 = nx ? btn(`Next: ${(as(p, nx, date).short || nx.name).toLowerCase()}`, 'openStep', ' primary') : html`<button type="button" class="btn primary" data-act="closeSheet">Close</button>`;
+    if (x.once) return html`<button type="button" class="btn primary block" data-act="todoTick" data-id="${x.once.todo}">${x.once.yes}</button>`;
+    if (!x.due) return btn('Do it today', 'careTick', ' primary block', true);
+    if (on) return byLog(st, date) && !ticked(date, keyFor(p, st)) ? html`<div class="actions one">${on2}</div>` : html`<div class="actions two">${btn('Not done yet', 'careTick', '')}${on2}</div>`;
+    return html`<div class="actions two">${nx ? btn('Skip', 'openStep', '') : html`<button type="button" class="btn" data-act="closeSheet">Not now</button>`}${btn('Done', 'careTick', ' primary', true)}</div>`;
+  }
   // The numbered dots on a photo of the face. Small and still on the card, tappable in the sheet.
   function faceDots(view, still) {
     const v = care().map.views[view]; const [x, y, w, h] = v.box; const cur = U.looks.spot;
@@ -330,11 +462,14 @@ const LOOKS = (() => {
     return html`<div class="actions two"><button type="button" class="btn" data-act="faceSpot" data-i="${(i + spots.length - 1) % spots.length}" data-go="1">Back</button><button type="button" class="btn primary" data-act="faceSpot" data-i="${(i + 1) % spots.length}" data-go="1">Next: ${spots[(i + 1) % spots.length].n}</button></div>`;
   }
   function productsSheet() {
-    const c = care(); const b = mine().bought || {}; const left = list(c.buy).reduce((a, x) => a + (b[x[0]] ? 0 : +x[4] || 0), 0);
-    return html`<h4 class="sub-h spread"><span>To buy</span><b class="num">${left > 0.005 ? `$${left.toFixed(2)} left` : 'All done'}</b></h4>
-    <div class="group">${list(c.buy).map(([k, pn, n, w, pr, u]) => { const on = !!b[k]; return html`<div class="row" data-key="buy-${k}"><button type="button" class="plain pick-main" data-act="buyTick" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}"><span class="tick${on ? ' on' : ''}">${icon('check')}</span>${pic(pn, 'care-pic sm')}<span class="grow"><span class="title${on ? ' struck' : ''}">${n}</span><span class="meta">${w}</span></span></button><a class="price num" href="${webUrl(u)}" target="_blank" rel="noopener" aria-label="${n}, $${(+pr).toFixed(2)}. See it in the shop">$${(+pr).toFixed(2)}</a></div>`; })}</div>
-    <p class="tiny faint px4">${c.priced} Tap a price to see it in the shop.</p>
-    <h4 class="sub-h">What you have</h4>
+    const c = care(); const left = toBuy(); const got = list(c.buy).filter(([k]) => isBought(k)); const cost = left.reduce((a, x) => a + (+x[4] || 0), 0);
+    return html`${left.length ? html`<h4 class="sub-h spread"><span>To buy</span><b class="num">$${cost.toFixed(2)} left</b></h4>
+    <div class="group">${left.map(([k, pn, n, w, pr, u]) => html`<div class="row" data-key="buy-${k}"><button type="button" class="plain pick-main" data-act="buyTick" data-k="${k}" aria-pressed="false"><span class="tick">${icon('check')}</span>${pic(pn, 'care-pic sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></button><a class="price num" href="${webUrl(u)}" target="_blank" rel="noopener" aria-label="${n}, $${(+pr).toFixed(2)}. See it in the shop">$${(+pr).toFixed(2)}</a></div>`)}</div>
+    <p class="tiny faint px4">${c.priced} Tap a price to see it in the shop.</p>` : ''}
+    ${got.length ? html`<h4 class="sub-h">New in your routine</h4>
+    <div class="group">${got.map(([k, pn, n, w]) => html`<div class="row" data-key="got-${k}">${pic(pn, 'care-pic sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span><button type="button" class="btn-link again" data-act="buyTick" data-k="${k}" aria-label="${n}: put it back on the list">Buy again</button></div>`)}</div>
+    <p class="tiny faint px4">Something finished? “Buy again” puts it back on the list.</p>` : ''}
+    <h4 class="sub-h">${got.length ? 'What you had already' : 'What you have'}</h4>
     <div class="group">${list(c.own).map(([pn, n, v, tone, w]) => html`<div class="row">${pic(pn, 'care-pic sm')}<span class="grow"><span class="title">${n} <span class="tag ${tone === 'good' ? 'good' : tone === 'bad' ? 'warn' : ''}">${v}</span></span><span class="meta">${w}</span></span></div>`)}</div>
     <h4 class="sub-h">Only if you need it</h4>
     <div class="group">${list(c.maybe).map(([n, w, pr, u]) => html`<a class="row" href="${webUrl(u)}" target="_blank" rel="noopener"><span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span><span class="right num">$${(+pr).toFixed(2)}</span></a>`)}</div>
@@ -352,6 +487,7 @@ const LOOKS = (() => {
   function careInfoSheet(sh) {
     const c = care();
     if (sh.id === 'stop') return html`<div class="group pad"><ul class="tips-list">${list(c.stop.items).map((t) => html`<li>${t}</li>`)}</ul></div>`;
+    if (sh.id === 'src') return html`${data().sourcesNote ? html`<p class="small muted">${data().sourcesNote}</p>` : ''}${list(data().sources).reduce((g, [n, u]) => { if (!u || !g.length) g.push([u ? '' : n, []]); if (u) g[g.length - 1][1].push([n, u]); return g; }, []).map(([h, rows]) => html`${h ? html`<h4 class="sub-h">${h}</h4>` : ''}<div class="group">${rows.map(([n, u]) => html`<a class="row src" href="${webUrl(u)}" target="_blank" rel="noopener"><span class="grow">${n}</span>${icon('out')}</a>`)}</div>`)}`;
     return html`<div class="group pad"><ol class="line">${list(c.timeline).map(([w, t]) => html`<li><b>${w}</b><span>${t}</span></li>`)}</ol></div><p class="small muted px4">${c.timelineNote}</p>`;
   }
 
@@ -362,7 +498,8 @@ const LOOKS = (() => {
   // One exercise from the app's own list: its small picture, and the animated demo when you tap it.
   const moveRow = (n, w) => { const m = moveOf(n); return m ? html`<button type="button" class="row" data-act="openDemo" data-name="${n}">${thumbOf(m, 'sm')}<span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span>${icon('right')}</button>` : html`<div class="row"><span class="grow"><span class="title">${n}</span><span class="meta">${w}</span></span></div>`; };
   function viewMore(d) {
-    const m = d.more; const done = mine().todo || {}; const t = today();
+    const m = d.more; const done = Object.assign({}, mine().todo); const t = today();
+    if (d.care && !toBuy().length) for (const x of list(m.todo)) if (x.when === 'bought') done[x.id] = t;
     const todo = list(m.todo).filter((x) => !x.from || x.from <= t || done[x.id]);
     const later = list(m.todo).filter((x) => x.from && x.from > t && !done[x.id]);
     return html`${m.look ? html`<section class="group look-now">${compare('look', m.look.before, m.look.after)}<div class="pad"><p class="lead">${m.look.title}</p><p class="small muted">${m.look.note}</p></div></section>` : ''}<div class="tiles mt12">${TILES.filter(([k]) => m[k]).map(([k, act]) => html`<button type="button" class="tile tall" data-act="${act}"><span class="tile-p">${pic(m[k].tile, 'fill', '', m[k].tilePos)}</span><span class="tile-t"><b>${m[k].name}</b><span>${m[k].line}</span></span></button>`)}</div>
@@ -448,7 +585,7 @@ const LOOKS = (() => {
     const o = sh.kind === 'outfit' && outfit(sh.id); const st = sh.kind === 'careStep' && findStep(sh.part, sh.id)[1];
     return {
       outfit: [o ? o.name : 'Outfit', outfitSheet], garment: ['How each piece fits', garmentSheet], colour: ['Try a colour', colourSheet], sizes: ['Sizes and shopping', sizesSheet],
-      careStep: [st ? st.name : 'Skin care', stepSheet, stepFoot], face: [((care() || {}).map || {}).title || 'Your skin, up close', faceSheet, faceFoot], products: ['Your products', productsSheet], careInfo: [sh.id === 'stop' ? care().stop.title : 'What changes, and when', careInfoSheet],
+      careStep: [st ? as(findStep(sh.part, sh.id)[0], st, careDate()).name : 'Skin care', stepSheet, stepFoot], face: [((care() || {}).map || {}).title || 'Your skin, up close', faceSheet, faceFoot], products: ['Your products', productsSheet], careInfo: [sh.id === 'stop' ? care().stop.title : sh.id === 'src' ? 'Where the facts come from' : 'What changes, and when', careInfoSheet],
       body: [((care() || {}).body || {}).title || 'Your skin', bodySheet], makeup: ['Make-up', makeupSheet], gp: [(more().gp || {}).name || 'For my GP', gpSheet],
       hair: ['Hair', hairSheet], beard: ['Beard', beardSheet], posture: ['Posture', postureSheet], barber: [(more().barber || {}).name || 'For my barber', barberSheet],
     };
@@ -469,22 +606,34 @@ const LOOKS = (() => {
     openColour: (el) => { U.looks.colour = +el.dataset.i || 0; open('colour'); },
     colour: (el) => { U.looks.colour = +el.dataset.i; render(); },
     openSizes: () => open('sizes', { from: from('outfit') }),
-    carePart: (el) => { U.looks.part = el.dataset.id || null; render(); },
-    openStep: (el) => open('careStep', { part: el.dataset.part, id: el.dataset.id }),
+    carePart: (el) => { U.looks.part = el.dataset.id || null; render(); if (el.dataset.top) window.scrollTo(0, 0); },
+    openStep: (el) => { const [p, s] = findStep(el.dataset.part, el.dataset.id); if (s) goStep(p, s); },
+    weekEdit: () => { U.looks.edit = !U.looks.edit; render(); },
+    // Tapping a day adds or takes off one thing. A step has one kind a day, so the other kinds leave that day.
+    weekDay: (el) => {
+      const [p, s] = findStep(el.dataset.part, el.dataset.id); const dow = el.dataset.d;
+      if (!s || !DOW_ORDER.includes(dow)) return;
+      const all = kindsOf(s).length ? kindsOf(s) : [null]; const k = all.find((x) => (x ? x.id : '') === el.dataset.k); const next = {};
+      if (k === undefined) return;
+      const was = daysFor(p, s, k); for (const q of all) next[q ? q.id : 'on'] = daysFor(p, s, q).filter((d) => d !== dow);
+      if (!was.includes(dow)) next[k ? k.id : 'on'] = DOW_ORDER.filter((d) => d === dow || was.includes(d));
+      saveMine({ days: Object.assign({}, mine().days, { [keyFor(p, s)]: next }) });
+    },
+    weekReset: () => { saveMine({ days: {} }); toast('Back to the plan’s days'); },
     careTick: (el) => {
       const [p, s] = findStep(el.dataset.part, el.dataset.id);
       if (!s) return;
       if (byLog(s, careDate()) && !ticked(careDate(), keyFor(p, s))) { toast('Ticked by your workout today'); return; }
-      const date = careDate(); const key = keyFor(p, s); const on = !ticked(date, key);
+      const date = careDate(); const key = keyFor(p, s); const on = !ticked(date, key); const was = partDone(p, date);
       mutateDay(date, (d) => { const c = Object.assign({}, d.care); if (on) c[key] = new Date().toISOString(); else delete c[key]; if (Object.keys(c).length) d.care = c; else delete d.care; });
-      if (el.dataset.close) closeSheet();
-      if (on && partDone(p, date)) { const nx = nextPart(p); toast(`${p.name} done. Next: ${nx.name.toLowerCase()}, ${nx.at}`); }
+      if (el.dataset.go && on) { const nx = nextStep(p, s, date); if (nx) goStep(p, nx); else closeSheet(); }
+      if (on && !was && partDone(p, date)) { const nx = nextPart(p); toast(`${p.name} done. Next: ${nx.name.toLowerCase()}, ${nx.at}`); }
     },
     openFace: (el) => { const i = +el.dataset.i || 0; const s = list(care().map.spots)[i]; U.looks.spot = i; U.looks.view = s ? s.view : 'front'; open('face'); },
     faceSpot: (el) => { const i = +el.dataset.i; const s = list(care().map.spots)[i]; if (!s) return; U.looks.spot = i; if (el.dataset.go || !(s.at || {})[U.looks.view]) U.looks.view = s.view; render(); },
     faceView: (el) => { const v = el.dataset.v; const spots = list(care().map.spots); U.looks.view = v; if (!(spots[U.looks.spot].at || {})[v]) U.looks.spot = Math.max(0, spots.findIndex((s) => s.view === v)); render(); },
     openProducts: () => open('products', { from: from('makeup') }),
-    buyTick: (el) => { const b = Object.assign({}, mine().bought); const k = el.dataset.k; if (b[k]) delete b[k]; else b[k] = today(); saveMine({ bought: b }); },
+    buyTick: (el) => { const k = el.dataset.k; saveMine({ bought: Object.assign({}, mine().bought, { [k]: isBought(k) ? '' : today() }) }); },
     openCareInfo: (el) => open('careInfo', { id: el.dataset.k }),
     todoTick: (el) => { const t = Object.assign({}, mine().todo); const k = el.dataset.id; if (t[k]) delete t[k]; else t[k] = today(); saveMine({ todo: t }); },
     openHair: () => open('hair'), openBeard: () => open('beard'), openPosture: () => open('posture'),
@@ -509,5 +658,5 @@ const LOOKS = (() => {
   // A picture that can't load leaves a plain tile instead of a broken-image mark.
   document.addEventListener('error', (e) => { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('gone'); }, true);
 
-  return { view, todayCard, sheets, draw, act: ACTS, inp: INPUTS, chg: CHANGES, has: () => !!data() };
+  return { view, todayCard, progressCard, trainWeek, sheets, draw, act: ACTS, inp: INPUTS, chg: CHANGES, has: () => !!data() };
 })();

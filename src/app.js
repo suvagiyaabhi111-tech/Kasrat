@@ -629,6 +629,17 @@ function suggestedDay(date) {
 }
 // How many gym days to aim for: what the phase asks for, else one for each session in the cycle.
 const weekGoal = (date) => { const ph = activePhase(date); return (ph && num(ph.gymDays)) || gymCycle(ph).length; };
+/* A plan can name its gym days (in the routine's "Your week"). Then the card for any other day is the walk, or a day off, and the
+   gym stays one tap away. `off` marks such a day. A plan without them keeps the next session in front of you every day. */
+function dayPlan(date) {
+  const wk = LOOKS.trainWeek(); const dow = dowKey(date);
+  if (!wk || !wk.gym.length || wk.gym.includes(dow)) return suggestedDay(date);
+  const ph = activePhase(date);
+  const d = ph && CYCLE_KEYS.map((k) => ph.week[k]).find((x) => x && x.kind === 'walk' && x.cardio);
+  const c = d && wk.walk.includes(dow) ? fitCardio(d.cardio, checkOf(date)) : null;
+  const next = Array.from({ length: 7 }, (_, i) => addDays(date, i + 1)).find((x) => wk.gym.includes(dowKey(x)));
+  return Object.assign(c ? { kind: 'walk', title: `${d.title}${num(c.minutes) ? `, ${c.minutes} min` : ''}`, cardio: c, notes: c.notes } : { kind: 'rest', title: 'Rest day', notes: '' }, { off: true, next });
+}
 const agoText = (d, t) => { const n = daysBetween(d, t); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 function weekGymDays(t) {
   const mon = mondayOf(t);
@@ -1060,7 +1071,7 @@ function viewToday() {
   return html`<main data-key="today">
   ${topbar('Today', fmtLong(t) + (wk ? ` · Week ${wk}` : ''))}
   ${banners()}
-  ${sessionCard(t, suggestedDay(t), day.workout, true)}
+  ${sessionCard(t, dayPlan(t), day.workout, true)}
   ${LOOKS.todayCard()}
   ${gettingStarted()}
   <h2 class="sec-h"><span>This week</span><span class="meta-r">${a.gym} of ${a.planned || 3} gym days</span></h2>
@@ -1141,7 +1152,12 @@ function sessionCard(date, pd, w, compact) {
   let actions;
   let nextTime = '';
   if (!w) {
-    if (kind === 'rest') {
+    if (pd && pd.off) {
+      const nx = pd.next && suggestedDay(date);
+      status = pd.notes || 'Rest and recover. An easy walk is a bonus.';
+      if (nx && nx.title) nextTime = `Next gym day: ${fmtDate(pd.next, { weekday: 'long' })}, ${nx.title}`;
+      actions = html`<button type="button" class="btn primary" data-act="openWalk" data-date="${date}" data-min="${(pd.cardio && pd.cardio.minutes) || ''}">Log ${kind === 'rest' ? 'a' : 'the'} walk</button><button type="button" class="btn" data-act="openPick" data-date="${date}">Go to the gym</button>`;
+    } else if (kind === 'rest') {
       status = (pd && pd.notes) || 'Rest and recover. An easy walk is a bonus.';
       actions = html`<button type="button" class="btn" data-act="openWalk" data-date="${date}">Log a walk</button><button type="button" class="btn" data-act="openPick" data-date="${date}">Choose a workout</button>`;
     } else {
@@ -1167,7 +1183,7 @@ function sessionCard(date, pd, w, compact) {
   const focus = kind === 'rest' ? '' : focusOf(w ? w.exercises : pd && pd.exercises);
   const mate = kind === 'gym' && !finished ? partnerOf() : null;
   const shared = mate ? ((w || pd).exercises || []).filter((e) => e.with === 'same').length : 0;
-  const list = !w && pd && kind !== 'rest' ? planRows(pd, date) : '';
+  const list = !w && pd && kind !== 'rest' && !pd.off ? planRows(pd, date) : '';
   return html`<div class="session">
     <h2>${title}</h2>
     ${focus ? html`<p class="focus">${focus}</p>` : ''}
@@ -1178,7 +1194,7 @@ function sessionCard(date, pd, w, compact) {
     ${!compact && deload && !w ? html`<p class="meta">${deload.say || (deload.kind === 'taper' ? 'Half the sets at your usual weights. The app halves the sets for you.' : 'Half the sets, about 10% lighter. The app sets this up for you.')}</p>` : ''}
     ${!compact && block ? html`<p class="meta">This block: ${block}</p>` : ''}
     ${mate && shared ? html`<button type="button" class="btn-link more" data-act="openPair" data-id="${title}" data-date="${date}">${icon('pair')}With ${mate.name}, ${shared} moves the same${icon('right')}</button>` : ''}
-    ${!w && kind === 'gym' && date === today() ? jointAsk(date) : ''}
+    ${!w && (kind === 'gym' || (pd && pd.off)) && date === today() ? jointAsk(date) : ''}
     <div class="actions">${actions}</div>
     ${list && compact ? html`<button type="button" class="btn-link more" data-act="toggleList" aria-expanded="${U.todayList ? 'true' : 'false'}">${U.todayList ? 'Hide the exercises' : 'See the exercises'}${icon(U.todayList ? 'up' : 'down')}</button>` : ''}
     ${list && (!compact || U.todayList) ? list : ''}
@@ -1238,13 +1254,13 @@ function pairSheet(sh) {
 }
 // Which days you trained this week; you choose the days, so nothing here is planned in advance.
 function weekStrip(t) {
-  const mon = mondayOf(t);
+  const mon = mondayOf(t); const wk = LOOKS.trainWeek(); const plan = wk ? wk.gym : [];
   return html`<div class="week">${DOW_ORDER.map((k, i) => {
     const date = addDays(mon, i);
     const w = S.days[date] && S.days[date].workout;
     const mark = dayMark(date);
     const done = !!mark;
-    return html`<button type="button" class="wday" data-act="jumpDay" data-date="${date}" data-kind="${mark || 'rest'}" data-today="${date === t ? 1 : 0}" data-done="${done ? 1 : 0}" aria-label="${DOW_SHORT[k]}${done ? ': ' + (w.title || 'Workout') + ', done' : ''}"><b>${DOW_SHORT[k]}</b><span class="k">${done ? icon('check') : ''}</span></button>`;
+    return html`<button type="button" class="wday" data-act="jumpDay" data-date="${date}" data-kind="${mark || 'rest'}" data-today="${date === t ? 1 : 0}" data-done="${done ? 1 : 0}" data-plan="${!done && date >= t && plan.includes(k) ? 'gym' : ''}" aria-label="${DOW_SHORT[k]}${!done && date >= t && plan.includes(k) ? ': gym day' : ''}${done ? ': ' + (w.title || 'Workout') + ', done' : ''}"><b>${DOW_SHORT[k]}</b><span class="k">${done ? icon('check') : ''}</span></button>`;
   })}</div>`;
 }
 
@@ -1262,11 +1278,11 @@ function trainSession() {
   const d = U.date;
   const day = S.days[d] || {};
   const w = day.workout;
-  const pd = suggestedDay(d);
+  const pd = dayPlan(d);
   if (!w) {
     return html`<div class="mt12">${datePager()}</div>${sessionCard(d, pd, null)}
     ${pd && pd.warmup ? html`<p class="small muted mt12 px4">Warm-up: ${pd.warmup}</p>` : ''}
-    ${pd && pd.notes && pd.kind !== 'rest' ? html`<p class="small muted mt8 px4">${pd.notes}</p>` : ''}`;
+    ${pd && pd.notes && pd.kind !== 'rest' && !pd.off ? html`<p class="small muted mt8 px4">${pd.notes}</p>` : ''}`;
   }
   const cs = countSets(w);
   const open = openKey(w);
@@ -1452,6 +1468,8 @@ function jointRow() {
   const n = j.clear.filter((c) => cleared(c.id)).length;
   return html`<button type="button" class="row" data-act="openJoint">${icon('joint')}<span class="grow"><span class="title">${j.title}</span><span class="meta">${n ? `${n} of ${j.clear.length} cleared by your physio` : j.waiting}</span></span>${icon('right')}</button>`;
 }
+// "Tue and Sat"
+const sayDays = (days) => { const n = DOW_ORDER.filter((d) => days.includes(d)).map((d) => DOW_SHORT[d]); return n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`; };
 function trainPlan() {
   const ph = phases();
   if (!ph.length) return html`<div class="group empty mt12">No training plan is loaded yet. Load one from the You tab.</div>`;
@@ -1461,7 +1479,9 @@ function trainPlan() {
   const dl = S.plan && Array.isArray(S.plan.deloads) ? S.plan.deloads : [];
   const cyc = gymCycle(sel);
   const others = CYCLE_KEYS.map((k) => sel.week[k]).filter((d) => d && d.kind !== 'gym' && d.kind !== 'rest' && d.cardio).map(fitOther);
-  const rests = CYCLE_KEYS.filter((k) => sel.week[k] && sel.week[k].kind === 'rest').length;
+  const own = LOOKS.trainWeek(); const onDays = own && own.gym.length ? own : null; // the days you chose
+  if (onDays) others.splice(1);
+  const rests = onDays ? 7 - new Set(own.gym.concat(own.walk)).size : CYCLE_KEYS.filter((k) => sel.week[k] && sel.week[k].kind === 'rest').length;
   return html`
   <div class="group mt12"><button type="button" class="row" data-act="openSetup">${icon('you')}<span class="grow"><span class="title">Make it yours</span><span class="meta">${prefSummary()}</span></span>${icon('right')}</button>${jointRow()}</div>
   <div class="chips mt8">${ph.map((p, i) => html`<button type="button" class="chip" data-act="planPhase" data-i="${i}" aria-pressed="${p === sel ? 'true' : 'false'}">${p.name}${p === cur ? ' · now' : ''}</button>`)}</div>
@@ -1470,10 +1490,10 @@ function trainPlan() {
     ${sel.focus ? html`<p class="small">${sel.focus}</p>` : ''}
     ${sel.notes ? html`<p class="small muted">${sel.notes}</p>` : ''}
   </div>
-  ${cyc.length ? html`<h2 class="sec-h"><span>Gym sessions</span><span class="meta-r">In this order, on any days</span></h2>
+  ${cyc.length ? html`<h2 class="sec-h"><span>Gym sessions</span><span class="meta-r">In this order, ${onDays ? `on ${sayDays(onDays.gym)}` : 'on any days'}</span></h2>
   <div class="stack">${cyc.map((d, i) => planSessionDetails(d, sel, i))}</div>` : ''}
   ${others.length || rests ? html`<h2 class="sec-h"><span>Also each week</span></h2><div class="group">
-    ${others.map((d, i) => { const c = d.cardio; const cm = cardioMove(c); return html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}" data-key="oth-${sel.name}-${i}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${d.title}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${c.notes || ''}</span></span>${cm ? icon('right') : ''}</button>`; })}
+    ${others.map((d, i) => { const c = d.cardio; const cm = cardioMove(c); return html`<button type="button" class="row" data-act="openDemo" data-id="${cm ? cm.id : ''}" data-name="${CARDIO_NAME[c.kind] || 'Cardio'}" data-key="oth-${sel.name}-${i}"${attr(!cm, 'disabled')}>${thumbOf(cm, 'sm')}<span class="grow"><span class="title">${d.title}${c.minutes ? `, ${c.minutes} min` : ''}</span><span class="meta">${onDays && own.walk.length ? `On ${sayDays(own.walk)}. ` : ''}${c.notes || ''}</span></span>${cm ? icon('right') : ''}</button>`; })}
     ${rests ? html`<div class="row">${icon('moon')}<span class="grow"><span class="title">${plural(rests, 'rest day')}</span><span class="meta">Muscles grow while you rest</span></span></div>` : ''}
   </div>` : ''}
   ${hasStudio() ? html`<h2 class="sec-h"><span>The Studio</span><span class="meta-r">Optional, 1 or 2 a week</span></h2>
@@ -1788,6 +1808,7 @@ function progOverview() {
   </div>` : html`<div class="group empty">Your sets for each muscle show here once you log a workout.</div>`}
   ${calendarCard(t)}
   ${jointCard(t)}
+  ${LOOKS.progressCard()}
   </div>`;
 }
 function jointCard(t) {
@@ -2108,7 +2129,7 @@ function walkSheet(sh) {
     <div class="grid2">
       <label class="field"><span>Type</span><select id="wk-kind" name="kind">${cardioKinds('walk').map(([v, l]) => html`<option value="${v}"${attr(v === 'walk', 'selected')}>${l}</option>`)}</select></label>
       <label class="field"><span>Day</span><input id="wk-date" name="date" type="date" value="${date}" max="${today()}"></label>
-      <label class="field"><span>Minutes</span><input id="wk-min" name="minutes" type="text" inputmode="numeric" autocomplete="off" required></label>
+      <label class="field"><span>Minutes</span><input id="wk-min" name="minutes" type="text" inputmode="numeric" autocomplete="off" value="${sh.min || ''}" required></label>
       <label class="field"><span>Distance, km (optional)</span><input id="wk-km" name="km" type="text" inputmode="decimal" autocomplete="off"></label>
     </div>
     <button class="btn primary block" type="submit">Save</button>
@@ -2334,7 +2355,7 @@ const ACT = {
     if (U.tab !== 'train') setTab('train');
     openSheet({ kind: 'exPick', mode: 'add' });
   },
-  openWalk: (el) => openSheet({ kind: 'walk', date: el.dataset.date || U.date }),
+  openWalk: (el) => openSheet({ kind: 'walk', date: el.dataset.date || U.date, min: el.dataset.min || '' }),
   openPick: (el) => openSheet({ kind: 'pick', date: el.dataset.date || U.date }),
   setCheck: (el) => {
     const date = el.dataset.date || today();

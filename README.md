@@ -1,11 +1,11 @@
 # Kasrat
 
-A workout log for the phone. There are no fixed gym days: Today shows the next session in your plan, and you can switch to another or build your own by muscle area. Every exercise has an animated demo (the person on the right machine, in slow motion if you like), form tips, common mistakes and a YouTube video.
+A workout log for the phone. There are no fixed gym days: Today shows the next session in your plan, and you can switch to another or build your own by muscle area. A plan may name its gym days; then Today has the session on those days and the walk on the others. Every exercise has an animated demo (the person on the right machine, in slow motion if you like), form tips, common mistakes and a YouTube video.
 
 Open **https://suvagiyaabhi111-tech.github.io/Kasrat/** in Safari on the iPhone, then Share › Add to Home Screen.
 
 - **Make it yours** (Plan tab, or You tab): session length, the areas you want to grow, anything to go easy on, and cardio. The plan reshapes itself. Your choices are saved only on your phone (or in your synced log), never in this repo.
-- **Looks**: clothes that suit your build and colouring, a skin care routine you tick off, hair, make-up, beard and posture. A plan can leave parts out, and it says which figure to draw. The plan and the photos behind it are a private file you import in You; nothing personal is in this repo.
+- **Looks**: clothes that suit your build and colouring, a skin care routine you tick off, hair, make-up, beard and posture. The routine shows where each thing goes, can take you through it one step at a time, and has a week table whose days you can move. A plan can leave parts out, and it says which figure to draw. The plan and the photos behind it are a private file you import in You; nothing personal is in this repo.
 - **Posture**: exercises marked for posture sit under their own heading at the end of a session and never get cut from a short one.
 - **A joint to look after** (only if your plan has one): Today asks how it feels, and the moves that load it change to a gentle version. What your physio has cleared is a tick in the app.
 - **A training partner** (only if your plan has one): each session shows both people's moves side by side.
